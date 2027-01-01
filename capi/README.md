@@ -10,8 +10,10 @@ The index currently marks all available ratio results as rounded: these outputs 
 For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
 The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:
 `rm_algebras_cd_norm_i64` on `[2, 0]` returns `4.0`.
-C silently converts an integer to double, including integers above 2^53; these forms check the integer
-before conversion. The integer 2^53 + 1 is an error. Every `int32_t` fits an `_i64` input without loss.
+C silently converts an integer to double, including integers above 2^53;
+these forms check the integer
+before conversion. The integer 2^53 + 1 is an error.
+Every `int32_t` fits an `_i64` input without loss.
 Caller-owned buffers need no allocation. Conversion buffers hold at most 2048
 components per argument;
 a larger buffer is refused. A result outside the finite float range is an error

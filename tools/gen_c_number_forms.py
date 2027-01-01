@@ -6,6 +6,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -249,6 +250,104 @@ unsafe fn complete(result: Result<(i32, RmAlgebrasErrorDetail), Fault>,
 """
 
 
+def examples(name: str, params: list[Param], form: str, example: str) -> str:
+    """Generate a call comparison for each form, using indexed input lists when present."""
+    raw_lists = re.findall(r"&\[([^][;]*)\]", example)
+    values = []
+    for raw in raw_lists:
+        clean = re.sub(r"_(?:f32|f64|i32|i64)", "", raw)
+        try:
+            values.append([Fraction(v.strip()) for v in clean.split(",") if v.strip()])
+        except ValueError:
+            values.append([])
+    setup, plain, converted, outputs = [], [], [], []
+    index = 0
+    for p in params:
+        var, typ, ptr, const = p
+        if var == "detail":
+            plain.append("core::ptr::null_mut()")
+            converted.append("core::ptr::null_mut()")
+        elif typ == "double" and ptr:
+            size = length(name, params, var)
+            size = size if size.isdecimal() else "2"
+            width = int(size)
+            if const:
+                given = values[index] if index < len(values) else []
+                index += 1
+                sample = (given + [Fraction(0)] * width)[:width]
+                if not given and sample:
+                    sample[0] = Fraction(1)
+                if form == "i64":
+                    sample = [Fraction(int(v)) for v in sample]
+                floats = [repr(float(v)) for v in sample]
+                exact = [f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" for v in sample]
+                single = [f"<f32 as Float>::from_f64({v})" for v in floats]
+                source = {"f32": single, "ratio": exact, "i64": [str(int(v)) for v in sample]}[form]
+                setup.append(f"        let {var}_input = [{', '.join(source)}];")
+                widened = [f"f64::from({v})" for v in single] if form == "f32" else floats
+                setup.append(f"        let {var}_plain = [{', '.join(widened)}];")
+                plain.append(f"{var}_plain.as_ptr()")
+                converted.append(f"{var}_input.as_ptr()")
+            else:
+                result = "f32" if form == "f32" else "f64"
+                setup += [
+                    f"        let mut {var}_plain = [0.0_f64; {width}];",
+                    f"        let mut {var}_result = [0.0_{result}; {width}];",
+                ]
+                plain.append(f"{var}_plain.as_mut_ptr()")
+                converted.append(f"{var}_result.as_mut_ptr()")
+                outputs.append(var)
+        elif typ == "double":
+            plain.append("0.5" if form != "i64" else "0.0")
+            converted.append(
+                {"f32": "0.5_f32", "ratio": "RmRatio { num: 1, den: 2 }", "i64": "0_i64"}[form]
+            )
+        elif ptr and const:
+            setup.append(f"        let {var}_data = [-1_i8];")
+            plain.append(f"{var}_data.as_ptr()")
+            converted.append(f"{var}_data.as_ptr()")
+        elif ptr:
+            kind = RUST[typ]
+            setup += [
+                f"        let mut {var}_plain = 0_{kind};",
+                f"        let mut {var}_result = 0_{kind};",
+            ]
+            plain.append(f"&raw mut {var}_plain")
+            converted.append(f"&raw mut {var}_result")
+        else:
+            value = (
+                "1"
+                if var.endswith("sig_len") or var == "gammas_len"
+                else "2"
+                if var.endswith("_len")
+                else "0"
+            )
+            plain.append(value)
+            converted.append(value)
+    lines = [
+        "    #[test]",
+        f"    fn {name}_{form}_example() {{",
+        *setup,
+        "        // SAFETY: generated arrays and scalar outputs have their declared sizes.",
+        f"        let expected = unsafe {{ super::super::{name}({', '.join(plain)}) }};",
+        "        // SAFETY: the form uses the same lengths and separate valid output buffers.",
+        f"        let got = unsafe {{ {name}_{form}({', '.join(converted)}) }};",
+        "        assert_eq!(got, expected);",
+        "        if got == 0 {",
+    ]
+    for var in outputs:
+        if form == "f32":
+            lines.append(
+                f"            for (a, b) in {var}_result.iter().zip({var}_plain) {{ assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits()); }}"
+            )
+        else:
+            lines.append(
+                f"            for (a, b) in {var}_result.iter().zip({var}_plain) {{ assert_eq!(a.to_bits(), b.to_bits()); }}"
+            )
+    lines += ["        }", "    }"]
+    return "\n".join(lines) + "\n"
+
+
 def build() -> tuple[str, str, str]:
     """Generate only indexed forms supported by the current C parameter layout."""
     decls, text = declarations()
@@ -261,6 +360,7 @@ def build() -> tuple[str, str, str]:
         ],
         [],
     )
+    tests = "#[cfg(test)]\nmod examples {\nuse super::*;\n"
     for row in rows:
         candidates = [PREFIX + row["module"] + "_" + row["function"], PREFIX + row["function"]]
         name = next((n for n in candidates if n in decls), None)
@@ -283,16 +383,15 @@ def build() -> tuple[str, str, str]:
                 continue
             if not supported:
                 notes.append(
-                    (
-                        f"| `{row['module']}::{row['function']}` | `{form}` | The C entry "
-                        f"uses a structure, a dynamic workspace, or has no plain entry "
-                        f"point; this layout cannot use the numeric buffer adapter. |"
-                    )
+                    f"| `{row['module']}::{row['function']}` | `{form}` | The C entry "
+                    f"uses a structure, a dynamic workspace, or has no plain entry "
+                    f"point; this layout cannot use the numeric buffer adapter. |"
                 )
                 continue
             if name + "_" + form + "(" in text:
                 continue
             code += wrapper(name, params, form)
+            tests += examples(name, params, form, row["example"])
             args = []
             for p in params:
                 typ = rust_type(p, form).replace("*const ", "const ").replace("*mut ", "")
@@ -314,8 +413,10 @@ The index currently marks all available ratio results as rounded: these outputs 
 For example, `rm_algebras_cd_norm_ratio` on `[{2,1}, {0,1}]` returns `4.0`.
 The `_i64` forms take `int64_t` real inputs and return the same output as `_ratio`:
 `rm_algebras_cd_norm_i64` on `[2, 0]` returns `4.0`.
-C silently converts an integer to double, including integers above 2^53; these forms check the integer
-before conversion. The integer 2^53 + 1 is an error. Every `int32_t` fits an `_i64` input without loss.
+C silently converts an integer to double, including integers above 2^53;
+these forms check the integer
+before conversion. The integer 2^53 + 1 is an error.
+Every `int32_t` fits an `_i64` input without loss.
 Caller-owned buffers need no allocation. Conversion buffers hold at most 2048
 components per argument;
 a larger buffer is refused. A result outside the finite float range is an error
@@ -328,14 +429,18 @@ Forms marked `-` in the shared index are absent here too. The remaining layout e
         + "\n".join(notes)
         + "\n"
     )
+    code += tests + "}\n"
     return code, "\n".join(header) + "\n", page
 
 
 def main() -> None:
     """Write or check deterministic generated files and the page section."""
     code, header, page = build()
+    rustfmt = shutil.which("rustfmt")
+    if rustfmt is None:
+        sys.exit("rustfmt is required")
     result = subprocess.run(
-        [shutil.which("rustfmt"), "--edition", "2024", "--emit", "stdout"],
+        [rustfmt, "--edition", "2024", "--emit", "stdout"],
         input=code,
         text=True,
         capture_output=True,

@@ -4370,3 +4370,4403 @@ pub unsafe extern "C" fn rm_algebras_zero_divisor_from_octonions_f32(
     // SAFETY: detail is null or valid for one write by the caller's contract.
     unsafe { complete(result, detail) }
 }
+#[cfg(test)]
+mod examples {
+    use super::*;
+    #[test]
+    fn rm_algebras_cd_mul_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cd_mul(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cd_mul_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_cd_conj_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cd_conj(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cd_conj_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_cd_norm_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f32; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cd_norm(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cd_norm_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_cd_norm_ratio_example() {
+        let sig_data = [-1_i8];
+        let a_input = [RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }];
+        let a_plain = [2.0, 0.5];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f64; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cd_norm(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cd_norm_ratio(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_cd_norm_i64_example() {
+        let sig_data = [-1_i8];
+        let a_input = [2, 0];
+        let a_plain = [2.0, 0.0];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f64; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cd_norm(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cd_norm_i64(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_inverse_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_inverse(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_inverse_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_div_right_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_div_right(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_div_right_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_div_left_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_div_left(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_div_left_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_commutator_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_commutator(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_commutator_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_associator_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let c_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
+        let c_plain = [
+            f64::from(<f32 as Float>::from_f64(0.5)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_associator(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                c_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_associator_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                c_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_moufang_left_f32_example() {
+        let sig_data = [-1_i8];
+        let x_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let y_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let y_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let z_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(0.5)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_moufang_left(
+                sig_data.as_ptr(),
+                1,
+                x_plain.as_ptr(),
+                2,
+                y_plain.as_ptr(),
+                2,
+                z_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_moufang_left_f32(
+                sig_data.as_ptr(),
+                1,
+                x_input.as_ptr(),
+                2,
+                y_input.as_ptr(),
+                2,
+                z_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_moufang_right_f32_example() {
+        let sig_data = [-1_i8];
+        let x_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let y_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let y_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let z_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(0.5)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_moufang_right(
+                sig_data.as_ptr(),
+                1,
+                x_plain.as_ptr(),
+                2,
+                y_plain.as_ptr(),
+                2,
+                z_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_moufang_right_f32(
+                sig_data.as_ptr(),
+                1,
+                x_input.as_ptr(),
+                2,
+                y_input.as_ptr(),
+                2,
+                z_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_division_moufang_middle_f32_example() {
+        let sig_data = [-1_i8];
+        let x_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let y_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.5)];
+        let y_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let z_input = [<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(0.5)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_division_moufang_middle(
+                sig_data.as_ptr(),
+                1,
+                x_plain.as_ptr(),
+                2,
+                y_plain.as_ptr(),
+                2,
+                z_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_division_moufang_middle_f32(
+                sig_data.as_ptr(),
+                1,
+                x_input.as_ptr(),
+                2,
+                y_input.as_ptr(),
+                2,
+                z_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_sin_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_sin(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_sin_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_cos_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_cos(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_cos_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_tan_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_tan(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_tan_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_sinh_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_sinh(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_sinh_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_cosh_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_cosh(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_cosh_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_tanh_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_tanh(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_tanh_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_atan_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_atan(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_atan_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_sqrt_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_sqrt(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_sqrt_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_powf_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(4.0), <f32 as Float>::from_f64(1.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(4.0)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_powf(
+                x_plain.as_ptr(),
+                2,
+                0.5,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_powf_f32(
+                x_input.as_ptr(),
+                2,
+                0.5_f32,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_powf_ratio_example() {
+        let x_input = [RmRatio { num: 4, den: 1 }, RmRatio { num: 1, den: 1 }];
+        let x_plain = [4.0, 1.0];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f64; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_powf(
+                x_plain.as_ptr(),
+                2,
+                0.5,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_powf_ratio(
+                x_input.as_ptr(),
+                2,
+                RmRatio { num: 1, den: 2 },
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_powf_i64_example() {
+        let x_input = [4, 1];
+        let x_plain = [4.0, 1.0];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f64; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_powf(
+                x_plain.as_ptr(),
+                2,
+                0.0,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_powf_i64(
+                x_input.as_ptr(),
+                2,
+                0_i64,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_asin_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_asin(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_asin_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_acos_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_acos(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_acos_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_asinh_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_asinh(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_asinh_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_acosh_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_acosh(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_acosh_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_atanh_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_atanh(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_atanh_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_exp_m1_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_exp_m1(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_exp_m1_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_dual_ln_1p_f32_example() {
+        let x_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_dual_ln_1p(
+                x_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_dual_ln_1p_f32(
+                x_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_exp_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_exp(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_exp_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_ln_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_ln(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_ln_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_powf_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_powf(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                0.5,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_powf_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                0.5_f32,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_sin_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_sin(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_sin_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_cos_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cos(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cos_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_sinh_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_sinh(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_sinh_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_cosh_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(2.0), <f32 as Float>::from_f64(0.5)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(2.0)),
+            f64::from(<f32 as Float>::from_f64(0.5)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cosh(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cosh_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_quaternion_mul_f32_example() {
+        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_quaternion_mul(
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_quaternion_mul_f32(
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_octonion_mul_f32_example() {
+        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_octonion_mul(
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_octonion_mul_f32(
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_octonion_mul_f32_example() {
+        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_octonion_mul(
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_octonion_mul_f32(
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_norm_large_ratio_example() {
+        let gammas_data = [-1_i8];
+        let a_input = [RmRatio { num: -1, den: 1 }, RmRatio { num: 0, den: 1 }];
+        let a_plain = [-1.0, 0.0];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f64; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_norm_large(
+                gammas_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_norm_large_ratio(
+                gammas_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_norm_large_i64_example() {
+        let gammas_data = [-1_i8];
+        let a_input = [-1, 0];
+        let a_plain = [-1.0, 0.0];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f64; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_norm_large(
+                gammas_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_norm_large_i64(
+                gammas_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_left_mul_matrix_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(2.0)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(2.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_left_mul_matrix(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_left_mul_matrix_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_right_mul_matrix_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(2.0)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(2.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_right_mul_matrix(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_right_mul_matrix_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_cross7_f32_example() {
+        let u_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let u_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let v_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let v_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 7];
+        let mut out_result = [0.0_f32; 7];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_cross7(
+                u_plain.as_ptr(),
+                v_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_cross7_f32(
+                u_input.as_ptr(),
+                v_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_is_zero_divisor_pair_f32_example() {
+        let sig_data = [-1_i8];
+        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = 0_i32;
+        let mut out_result = 0_i32;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_is_zero_divisor_pair(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                &raw mut out_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_is_zero_divisor_pair_f32(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                &raw mut out_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {}
+    }
+    #[test]
+    fn rm_algebras_is_zero_divisor_pair_ratio_example() {
+        let sig_data = [-1_i8];
+        let a_input = [RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }];
+        let a_plain = [1.0, 0.0];
+        let b_input = [RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }];
+        let b_plain = [0.0, 1.0];
+        let mut out_plain = 0_i32;
+        let mut out_result = 0_i32;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_is_zero_divisor_pair(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                &raw mut out_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_is_zero_divisor_pair_ratio(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                &raw mut out_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {}
+    }
+    #[test]
+    fn rm_algebras_is_zero_divisor_pair_i64_example() {
+        let sig_data = [-1_i8];
+        let a_input = [1, 0];
+        let a_plain = [1.0, 0.0];
+        let b_input = [0, 1];
+        let b_plain = [0.0, 1.0];
+        let mut out_plain = 0_i32;
+        let mut out_result = 0_i32;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_is_zero_divisor_pair(
+                sig_data.as_ptr(),
+                1,
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                &raw mut out_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_is_zero_divisor_pair_i64(
+                sig_data.as_ptr(),
+                1,
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                &raw mut out_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {}
+    }
+    #[test]
+    fn rm_algebras_derivation_matrix_f32_example() {
+        let a_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 64];
+        let mut out_result = [0.0_f32; 64];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_derivation_matrix(
+                a_plain.as_ptr(),
+                b_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_derivation_matrix_f32(
+                a_input.as_ptr(),
+                b_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_is_derivation_f32_example() {
+        let m_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let m_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = 0_i32;
+        let mut out_result = 0_i32;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_is_derivation(
+                m_plain.as_ptr(),
+                &raw mut out_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_is_derivation_f32(
+                m_input.as_ptr(),
+                &raw mut out_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {}
+    }
+    #[test]
+    fn rm_algebras_derivation_defect_f32_example() {
+        let m_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let m_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f32; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_derivation_defect(
+                m_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_derivation_defect_f32(
+                m_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_is_automorphism_f32_example() {
+        let m_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let m_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = 0_i32;
+        let mut out_result = 0_i32;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_is_automorphism(
+                m_plain.as_ptr(),
+                &raw mut out_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_is_automorphism_f32(
+                m_input.as_ptr(),
+                &raw mut out_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {}
+    }
+    #[test]
+    fn rm_algebras_automorphism_defect_f32_example() {
+        let m_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let m_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f32; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_automorphism_defect(
+                m_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_automorphism_defect_f32(
+                m_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_derivation_basis_f32_example() {
+        let mut out_plain = [0.0_f64; 896];
+        let mut out_result = [0.0_f32; 896];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_derivation_basis(
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_derivation_basis_f32(out_result.as_mut_ptr(), core::ptr::null_mut())
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_automorphism_from_triple_f32_example() {
+        let u_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let u_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 64];
+        let mut out_result = [0.0_f32; 64];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_automorphism_from_triple(
+                u_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_automorphism_from_triple_f32(
+                u_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_automorphism_from_triple_float_f32_example() {
+        let u_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let u_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 64];
+        let mut out_result = [0.0_f32; 64];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_automorphism_from_triple_float(
+                u_plain.as_ptr(),
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_automorphism_from_triple_float_f32(
+                u_input.as_ptr(),
+                0.5_f32,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_automorphism_from_triple_float_ratio_example() {
+        let u_input = [
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+        ];
+        let u_plain = [
+            1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        ];
+        let mut out_plain = [0.0_f64; 64];
+        let mut out_result = [0.0_f64; 64];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_automorphism_from_triple_float(
+                u_plain.as_ptr(),
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_automorphism_from_triple_float_ratio(
+                u_input.as_ptr(),
+                RmRatio { num: 1, den: 2 },
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_automorphism_from_triple_float_i64_example() {
+        let u_input = [
+            1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        ];
+        let u_plain = [
+            1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        ];
+        let mut out_plain = [0.0_f64; 64];
+        let mut out_result = [0.0_f64; 64];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_automorphism_from_triple_float(
+                u_plain.as_ptr(),
+                0.0,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_automorphism_from_triple_float_i64(
+                u_input.as_ptr(),
+                0_i64,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_triality_matrices_f32_example() {
+        let u_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let u_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 192];
+        let mut out_result = [0.0_f32; 192];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_triality_matrices(
+                u_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_triality_matrices_f32(
+                u_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_triality_identity_holds_f32_example() {
+        let u_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let u_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let x_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let x_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let y_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let y_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = 0_i32;
+        let mut out_result = 0_i32;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_triality_identity_holds(
+                u_plain.as_ptr(),
+                x_plain.as_ptr(),
+                y_plain.as_ptr(),
+                &raw mut out_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_triality_identity_holds_f32(
+                u_input.as_ptr(),
+                x_input.as_ptr(),
+                y_input.as_ptr(),
+                &raw mut out_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {}
+    }
+    #[test]
+    fn rm_algebras_rotate_f32_example() {
+        let q_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let q_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let v_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let v_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 3];
+        let mut out_result = [0.0_f32; 3];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_rotate(
+                q_plain.as_ptr(),
+                v_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_rotate_f32(
+                q_input.as_ptr(),
+                v_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_rotation_to_matrix_f32_example() {
+        let q_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let q_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 9];
+        let mut out_result = [0.0_f32; 9];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_rotation_to_matrix(
+                q_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_rotation_to_matrix_f32(
+                q_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_rotation_from_matrix_f32_example() {
+        let matrix_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let matrix_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_rotation_from_matrix(
+                matrix_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_rotation_from_matrix_f32(
+                matrix_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_from_axis_angle_f32_example() {
+        let axis_input = [
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(1.0),
+        ];
+        let axis_plain = [
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_from_axis_angle(
+                axis_plain.as_ptr(),
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_from_axis_angle_f32(
+                axis_input.as_ptr(),
+                0.5_f32,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_from_axis_angle_ratio_example() {
+        let axis_input = [
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 1 },
+        ];
+        let axis_plain = [0.0, 0.0, 1.0];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f64; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_from_axis_angle(
+                axis_plain.as_ptr(),
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_from_axis_angle_ratio(
+                axis_input.as_ptr(),
+                RmRatio { num: 1, den: 2 },
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_from_axis_angle_i64_example() {
+        let axis_input = [0, 0, 1];
+        let axis_plain = [0.0, 0.0, 1.0];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f64; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_from_axis_angle(
+                axis_plain.as_ptr(),
+                0.0,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_from_axis_angle_i64(
+                axis_input.as_ptr(),
+                0_i64,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_from_rotation_vector_f32_example() {
+        let vector_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let vector_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_from_rotation_vector(
+                vector_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_from_rotation_vector_f32(
+                vector_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_to_rotation_vector_f32_example() {
+        let q_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let q_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 3];
+        let mut out_result = [0.0_f32; 3];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_to_rotation_vector(
+                q_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_to_rotation_vector_f32(
+                q_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_from_euler_f32_example() {
+        let angles_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let angles_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_from_euler(
+                angles_plain.as_ptr(),
+                0,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_from_euler_f32(
+                angles_input.as_ptr(),
+                0,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_to_euler_f32_example() {
+        let q_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let q_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut angles_plain = [0.0_f64; 3];
+        let mut angles_result = [0.0_f32; 3];
+        let mut gimbal_plain = 0_i32;
+        let mut gimbal_result = 0_i32;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_to_euler(
+                q_plain.as_ptr(),
+                0,
+                angles_plain.as_mut_ptr(),
+                &raw mut gimbal_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_to_euler_f32(
+                q_input.as_ptr(),
+                0,
+                angles_result.as_mut_ptr(),
+                &raw mut gimbal_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in angles_result.iter().zip(angles_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_angle_between_f32_example() {
+        let a_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 1];
+        let mut out_result = [0.0_f32; 1];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_angle_between(
+                a_plain.as_ptr(),
+                b_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_angle_between_f32(
+                a_input.as_ptr(),
+                b_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_slerp_f32_example() {
+        let a_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_slerp(
+                a_plain.as_ptr(),
+                b_plain.as_ptr(),
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_slerp_f32(
+                a_input.as_ptr(),
+                b_input.as_ptr(),
+                0.5_f32,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_slerp_ratio_example() {
+        let a_input = [
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+        ];
+        let a_plain = [1.0, 0.0, 0.0, 0.0];
+        let b_input = [
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+        ];
+        let b_plain = [0.0, 1.0, 0.0, 0.0];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f64; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_slerp(
+                a_plain.as_ptr(),
+                b_plain.as_ptr(),
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_slerp_ratio(
+                a_input.as_ptr(),
+                b_input.as_ptr(),
+                RmRatio { num: 1, den: 2 },
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_slerp_i64_example() {
+        let a_input = [1, 0, 0, 0];
+        let a_plain = [1.0, 0.0, 0.0, 0.0];
+        let b_input = [0, 1, 0, 0];
+        let b_plain = [0.0, 1.0, 0.0, 0.0];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f64; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_slerp(
+                a_plain.as_ptr(),
+                b_plain.as_ptr(),
+                0.0,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_slerp_i64(
+                a_input.as_ptr(),
+                b_input.as_ptr(),
+                0_i64,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_compose_u_f32_example() {
+        let a_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let ca_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let ca_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let cb_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let cb_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        let mut cov_out_plain = [0.0_f64; 9];
+        let mut cov_out_result = [0.0_f32; 9];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_compose_u(
+                a_plain.as_ptr(),
+                ca_plain.as_ptr(),
+                b_plain.as_ptr(),
+                cb_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                cov_out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_compose_u_f32(
+                a_input.as_ptr(),
+                ca_input.as_ptr(),
+                b_input.as_ptr(),
+                cb_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                cov_out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+            for (a, b) in cov_out_result.iter().zip(cov_out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_inverse_rotation_u_f32_example() {
+        let q_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let q_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let cq_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let cq_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        let mut cov_out_plain = [0.0_f64; 9];
+        let mut cov_out_result = [0.0_f32; 9];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_inverse_rotation_u(
+                q_plain.as_ptr(),
+                cq_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                cov_out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_inverse_rotation_u_f32(
+                q_input.as_ptr(),
+                cq_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                cov_out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+            for (a, b) in cov_out_result.iter().zip(cov_out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_polar_f32_example() {
+        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_polar(
+                z_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_polar_f32(
+                z_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_from_polar_f32_example() {
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_from_polar(
+                0.5,
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_from_polar_f32(
+                0.5_f32,
+                0.5_f32,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_from_polar_ratio_example() {
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f64; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_from_polar(
+                0.5,
+                0.5,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_from_polar_ratio(
+                RmRatio { num: 1, den: 2 },
+                RmRatio { num: 1, den: 2 },
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_from_polar_i64_example() {
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f64; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_from_polar(
+                0.0,
+                0.0,
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_from_polar_i64(
+                0_i64,
+                0_i64,
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_to_null_basis_f32_example() {
+        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_to_null_basis(
+                z_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_to_null_basis_f32(
+                z_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_from_null_basis_f32_example() {
+        let p_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let p_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_from_null_basis(
+                p_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_from_null_basis_f32(
+                p_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_sqrt_f32_example() {
+        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_sqrt(
+                z_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_sqrt_f32(
+                z_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_sin_f32_example() {
+        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_sin(
+                z_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_sin_f32(
+                z_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_cos_f32_example() {
+        let z_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let z_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_cos(
+                z_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_cos_f32(
+                z_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_quaternion_to_matrix_f32_example() {
+        let q_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let q_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_quaternion_to_matrix(
+                q_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_quaternion_to_matrix_f32(
+                q_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_quaternion_from_matrix_f32_example() {
+        let m_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let m_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = [0.0_f64; 4];
+        let mut out_result = [0.0_f32; 4];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_quaternion_from_matrix(
+                m_plain.as_ptr(),
+                out_plain.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_quaternion_from_matrix_f32(
+                m_input.as_ptr(),
+                out_result.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_split_quaternion_kind_f32_example() {
+        let q_input = [
+            <f32 as Float>::from_f64(1.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+            <f32 as Float>::from_f64(0.0),
+        ];
+        let q_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let mut out_plain = 0_i8;
+        let mut out_result = 0_i8;
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_split_quaternion_kind(
+                q_plain.as_ptr(),
+                &raw mut out_plain,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_split_quaternion_kind_f32(
+                q_input.as_ptr(),
+                &raw mut out_result,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {}
+    }
+    #[test]
+    fn rm_algebras_annihilator_angles_f32_example() {
+        let v_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
+        let v_plain = [
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let u_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
+        let u_plain = [
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_annihilator_angles(
+                v_plain.as_ptr(),
+                2,
+                u_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_annihilator_angles_f32(
+                v_input.as_ptr(),
+                2,
+                u_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+    #[test]
+    fn rm_algebras_zero_divisor_from_octonions_f32_example() {
+        let a_input = [<f32 as Float>::from_f64(1.0), <f32 as Float>::from_f64(0.0)];
+        let a_plain = [
+            f64::from(<f32 as Float>::from_f64(1.0)),
+            f64::from(<f32 as Float>::from_f64(0.0)),
+        ];
+        let b_input = [<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)];
+        let b_plain = [
+            f64::from(<f32 as Float>::from_f64(0.0)),
+            f64::from(<f32 as Float>::from_f64(1.0)),
+        ];
+        let mut out_plain = [0.0_f64; 2];
+        let mut out_result = [0.0_f32; 2];
+        // SAFETY: generated arrays and scalar outputs have their declared sizes.
+        let expected = unsafe {
+            super::super::rm_algebras_zero_divisor_from_octonions(
+                a_plain.as_ptr(),
+                2,
+                b_plain.as_ptr(),
+                2,
+                out_plain.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: the form uses the same lengths and separate valid output buffers.
+        let got = unsafe {
+            rm_algebras_zero_divisor_from_octonions_f32(
+                a_input.as_ptr(),
+                2,
+                b_input.as_ptr(),
+                2,
+                out_result.as_mut_ptr(),
+                2,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, expected);
+        if got == 0 {
+            for (a, b) in out_result.iter().zip(out_plain) {
+                assert_eq!(a.to_bits(), <f32 as Float>::from_f64(b).to_bits());
+            }
+        }
+    }
+}
