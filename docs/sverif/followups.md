@@ -79,3 +79,19 @@ and conditioning tests. No ignored verifier test exists to re-enable.
 Focused validation commands and results are recorded in report.md. The full gate
 is not run in this session by owner instruction; the factory must run
 `tools/gate.sh`, require exit 0, and require its last line to be `GATE GREEN`.
+
+## Package regression — repaired
+
+The package compile failure came from embedding this repository-only record in
+`tests/sverif/families.rs`. The generator-key regression also required Python and
+`tools/sverif/`, which are absent from the crate package. Both checks now live in
+`tests/sverif/repository.rs`, included by the existing repository-only
+`repository_links` test target. That target runs in the repository gate and is
+already excluded from the crate archive. All numerical family probes remain in
+`sverif`; no assertion or package check is removed or weakened.
+
+The unpacked pre-repair package reproduces the missing `followups.md` compile
+error. The repaired package is checked with `cargo test --offline --locked -j 2
+--test sverif` using a PATH containing only Cargo, rustc and linker tools. The
+repository checks run with `cargo test --offline --locked -j 2 --test
+repository_links`; both regression tests must pass there.
