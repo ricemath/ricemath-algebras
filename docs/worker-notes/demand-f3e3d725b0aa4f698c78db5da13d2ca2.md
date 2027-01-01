@@ -1,1 +1,0 @@
-- merged parent+base; fixed buffer inputs (bytes/array/memoryview) being read as int/ratio in _form_call.py; could not run tests (no capi lib built).
