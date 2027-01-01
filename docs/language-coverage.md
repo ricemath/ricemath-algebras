@@ -5,7 +5,7 @@ language, it is in tools/language_gaps/LANGUAGE.txt until someone writes it.
 Each file starts with a comment and lists function names in sorted order. A language with no gaps
 has no file; the folder has no `.d` suffix and is not joined by tools/parts.py. A function that a
 language cannot have, or has with another name, is in the table below with the reason. The table is
-empty now: all missing functions are in the list.
+for the number forms whose language bindings have separate tasks.
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
@@ -28,8 +28,6 @@ finished functions.
 | ada | cd_norm_i64 | the forms of this language come with its own task |
 | ada | cd_norm_ratio | the forms of this language come with its own task |
 | ada | compose_u_f32 | the forms of this language come with its own task |
-| ada | conj_large | the forms of this language come with its own task |
-| ada | conj_large_f32 | the forms of this language come with its own task |
 | ada | cos_f32 | the forms of this language come with its own task |
 | ada | cosh_f32 | the forms of this language come with its own task |
 | ada | cross7_f32 | the forms of this language come with its own task |
@@ -75,19 +73,9 @@ finished functions.
 | ada | is_zero_divisor_pair_f32 | the forms of this language come with its own task |
 | ada | is_zero_divisor_pair_i64 | the forms of this language come with its own task |
 | ada | is_zero_divisor_pair_ratio | the forms of this language come with its own task |
-| ada | large_fast_multiplication_count | the forms of this language come with its own task |
-| ada | large_multiplication_count | the forms of this language come with its own task |
 | ada | left_mul_matrix_f32 | the forms of this language come with its own task |
 | ada | ln_f32 | the forms of this language come with its own task |
 | ada | mul_f32 | the forms of this language come with its own task |
-| ada | mul_large | the forms of this language come with its own task |
-| ada | mul_large_direct | the forms of this language come with its own task |
-| ada | mul_large_direct_f32 | the forms of this language come with its own task |
-| ada | mul_large_f32 | the forms of this language come with its own task |
-| ada | mul_large_fast | the forms of this language come with its own task |
-| ada | mul_large_fast_f32 | the forms of this language come with its own task |
-| ada | norm_large | the forms of this language come with its own task |
-| ada | norm_large_f32 | the forms of this language come with its own task |
 | ada | norm_large_i64 | the forms of this language come with its own task |
 | ada | norm_large_ratio | the forms of this language come with its own task |
 | ada | powf_f32 | the forms of this language come with its own task |
@@ -107,11 +95,8 @@ finished functions.
 | ada | split_from_polar_ratio | the forms of this language come with its own task |
 | ada | split_octonion_mul_f32 | the forms of this language come with its own task |
 | ada | split_polar_f32 | the forms of this language come with its own task |
-| ada | split_quaternion_from_matrix | the forms of this language come with its own task |
 | ada | split_quaternion_from_matrix_f32 | the forms of this language come with its own task |
-| ada | split_quaternion_kind | the forms of this language come with its own task |
 | ada | split_quaternion_kind_f32 | the forms of this language come with its own task |
-| ada | split_quaternion_to_matrix | the forms of this language come with its own task |
 | ada | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
 | ada | split_sin_f32 | the forms of this language come with its own task |
 | ada | split_sqrt_f32 | the forms of this language come with its own task |
@@ -195,7 +180,6 @@ finished functions.
 | cobol | slerp_f32 | the forms of this language come with its own task |
 | cobol | slerp_i64 | the forms of this language come with its own task |
 | cobol | slerp_ratio | the forms of this language come with its own task |
-| cobol | split_cos | the forms of this language come with its own task |
 | cobol | split_cos_f32 | the forms of this language come with its own task |
 | cobol | split_from_polar_f32 | the forms of this language come with its own task |
 | cobol | split_from_polar_i64 | the forms of this language come with its own task |
@@ -205,9 +189,7 @@ finished functions.
 | cobol | split_quaternion_from_matrix_f32 | the forms of this language come with its own task |
 | cobol | split_quaternion_kind_f32 | the forms of this language come with its own task |
 | cobol | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
-| cobol | split_sin | the forms of this language come with its own task |
 | cobol | split_sin_f32 | the forms of this language come with its own task |
-| cobol | split_sqrt | the forms of this language come with its own task |
 | cobol | split_sqrt_f32 | the forms of this language come with its own task |
 | cobol | to_euler_f32 | the forms of this language come with its own task |
 | cobol | to_null_basis_f32 | the forms of this language come with its own task |
@@ -319,7 +301,6 @@ finished functions.
 | excel | cd_norm_i64 | the forms of this language come with its own task |
 | excel | cd_norm_ratio | the forms of this language come with its own task |
 | excel | compose_u_f32 | the forms of this language come with its own task |
-| excel | conj_large_f32 | the forms of this language come with its own task |
 | excel | cos_f32 | the forms of this language come with its own task |
 | excel | cosh_f32 | the forms of this language come with its own task |
 | excel | cross7_f32 | the forms of this language come with its own task |
@@ -368,10 +349,6 @@ finished functions.
 | excel | left_mul_matrix_f32 | the forms of this language come with its own task |
 | excel | ln_f32 | the forms of this language come with its own task |
 | excel | mul_f32 | the forms of this language come with its own task |
-| excel | mul_large_direct_f32 | the forms of this language come with its own task |
-| excel | mul_large_f32 | the forms of this language come with its own task |
-| excel | mul_large_fast_f32 | the forms of this language come with its own task |
-| excel | norm_large_f32 | the forms of this language come with its own task |
 | excel | norm_large_i64 | the forms of this language come with its own task |
 | excel | norm_large_ratio | the forms of this language come with its own task |
 | excel | powf_f32 | the forms of this language come with its own task |
@@ -396,7 +373,6 @@ finished functions.
 | excel | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
 | excel | split_sin_f32 | the forms of this language come with its own task |
 | excel | split_sqrt_f32 | the forms of this language come with its own task |
-| excel | table_product | the forms of this language come with its own task |
 | excel | to_euler_f32 | the forms of this language come with its own task |
 | excel | to_null_basis_f32 | the forms of this language come with its own task |
 | excel | to_rotation_vector_f32 | the forms of this language come with its own task |
@@ -416,7 +392,6 @@ finished functions.
 | excel-xll | cd_norm_i64 | the forms of this language come with its own task |
 | excel-xll | cd_norm_ratio | the forms of this language come with its own task |
 | excel-xll | compose_u_f32 | the forms of this language come with its own task |
-| excel-xll | conj_large_f32 | the forms of this language come with its own task |
 | excel-xll | cos_f32 | the forms of this language come with its own task |
 | excel-xll | cosh_f32 | the forms of this language come with its own task |
 | excel-xll | cross7_f32 | the forms of this language come with its own task |
@@ -449,7 +424,6 @@ finished functions.
 | excel-xll | dual_sqrt_f32 | the forms of this language come with its own task |
 | excel-xll | dual_tan_f32 | the forms of this language come with its own task |
 | excel-xll | dual_tanh_f32 | the forms of this language come with its own task |
-| excel-xll | evaluate_u | the forms of this language come with its own task |
 | excel-xll | exp_f32 | the forms of this language come with its own task |
 | excel-xll | from_axis_angle_f32 | the forms of this language come with its own task |
 | excel-xll | from_axis_angle_i64 | the forms of this language come with its own task |
@@ -466,10 +440,6 @@ finished functions.
 | excel-xll | left_mul_matrix_f32 | the forms of this language come with its own task |
 | excel-xll | ln_f32 | the forms of this language come with its own task |
 | excel-xll | mul_f32 | the forms of this language come with its own task |
-| excel-xll | mul_large_direct_f32 | the forms of this language come with its own task |
-| excel-xll | mul_large_f32 | the forms of this language come with its own task |
-| excel-xll | mul_large_fast_f32 | the forms of this language come with its own task |
-| excel-xll | norm_large_f32 | the forms of this language come with its own task |
 | excel-xll | norm_large_i64 | the forms of this language come with its own task |
 | excel-xll | norm_large_ratio | the forms of this language come with its own task |
 | excel-xll | powf_f32 | the forms of this language come with its own task |
@@ -604,7 +574,6 @@ finished functions.
 | go | cd_norm_i64 | the forms of this language come with its own task |
 | go | cd_norm_ratio | the forms of this language come with its own task |
 | go | compose_u_f32 | the forms of this language come with its own task |
-| go | conj_large_f32 | the forms of this language come with its own task |
 | go | cos_f32 | the forms of this language come with its own task |
 | go | cosh_f32 | the forms of this language come with its own task |
 | go | cross7_f32 | the forms of this language come with its own task |
@@ -653,10 +622,6 @@ finished functions.
 | go | left_mul_matrix_f32 | the forms of this language come with its own task |
 | go | ln_f32 | the forms of this language come with its own task |
 | go | mul_f32 | the forms of this language come with its own task |
-| go | mul_large_direct_f32 | the forms of this language come with its own task |
-| go | mul_large_f32 | the forms of this language come with its own task |
-| go | mul_large_fast_f32 | the forms of this language come with its own task |
-| go | norm_large_f32 | the forms of this language come with its own task |
 | go | norm_large_i64 | the forms of this language come with its own task |
 | go | norm_large_ratio | the forms of this language come with its own task |
 | go | powf_f32 | the forms of this language come with its own task |
@@ -681,7 +646,6 @@ finished functions.
 | go | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
 | go | split_sin_f32 | the forms of this language come with its own task |
 | go | split_sqrt_f32 | the forms of this language come with its own task |
-| go | table_product | the forms of this language come with its own task |
 | go | to_euler_f32 | the forms of this language come with its own task |
 | go | to_null_basis_f32 | the forms of this language come with its own task |
 | go | to_rotation_vector_f32 | the forms of this language come with its own task |
@@ -792,7 +756,6 @@ finished functions.
 | matlab | cd_norm_i64 | the forms of this language come with its own task |
 | matlab | cd_norm_ratio | the forms of this language come with its own task |
 | matlab | compose_u_f32 | the forms of this language come with its own task |
-| matlab | conj_large_f32 | the forms of this language come with its own task |
 | matlab | cos_f32 | the forms of this language come with its own task |
 | matlab | cosh_f32 | the forms of this language come with its own task |
 | matlab | cross7_f32 | the forms of this language come with its own task |
@@ -841,10 +804,6 @@ finished functions.
 | matlab | left_mul_matrix_f32 | the forms of this language come with its own task |
 | matlab | ln_f32 | the forms of this language come with its own task |
 | matlab | mul_f32 | the forms of this language come with its own task |
-| matlab | mul_large_direct_f32 | the forms of this language come with its own task |
-| matlab | mul_large_f32 | the forms of this language come with its own task |
-| matlab | mul_large_fast_f32 | the forms of this language come with its own task |
-| matlab | norm_large_f32 | the forms of this language come with its own task |
 | matlab | norm_large_i64 | the forms of this language come with its own task |
 | matlab | norm_large_ratio | the forms of this language come with its own task |
 | matlab | powf_f32 | the forms of this language come with its own task |
@@ -888,7 +847,6 @@ finished functions.
 | perl | cd_norm_i64 | the forms of this language come with its own task |
 | perl | cd_norm_ratio | the forms of this language come with its own task |
 | perl | compose_u_f32 | the forms of this language come with its own task |
-| perl | conj_large_f32 | the forms of this language come with its own task |
 | perl | cos_f32 | the forms of this language come with its own task |
 | perl | cosh_f32 | the forms of this language come with its own task |
 | perl | cross7_f32 | the forms of this language come with its own task |
@@ -937,10 +895,6 @@ finished functions.
 | perl | left_mul_matrix_f32 | the forms of this language come with its own task |
 | perl | ln_f32 | the forms of this language come with its own task |
 | perl | mul_f32 | the forms of this language come with its own task |
-| perl | mul_large_direct_f32 | the forms of this language come with its own task |
-| perl | mul_large_f32 | the forms of this language come with its own task |
-| perl | mul_large_fast_f32 | the forms of this language come with its own task |
-| perl | norm_large_f32 | the forms of this language come with its own task |
 | perl | norm_large_i64 | the forms of this language come with its own task |
 | perl | norm_large_ratio | the forms of this language come with its own task |
 | perl | powf_f32 | the forms of this language come with its own task |
@@ -984,7 +938,6 @@ finished functions.
 | r | cd_norm_i64 | the forms of this language come with its own task |
 | r | cd_norm_ratio | the forms of this language come with its own task |
 | r | compose_u_f32 | the forms of this language come with its own task |
-| r | conj_large_f32 | the forms of this language come with its own task |
 | r | cos_f32 | the forms of this language come with its own task |
 | r | cosh_f32 | the forms of this language come with its own task |
 | r | cross7_f32 | the forms of this language come with its own task |
@@ -1033,10 +986,6 @@ finished functions.
 | r | left_mul_matrix_f32 | the forms of this language come with its own task |
 | r | ln_f32 | the forms of this language come with its own task |
 | r | mul_f32 | the forms of this language come with its own task |
-| r | mul_large_direct_f32 | the forms of this language come with its own task |
-| r | mul_large_f32 | the forms of this language come with its own task |
-| r | mul_large_fast_f32 | the forms of this language come with its own task |
-| r | norm_large_f32 | the forms of this language come with its own task |
 | r | norm_large_i64 | the forms of this language come with its own task |
 | r | norm_large_ratio | the forms of this language come with its own task |
 | r | powf_f32 | the forms of this language come with its own task |
@@ -1080,7 +1029,6 @@ finished functions.
 | wasm | cd_norm_i64 | the forms of this language come with its own task |
 | wasm | cd_norm_ratio | the forms of this language come with its own task |
 | wasm | compose_u_f32 | the forms of this language come with its own task |
-| wasm | conj_large_f32 | the forms of this language come with its own task |
 | wasm | cos_f32 | the forms of this language come with its own task |
 | wasm | cosh_f32 | the forms of this language come with its own task |
 | wasm | cross7_f32 | the forms of this language come with its own task |
@@ -1129,10 +1077,6 @@ finished functions.
 | wasm | left_mul_matrix_f32 | the forms of this language come with its own task |
 | wasm | ln_f32 | the forms of this language come with its own task |
 | wasm | mul_f32 | the forms of this language come with its own task |
-| wasm | mul_large_direct_f32 | the forms of this language come with its own task |
-| wasm | mul_large_f32 | the forms of this language come with its own task |
-| wasm | mul_large_fast_f32 | the forms of this language come with its own task |
-| wasm | norm_large_f32 | the forms of this language come with its own task |
 | wasm | norm_large_i64 | the forms of this language come with its own task |
 | wasm | norm_large_ratio | the forms of this language come with its own task |
 | wasm | powf_f32 | the forms of this language come with its own task |
@@ -1157,7 +1101,6 @@ finished functions.
 | wasm | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
 | wasm | split_sin_f32 | the forms of this language come with its own task |
 | wasm | split_sqrt_f32 | the forms of this language come with its own task |
-| wasm | table_product | the forms of this language come with its own task |
 | wasm | to_euler_f32 | the forms of this language come with its own task |
 | wasm | to_null_basis_f32 | the forms of this language come with its own task |
 | wasm | to_rotation_vector_f32 | the forms of this language come with its own task |

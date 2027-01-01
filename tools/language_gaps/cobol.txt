@@ -25,6 +25,9 @@ next_bracketing
 product_all_orders_interval
 right_bracketing
 rotation_from_matrix
+split_cos
+split_sin
+split_sqrt
 to_axis_angle
 to_euler
 to_rotation_vector
