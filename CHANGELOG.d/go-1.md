@@ -1,0 +1,1 @@
+- Go: document the existing names of 24 C-header operations and expose BracketingLength and IntervalInverse with replay and edge tests; remove all 26 requested names from the generated Go gap list.

@@ -84,3 +84,86 @@ fn ratio_forms_reject_invalid_or_unrepresentable_inputs_and_short_work() {
         Err(Error::InvalidInput { .. })
     ));
 }
+
+#[test]
+fn integer_values_that_f64_cannot_represent_are_rejected() {
+    use ricemath_algebras::{ExactNumber, Fraction};
+
+    assert_eq!(
+        9_007_199_254_740_992_i64.to_f64(),
+        Some(9_007_199_254_740_992.0)
+    );
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
+    assert_eq!((1, 0).to_f64(), None);
+}
+
+#[test]
+fn the_check_finds_a_new_function_and_an_open_cell() {
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    fn tool(root: &Path, args: &[&str]) -> (bool, String) {
+        let run = Command::new("python3")
+            .arg("-I")
+            .arg(root.join("tools/gen_number_forms.py"))
+            .args(args)
+            .output()
+            .unwrap();
+        let text = [run.stdout, run.stderr].concat();
+        (run.status.success(), String::from_utf8(text).unwrap())
+    }
+
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir()
+        || !Command::new("python3")
+            .arg("--version")
+            .output()
+            .is_ok_and(|o| o.status.success())
+    {
+        println!("number form tool check is absent from the packaged crate");
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::create_dir_all(root.join("tools")).unwrap();
+    std::fs::copy(
+        here.join("tools/gen_number_forms.py"),
+        root.join("tools/gen_number_forms.py"),
+    )
+    .unwrap();
+    let source = root.join("src/a.rs");
+    std::fs::write(
+        &source,
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n",
+    )
+    .unwrap();
+    assert!(tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
+    let text = std::fs::read_to_string(&source).unwrap();
+    std::fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
+}
