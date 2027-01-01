@@ -170,7 +170,7 @@ A matrix of 8 by 8 is a `double[]` or a `long[]` of 64 numbers, row by row.
 A side is the text `"left"` or `"right"`.
 The methods that divide with remainder return a `DivRem` record, and `expDerivation` returns an `ExpDerivation` record.
 
-The package has `103` methods:
+The package includes these methods:
 
 - [`annihilatorAngles`](#annihilatorangles)
 - [`annihilatorFloatIn`](#annihilatorfloatin)
@@ -275,6 +275,55 @@ The package has `103` methods:
 - [`version`](#version)
 - [`zeroDivisorFromOctonions`](#zerodivisorfromoctonions)
 - [`zeroDivisorWorkLen`](#zerodivisorworklen)
+
+### Expressions, intervals, fractions and rotation conversions
+
+These methods also belong to `Algebras`. An interval input is a `double[][]`: one `(lo, hi)`
+pair per coefficient. A list of interval elements is a `double[][][]`. An interval result is
+flat: `lo, hi, lo, hi, ...`. The signature has the same form as for `mul`.
+
+| C header function | Java method | Result |
+| --- | --- | --- |
+| `associator_interval` | `associatorInterval(byte[] sig, double[][] a, double[][] b, double[][] c)` | Bounds for `(ab)c - a(bc)` |
+| `balanced_bracketing` | `balancedBracketing(long n)` | `int[]` postfix codes for a balanced product |
+| `big_ratio_normalize` | `bigRatioNormalize(String x)` | Reduced `p/q` text with positive denominator |
+| `bracketing_count` | `bracketingCount(long n)` | Exact unsigned 64-bit count as `BigInteger` |
+| `bracketing_length` | `bracketingLength(long n)` | Number of postfix steps as `long` |
+| `check_expression` | `checkExpression(int[] steps, long inputCount)` | Maximum stack size in elements as `long` |
+| `conj_interval` | `conjInterval(byte[] sig, double[][] a)` | Bounds for the conjugate |
+| `evaluate_interval` | `evaluateInterval(byte[] sig, int[] steps, double[][][] inputs)` | Bounds for a postfix expression |
+| `from_euler` | `fromEuler(double[] angles, int order)` | Quaternion `[w, x, y, z]` |
+| `from_rotation_vector` | `fromRotationVector(double[] vector)` | Quaternion `[w, x, y, z]` |
+| `interval_inverse` | `intervalInverse(byte[] sig, double[][] a)` | Bounds for the inverse |
+| `left_bracketing` | `leftBracketing(long n)` | `int[]` postfix codes for a left-associated product |
+| `mean_rotation` | `meanRotation(double[][] quaternions, double[] weights)` | Weighted mean quaternion |
+| `next_bracketing` | `nextBracketing(int[] word)` | Updates `word`; returns whether a successor exists |
+| `product_all_orders_interval` | `productAllOrdersInterval(byte[] sig, double[][][] factors)` | Bounds over every bracketing |
+| `quaternion_mul` | `quaternionMul(double[] a, double[] b)` | Fast quaternion product, four coefficients |
+| `ratio_new` | `ratioNew(BigInteger num, BigInteger den)` | Reduced numerator and denominator as `BigInteger[]` |
+| `right_bracketing` | `rightBracketing(long n)` | `int[]` postfix codes for a right-associated product |
+| `rotation_from_matrix` | `rotationFromMatrix(double[] matrix)` | Quaternion from nine matrix entries, row by row |
+| `to_axis_angle` | `toAxisAngle(double[] q)` | `[axisX, axisY, axisZ, angle]` |
+| `to_euler` | `toEuler(double[] q, int order)` | `EulerAngles` record with `angles()` and `gimbal()` |
+| `to_rotation_vector` | `toRotationVector(double[] q)` | Three rotation-vector components |
+
+All angles are in radians. A rotation vector has length equal to its angle. Euler order codes are
+0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz and 11 zyz.
+`meanRotation` accepts at most 64 quaternions, with one weight for each quaternion.
+
+Postfix codes are input indices for nonnegative numbers, -1 multiply, -2 add, -3 subtract,
+-4 negate, -5 conjugate and -6 inverse. Start enumeration with `rightBracketing(n)` and call
+`nextBracketing(word)` until it returns false. The last word stays unchanged. Factor counts must
+be positive; Java arrays also impose their usual length limit.
+
+`ratioNew` uses signed 128-bit parts and accepts a negative denominator. `bigRatioNormalize` accepts
+arbitrarily large decimal integers as `p` or `p/q`; its input denominator must be positive.
+Both methods reject a zero denominator. Interval inversion throws `NO_VALUE` when the norm bounds
+contain zero. Other rejected inputs throw `AlgebrasException` with the native error details.
+
+`LanguageGapsTest`, called by `RotationTest`, replays `tests/data/plain_api.tsv` and the twelve
+Euler orders in the rotation reference table. It checks bracketing enumeration, interval bounds,
+unsigned counts, gimbal lock and invalid inputs.
 
 ### Functions without a Java method
 

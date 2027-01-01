@@ -1,0 +1,1 @@
+- Java adds the 22 C-header methods for bracketed expressions, interval bounds, fraction normalization, fast quaternion multiplication and rotation conversions, with replay and edge tests. Euler conversion retains the gimbal-lock flag and bracketing counts retain all unsigned 64 bits.

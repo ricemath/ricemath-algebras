@@ -18,6 +18,14 @@ public data class DivRem(val quotient: LongArray, val remainder: LongArray)
 public data class ExpDerivation(val matrix: DoubleArray, val defect: Double)
 
 /**
+ * The angles and singularity flag of an Euler rotation conversion.
+ *
+ * @property angles the three angles in radians, in the requested order
+ * @property gimbal true at gimbal lock, where the third angle is set to zero
+ */
+public data class EulerAngles(val angles: DoubleArray, val gimbal: Boolean)
+
+/**
  * The sign and the index of the product of two basis elements.
  *
  * @property sign the sign, -1 or 1 (no unit)
