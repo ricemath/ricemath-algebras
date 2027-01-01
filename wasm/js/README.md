@@ -2314,6 +2314,20 @@ Prints:
 4
 ```
 
+```ts
+import { load } from '@ricemath/algebras';
+import type { RatioInputs } from '@ricemath/algebras';
+const m = await load();
+const input: RatioInputs = [2n, { num: 1n, den: 2n }];
+console.log(m.f64.cdNormRatio([-1], input), m.f64.cdNormF32([-1], [2, 0.5]));
+```
+
+Prints:
+
+```text
+4.25 4.25
+```
+
 `Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays; `RatioInputs` accepts arrays of
 `RatioInput`. Element results are frozen copies. Dual inputs are `[value, slope]`;
 results are `{ value, derivative }`. NaN and infinity are invalid.

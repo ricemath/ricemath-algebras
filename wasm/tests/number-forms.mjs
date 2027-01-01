@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NUMBER_FORMS } from '../js/number-forms.js';
 import { load } from '../js/algebras.js';
-const m = await load(readFileSync(process.argv[2]));
+const m = await load(readFileSync(process.argv[2] ?? process.env.RICEMATH_ALGEBRAS_WASM ?? new URL('../../target/wasm/ricemath_algebras_wasm.wasm', import.meta.url)));
 assert.equal(m.f64.cdNormF32([-1], [2, 0.5]), 4.25);
 assert.equal(m.f64.cdNormRatio([-1], [2n, { num: 1n, den: 2n }]), 4.25);
 assert.throws(() => m.f64.cdNormRatio([-1], [9007199254740993n, 0n]));
