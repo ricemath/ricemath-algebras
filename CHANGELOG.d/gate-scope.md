@@ -1,0 +1,1 @@
+- Scope review checks for language-owned support files, Rust tests and documentation; retain shared checks and dependencies, and leave the merge gate whole.

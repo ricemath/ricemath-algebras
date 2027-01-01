@@ -23,7 +23,11 @@ WHOLE = 3
 LANGUAGES = {
     "wasm": (r"WebAssembly|wasm", ("wasm/",), ("wasm",)),
     "excel": (r"Excel(?! XLL)", ("excel/",), ("excel",)),
-    "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
+    "xll": (
+        r"XLL|Excel XLL",
+        ("excel-xll/", "xll/"),
+        ("excel-xll", "excel_xll", "xll"),
+    ),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
     "libreoffice": (r"LibreOffice", ("libreoffice/",), ("libreoffice",)),
     "python": (r"Python", ("python/",), ("python",)),
@@ -56,11 +60,17 @@ CORE = re.compile(
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "docs/")
 NEUTRAL_FILES = {"AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "PROVENANCE.md"}
-LINT_OWNERS = {"ruff.toml": "python", "ruff-baseline.toml": "python", "clippy.toml": "rust"}
+LINT_OWNERS = {
+    "ruff.toml": "python",
+    "ruff-baseline.toml": "python",
+    "clippy.toml": "rust",
+}
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
-END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
+END = re.compile(
+    r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)"
+)
 
 
 def owner(name: str) -> str | None:
@@ -70,20 +80,25 @@ def owner(name: str) -> str | None:
     ):
         return "rust" if name.startswith("tests/") else LINT_OWNERS[Path(name).name]
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        found = sorted(
-            (len(stem), lang)
-            for lang, (_, _, stems) in LANGUAGES.items()
-            for stem in stems
-            if re.search(rf"(?:^|[-_.]){stem}(?:[-_.]|$)", Path(name).name)
-        )
-        # Prefer excel-xll to its shorter excel and xll names.
-        return found[-1][1] if found else None
+        aliases = {
+            stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems
+        }
+        pattern = "|".join(sorted(aliases, key=len, reverse=True))
+        found = {
+            aliases[match[1]]
+            for match in re.finditer(
+                rf"(?:^|[-_.])({pattern})(?=[-_.]|$)", Path(name).name
+            )
+        }
+        return found.pop() if len(found) == 1 else None
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = (rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|"
-                   rf"tools/gen_{stem}(?:_\w+)?\.\w+|tools/{stem}_\w+\.md)")
+            own = (
+                rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|"
+                rf"tools/gen_{stem}(?:_\w+)?\.\w+|tools/{stem}_\w+\.md)"
+            )
             if re.fullmatch(own, name):
                 return lang
     if name in NEUTRAL_FILES or name.startswith(NEUTRAL):
@@ -108,7 +123,9 @@ def language(title: str) -> str | None:
     if title == "Python lint v1":
         return None  # This step reads tools/ and tests/ throughout the repository.
     found = [
-        k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
+        k
+        for k, (words, _, _) in LANGUAGES.items()
+        if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
     listed = re.match(r"[^:(]*(,| and )[^:(]*:", title) and not title.startswith(
         "MATLAB and Octave"
@@ -152,7 +169,9 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
     variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
-    functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
+    functions = re.findall(
+        r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE
+    )
     return {*variables, *functions}
 
 
@@ -180,7 +199,10 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -188,7 +210,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     out -= {i for i in out if PATH.search(parts[i][1])}
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
-        later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
+        later = "".join(
+            body for k, (_, body) in enumerate(parts) if k > i and k not in out
+        )
         body = parts[i][1]
         shared = folders(body) & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
@@ -222,7 +246,12 @@ async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
     """Run a program with a text as its input; return its exit code and its output."""
     pipe = asyncio.subprocess.PIPE
     done = await asyncio.create_subprocess_exec(
-        program, *args, cwd=ROOT, stdin=pipe, stdout=pipe, stderr=asyncio.subprocess.DEVNULL
+        program,
+        *args,
+        cwd=ROOT,
+        stdin=pipe,
+        stdout=pipe,
+        stderr=asyncio.subprocess.DEVNULL,
     )
     out, _ = await done.communicate(text.encode())
     return done.returncode or 0, out.decode()
@@ -253,11 +282,13 @@ def scope_step_errors(text: str) -> list[str]:
             errors.append(f"tests-only: binding step retained: {title}")
     if not valid(rust):
         errors.append("tests-only: invalid shell")
-    sample = ('step "cargo test"\ntrue\n'
-              'step "PHP package tests"\ntrue\n'
-              'step "Go: tests"\ntrue\n'
-              'step "user pages: repository checks"\ntrue\n'
-              "printf '\\nGATE GREEN\\n'\n")
+    sample = (
+        'step "cargo test"\ntrue\n'
+        'step "PHP package tests"\ntrue\n'
+        'step "Go: tests"\ntrue\n'
+        'step "user pages: repository checks"\ntrue\n'
+        "printf '\\nGATE GREEN\\n'\n"
+    )
     for selected in ({"php"}, set()):
         short, omitted = shorten(sample, selected)
         if "user pages: repository checks" in omitted:
@@ -268,6 +299,27 @@ def scope_step_errors(text: str) -> list[str]:
             errors.append("PHP selection differs from changed files")
         if not valid(short):
             errors.append("documentation/language scope: invalid shell")
+    return errors
+
+
+def scope_part_errors() -> list[str]:
+    """Given gate parts, check scoped loops print only shared and selected part paths."""
+    loop = (
+        "for part in tools/gate.d/[0-9][0-9]-*.sh; do\n"
+        '    printf "%s\\n" "$part"\n'
+        "done\n"
+    )
+    errors = []
+    parts = sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh"))
+    for selected in ({"php"}, {"wasm"}, {"rust"}, set()):
+        code, output = asyncio.run(_run("bash", text=scope_parts(loop, selected)))
+        want = [
+            part.relative_to(ROOT).as_posix()
+            for part in parts
+            if owner(part.relative_to(ROOT).as_posix()) in {None, "", *selected}
+        ]
+        if code or output.splitlines() != want:
+            errors.append(f"{selected}: gate part selection differs from ownership")
     return errors
 
 
@@ -287,6 +339,13 @@ def self_test() -> int:
             (["tools/gate.d/64-wasm-number-forms.sh"], {"wasm", "excel", "sheets"}),
             (["tools/gate.d/99-php-check.sh"], {"php"}),
             (["tools/gate.d/99-shared-check.sh"], None),
+            (["tools/gate.d/99-php-go-check.sh"], None),
+            (["tools/language_gaps/unknown.txt"], None),
+            (["tools/lint/shared.toml"], None),
+            (["docs/php.md"], {"php"}),
+            (["tools/gen_vb_page.py", "tools/vb_page_head.md"], {"vb", "csharp"}),
+            (["tools/gen_swift.py"], {"swift"}),
+            (["tests/gate_scope.rs", "docs/guide/example.md"], {"rust"}),
             (["tools/language_gaps/go.txt"], {"go"}),
             (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
             (["tools/lint/php.toml"], {"php"}),
@@ -300,12 +359,20 @@ def self_test() -> int:
         if kept(files) != want
     ]
     errors.extend(scope_step_errors(text))
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    errors.extend(scope_part_errors())
+    for lang, (_, folders, _) in LANGUAGES.items():
+        selected = kept([folders[0] + "example"])
+        if selected is None or lang not in selected:
+            errors.append(f"{lang}: language folder is not recognized")
+            continue
+        short, left_out = shorten(text, selected)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+        if any(language(title) in selected for title in left_out):
+            errors.append(f"{lang}: its own step or dependency is left out")
+        remaining = {title for title, _ in sections(short) if title}
+        if any(language(title) not in {None, *selected} for title in remaining):
+            errors.append(f"{lang}: an unrelated binding step remains")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
@@ -323,7 +390,11 @@ def main() -> int:
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
-    print("\n".join(f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out))
+    print(
+        "\n".join(
+            f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out
+        )
+    )
     return 0
 
 
