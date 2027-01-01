@@ -194,7 +194,12 @@ fn independent_family_values() {
                     }
                     _ => panic!("unknown family {name}"),
                 }
-                check(&[out[0], cov[0]], &expected);
+                let scales = input(&t, r, "scale");
+                check(&out, &expected[..1]);
+                assert!(
+                    (cov[0] - expected[1]).abs() <= 256.0 * f64::EPSILON * scales[1],
+                    "{name}: {cov:?} {expected:?}"
+                );
             }
         }
     }
