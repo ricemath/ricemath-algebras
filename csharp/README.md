@@ -1,6 +1,6 @@
 # algebras
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-algebras/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-algebras/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-algebras/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-algebras/blob/main/vb/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-algebras/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-algebras/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-algebras/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-algebras/blob/main/vb/README.md)
 
 This library does arithmetic with quaternions, octonions, sedenions and other numbers that have more than one part.
 
@@ -163,19 +163,26 @@ Methods are safe to call from more than one thread.
 Numbers have no physical unit unless the text says so. An angle is in radians.
 A dual number `[a, b]` stores a value and a slope.
 
-The assembly has `103` methods:
+The assembly has `125` methods:
 
 - [`AnnihilatorAngles`](#annihilatorangles)
 - [`AnnihilatorFloatIn`](#annihilatorfloatin)
 - [`AnnihilatorIn`](#annihilatorin)
 - [`Associator`](#associator)
+- [`AssociatorInterval`](#associatorinterval)
 - [`AutomorphismDefect`](#automorphismdefect)
 - [`AutomorphismFromTriple`](#automorphismfromtriple)
 - [`AutomorphismFromTripleFloat`](#automorphismfromtriplefloat)
 - [`AutomorphismFromTripleI64`](#automorphismfromtriplei64)
+- [`BalancedBracketing`](#balancedbracketing)
 - [`BasisProduct`](#basisproduct)
+- [`BigRatioNormalize`](#bigrationormalize)
+- [`BracketingCount`](#bracketingcount)
+- [`BracketingLength`](#bracketinglength)
+- [`CheckExpression`](#checkexpression)
 - [`Commutator`](#commutator)
 - [`Conj`](#conj)
+- [`ConjInterval`](#conjinterval)
 - [`Cos`](#cos)
 - [`Cosh`](#cosh)
 - [`Cross7`](#cross7)
@@ -202,9 +209,12 @@ The assembly has `103` methods:
 - [`DualSqrt`](#dualsqrt)
 - [`DualTan`](#dualtan)
 - [`DualTanh`](#dualtanh)
+- [`EvaluateInterval`](#evaluateinterval)
 - [`Exp`](#exp)
 - [`ExpDerivation`](#expderivation)
+- [`FromEuler`](#fromeuler)
 - [`FromNullBasis`](#fromnullbasis)
+- [`FromRotationVector`](#fromrotationvector)
 - [`HurwitzCount`](#hurwitzcount)
 - [`HurwitzDivRemLeft`](#hurwitzdivremleft)
 - [`HurwitzDivRemRight`](#hurwitzdivremright)
@@ -215,6 +225,7 @@ The assembly has `103` methods:
 - [`HurwitzNorm`](#hurwitznorm)
 - [`HurwitzUnit`](#hurwitzunit)
 - [`IntegralOctonionMul`](#integraloctonionmul)
+- [`IntervalInverse`](#intervalinverse)
 - [`Inverse`](#inverse)
 - [`IsAlternative`](#isalternative)
 - [`IsAssociative`](#isassociative)
@@ -230,12 +241,15 @@ The assembly has `103` methods:
 - [`IsZeroDivisorFloatIn`](#iszerodivisorfloatin)
 - [`IsZeroDivisorIn`](#iszerodivisorin)
 - [`IsZeroDivisorPair`](#iszerodivisorpair)
+- [`LeftBracketing`](#leftbracketing)
 - [`LeftMulMatrix`](#leftmulmatrix)
 - [`Ln`](#ln)
+- [`MeanRotation`](#meanrotation)
 - [`MoufangLeft`](#moufangleft)
 - [`MoufangMiddle`](#moufangmiddle)
 - [`MoufangRight`](#moufangright)
 - [`Mul`](#mul)
+- [`NextBracketing`](#nextbracketing)
 - [`Norm`](#norm)
 - [`OctonionCount`](#octonioncount)
 - [`OctonionDivRemLeft`](#octoniondivremleft)
@@ -246,7 +260,12 @@ The assembly has `103` methods:
 - [`OctonionNorm`](#octonionnorm)
 - [`OctonionUnit`](#octonionunit)
 - [`Powf`](#powf)
+- [`ProductAllOrdersInterval`](#productallordersinterval)
+- [`QuaternionMul`](#quaternionmul)
+- [`RatioNew`](#rationew)
+- [`RightBracketing`](#rightbracketing)
 - [`RightMulMatrix`](#rightmulmatrix)
+- [`RotationFromMatrix`](#rotationfrommatrix)
 - [`Sin`](#sin)
 - [`Sinh`](#sinh)
 - [`SplitCos`](#splitcos)
@@ -257,7 +276,10 @@ The assembly has `103` methods:
 - [`SplitQuaternionToMatrix`](#splitquaterniontomatrix)
 - [`SplitSin`](#splitsin)
 - [`SplitSqrt`](#splitsqrt)
+- [`ToAxisAngle`](#toaxisangle)
+- [`ToEuler`](#toeuler)
 - [`ToNullBasis`](#tonullbasis)
+- [`ToRotationVector`](#torotationvector)
 - [`TrialityIdentityHolds`](#trialityidentityholds)
 - [`TrialityIdentityHoldsI64`](#trialityidentityholdsi64)
 - [`TrialityMatrices`](#trialitymatrices)
@@ -278,6 +300,7 @@ These functions of the C library have no C# method:
 
 The C library has only the `double` form of each function, so the assembly has no `float` overload.
 The C library has no callback, so the assembly has no delegate parameter.
+
 
 ### AnnihilatorAngles
 
@@ -339,6 +362,22 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### AssociatorInterval
+
+**In plain words:** Bounds (a b) c - a (b c).
+
+**C#:** `Interval[] AssociatorInterval(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Interval> a, ReadOnlySpan<Interval> b, ReadOnlySpan<Interval> c)`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `a`: The intervals, elements flattened in input order.
+- `b`: The intervals, elements flattened in input order.
+- `c`: The intervals, elements flattened in input order.
+
+**Result:** One interval per algebra component.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### AutomorphismDefect
 
 **In plain words:** Gives how far a matrix is from a automorphism of the octonions.
@@ -392,6 +431,19 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### BalancedBracketing
+
+**In plain words:** Gives the balanced postfix product.
+
+**C#:** `int[] BalancedBracketing(nuint n)`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** Postfix steps: input indices and -1 for multiplication.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### BasisProduct
 
 **In plain words:** Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
@@ -404,6 +456,59 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `j`: the index of the second basis element
 
 **Result:** The sign and the index of the product.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### BigRatioNormalize
+
+**In plain words:** Reduces a decimal fraction of arbitrary size.
+
+**C#:** `string BigRatioNormalize(string x)`
+
+**Inputs:**
+- `x`: Decimal text p/q or p, with positive denominator; no embedded zero byte.
+
+**Result:** The reduced fraction p/q.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### BracketingCount
+
+**In plain words:** Gives the number of bracketings.
+
+**C#:** `ulong BracketingCount(nuint n)`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** The count; overflow throws AlgebrasException.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### BracketingLength
+
+**In plain words:** Gives the step count of a bracketing.
+
+**C#:** `nuint BracketingLength(nuint n)`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** The count; overflow throws AlgebrasException.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### CheckExpression
+
+**In plain words:** Checks a postfix expression.
+
+**C#:** `nuint CheckExpression(ReadOnlySpan<int> steps, nuint inputCount)`
+
+**Inputs:**
+- `steps`: Input indices, -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv.
+- `inputCount`: The number of input elements.
+
+**Result:** The required stack size in elements.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -433,6 +538,20 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `a`: an element, 2^n numbers
 
 **Result:** The conjugate of a.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### ConjInterval
+
+**In plain words:** Bounds the conjugate.
+
+**C#:** `Interval[] ConjInterval(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Interval> a)`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `a`: The intervals, elements flattened in input order.
+
+**Result:** One interval per algebra component.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -778,6 +897,22 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### EvaluateInterval
+
+**In plain words:** Evaluates a postfix interval expression.
+
+**C#:** `Interval[] EvaluateInterval(ReadOnlySpan<sbyte> sig, ReadOnlySpan<int> steps, ReadOnlySpan<Interval> inputs, nuint inputCount)`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `steps`: The postfix expression.
+- `inputs`: The intervals, elements flattened in input order.
+- `inputCount`: The number of elements in the flat array.
+
+**Result:** One interval per algebra component.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### Exp
 
 **In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
@@ -805,6 +940,20 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### FromEuler
+
+**In plain words:** Converts Euler angles to a quaternion.
+
+**C#:** `double[] FromEuler(ReadOnlySpan<double> angles, int order)`
+
+**Inputs:**
+- `angles`: Angles in radians.
+- `order`: Euler order: 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz.
+
+**Result:** The quaternion (w, x, y, z).
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### FromNullBasis
 
 **In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
@@ -815,6 +964,19 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `p`: 2 numbers
 
 **Result:** The split-complex number.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### FromRotationVector
+
+**In plain words:** Converts an angle vector in radians to a quaternion.
+
+**C#:** `double[] FromRotationVector(ReadOnlySpan<double> vector)`
+
+**Inputs:**
+- `vector`: 3 numbers; matrices are row major and quaternions are (w, x, y, z).
+
+**Result:** 4 numbers.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -951,6 +1113,20 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `b`: the second factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
 
 **Result:** The product, in the same form.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### IntervalInverse
+
+**In plain words:** Bounds the inverse; a norm containing zero is rejected.
+
+**C#:** `Interval[] IntervalInverse(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Interval> a)`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `a`: The intervals, elements flattened in input order.
+
+**Result:** One interval per algebra component.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1157,6 +1333,19 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### LeftBracketing
+
+**In plain words:** Gives the left postfix product.
+
+**C#:** `int[] LeftBracketing(nuint n)`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** Postfix steps: input indices and -1 for multiplication.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### LeftMulMatrix
 
 **In plain words:** Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
@@ -1182,6 +1371,20 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `a`: an element, 2^n numbers
 
 **Result:** The principal logarithm.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### MeanRotation
+
+**In plain words:** Gives the weighted mean rotation.
+
+**C#:** `double[] MeanRotation(ReadOnlySpan<double> quaternions, ReadOnlySpan<double> weights)`
+
+**Inputs:**
+- `quaternions`: Flattened quaternions: four numbers (w, x, y, z) per weight.
+- `weights`: One nonnegative weight per quaternion; 1 to 64 entries with a positive sum.
+
+**Result:** The mean quaternion (w, x, y, z).
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1245,6 +1448,19 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `b`: an element, 2^n numbers
 
 **Result:** The product a b.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### NextBracketing
+
+**In plain words:** Advances a bracketing in place.
+
+**C#:** `bool NextBracketing(Span<int> word)`
+
+**Inputs:**
+- `word`: The current postfix product; unchanged after the last bracketing.
+
+**Result:** True if another bracketing was written.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1391,6 +1607,62 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### ProductAllOrdersInterval
+
+**In plain words:** Bounds the product over every bracketing.
+
+**C#:** `Interval[] ProductAllOrdersInterval(ReadOnlySpan<sbyte> sig, ReadOnlySpan<Interval> factors, nuint factorCount)`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `factors`: The intervals, elements flattened in input order.
+- `factorCount`: The number of elements in the flat array.
+
+**Result:** One interval per algebra component.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### QuaternionMul
+
+**In plain words:** Multiplies two quaternions.
+
+**C#:** `double[] QuaternionMul(ReadOnlySpan<double> a, ReadOnlySpan<double> b)`
+
+**Inputs:**
+- `a`: The first quaternion: four numbers.
+- `b`: The second quaternion: four numbers.
+
+**Result:** The product (w, x, y, z).
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### RatioNew
+
+**In plain words:** Reduces a fraction to lowest terms.
+
+**C#:** `Ratio RatioNew(Int128 num, Int128 den)`
+
+**Inputs:**
+- `num`: The numerator.
+- `den`: The nonzero denominator.
+
+**Result:** The normalized fraction.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### RightBracketing
+
+**In plain words:** Gives the right postfix product.
+
+**C#:** `int[] RightBracketing(nuint n)`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** Postfix steps: input indices and -1 for multiplication.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### RightMulMatrix
 
 **In plain words:** Gives the matrix that multiplies by `a` on the right.
@@ -1402,6 +1674,19 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `a`: an element, 2^n numbers
 
 **Result:** The matrix, row by row, 4^n numbers.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### RotationFromMatrix
+
+**In plain words:** Converts a proper rotation matrix to a quaternion.
+
+**C#:** `double[] RotationFromMatrix(ReadOnlySpan<double> matrix)`
+
+**Inputs:**
+- `matrix`: 9 numbers; matrices are row major and quaternions are (w, x, y, z).
+
+**Result:** 4 numbers.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1538,6 +1823,33 @@ The C library has no callback, so the assembly has no delegate parameter.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### ToAxisAngle
+
+**In plain words:** Converts a quaternion to an axis and angle.
+
+**C#:** `(double[] Axis, double Angle) ToAxisAngle(ReadOnlySpan<double> q)`
+
+**Inputs:**
+- `q`: Four numbers (w, x, y, z).
+
+**Result:** A unit axis and an angle in radians.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### ToEuler
+
+**In plain words:** Converts a quaternion to Euler angles.
+
+**C#:** `(double[] Angles, bool Gimbal) ToEuler(ReadOnlySpan<double> q, int order)`
+
+**Inputs:**
+- `q`: Quaternion (w, x, y, z).
+- `order`: Euler order: 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz.
+
+**Result:** The angles and gimbal lock flag.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### ToNullBasis
 
 **In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
@@ -1548,6 +1860,19 @@ The C library has no callback, so the assembly has no delegate parameter.
 - `z`: 2 numbers
 
 **Result:** The null-basis coordinates.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### ToRotationVector
+
+**In plain words:** Converts a quaternion to an angle vector in radians.
+
+**C#:** `double[] ToRotationVector(ReadOnlySpan<double> q)`
+
+**Inputs:**
+- `q`: 4 numbers; matrices are row major and quaternions are (w, x, y, z).
+
+**Result:** 3 numbers.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1694,16 +2019,6 @@ These methods call the functions of `ricemath_algebras_exact.h`. A length that i
 - `BigRatioQuotient(x, y)` divides two big fractions that are written as text; a zero divisor gives `NO_VALUE`. `RatioInverse(num, den)` gives the exact inverse of a fraction (`BigInteger`, 127 bits at most); zero gives `NO_VALUE`.
 - `TableProduct(table, i, j)` gives the sign and the index of the product of two basis elements of the octonions (`rm_algebras_octonion_table_product`).
 
-
-### Exact division, determinant and uncertain quotient
-
-These methods give the nine functions `AssociatorExact`, `InverseExact`, `DivRightExact`, `DivLeftExact`, `ZeroDivisorQuartic`, `LeftDeterminant`, `DivRightU`, `DivLeftU` and `EvaluateU`.
-
-- An exact element is a `Ratio[]` (a `readonly record struct` of two `Int128`) of 2^n fractions. A `Ratio` holds a numerator and a denominator of 128 bits.
-- `InverseExact`, `DivRightExact` and `DivLeftExact` throw `AlgebrasException` with the kind `NoValue` when the norm of the divisor is 0.
-- `ZeroDivisorQuartic` and `LeftDeterminant` take a sedenion of 16 fractions. Another length throws `InvalidInput`.
-- `DivRightU`, `DivLeftU` and `EvaluateU` take covariances of 4^n numbers, row by row, and return the value and its covariance as a `ValueWithCovariance`.
-- `EvaluateU` has no callback, so an error in a callback cannot cross the C call.
 
 ## Release notes
 
