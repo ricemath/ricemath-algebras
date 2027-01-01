@@ -2,15 +2,26 @@
 use core::ptr::{null, null_mut};
 use ricemath_algebras_capi::*;
 
+macro_rules! call {
+    ($name:ident($($arg:expr),* $(,)?)) => {{
+        // SAFETY: tests supply valid buffers, except deliberately null arguments.
+        unsafe { $name($($arg,)*) }
+    }};
+}
+
 #[test]
 fn rounded_integer_refuses_two_to_53_plus_one() {
     let sig = [-1_i8];
     let input = [9_007_199_254_740_993_i64, 0];
     let mut out = 17.0_f64;
-    // SAFETY: all buffers have their declared lengths.
-    let code = unsafe {
-        rm_algebras_cd_norm_i64(sig.as_ptr(), 1, input.as_ptr(), 2, &raw mut out, null_mut())
-    };
+    let code = call!(rm_algebras_cd_norm_i64(
+        sig.as_ptr(),
+        1,
+        input.as_ptr(),
+        2,
+        &raw mut out,
+        null_mut()
+    ));
     assert_ne!(code, 0);
     assert_eq!(out.to_bits(), 17.0_f64.to_bits());
 }
@@ -31,10 +42,14 @@ fn ratio_checks_denominator_and_reduced_integer() {
     ] {
         let input = [value, RmRatio { num: 0, den: 1 }];
         let mut out = 17.0_f64;
-        // SAFETY: all buffers have their declared lengths.
-        let code = unsafe {
-            rm_algebras_cd_norm_ratio(sig.as_ptr(), 1, input.as_ptr(), 2, &raw mut out, null_mut())
-        };
+        let code = call!(rm_algebras_cd_norm_ratio(
+            sig.as_ptr(),
+            1,
+            input.as_ptr(),
+            2,
+            &raw mut out,
+            null_mut()
+        ));
         assert_ne!(code, 0);
         assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
@@ -49,42 +64,39 @@ fn norm_forms_match_index_example_and_plain() {
     let mut expected = 0.0_f64;
     let mut ratio = 0.0_f64;
     let mut float = 0.0_f32;
-    // SAFETY: all buffers have their declared lengths.
-    unsafe {
-        assert_eq!(
-            rm_algebras_cd_norm(
-                sig.as_ptr(),
-                1,
-                plain.as_ptr(),
-                2,
-                &raw mut expected,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_algebras_cd_norm_f32(
-                sig.as_ptr(),
-                1,
-                single.as_ptr(),
-                2,
-                &raw mut float,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_algebras_cd_norm_ratio(
-                sig.as_ptr(),
-                1,
-                ratios.as_ptr(),
-                2,
-                &raw mut ratio,
-                null_mut()
-            ),
-            0
-        );
-    }
+    assert_eq!(
+        call!(rm_algebras_cd_norm(
+            sig.as_ptr(),
+            1,
+            plain.as_ptr(),
+            2,
+            &raw mut expected,
+            null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_algebras_cd_norm_f32(
+            sig.as_ptr(),
+            1,
+            single.as_ptr(),
+            2,
+            &raw mut float,
+            null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_algebras_cd_norm_ratio(
+            sig.as_ptr(),
+            1,
+            ratios.as_ptr(),
+            2,
+            &raw mut ratio,
+            null_mut()
+        )),
+        0
+    );
     assert_eq!(ratio.to_bits(), expected.to_bits());
     assert_eq!(f64::from(float).to_bits(), expected.to_bits());
 }
@@ -94,31 +106,28 @@ fn f32_overflow_is_transactional_and_null_is_reported() {
     let sig = [-1_i8];
     let single = [f32::MAX, 0.0];
     let mut out = 17.0_f32;
-    // SAFETY: buffers are valid; null is intentionally tested as an input.
-    unsafe {
-        assert_ne!(
-            rm_algebras_cd_norm_f32(
-                sig.as_ptr(),
-                1,
-                single.as_ptr(),
-                2,
-                &raw mut out,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_algebras_error_kind(rm_algebras_cd_norm_f32(
-                sig.as_ptr(),
-                1,
-                null(),
-                2,
-                &raw mut out,
-                null_mut()
-            )),
-            RM_ALGEBRAS_NULL_POINTER
-        );
-    }
+    assert_ne!(
+        call!(rm_algebras_cd_norm_f32(
+            sig.as_ptr(),
+            1,
+            single.as_ptr(),
+            2,
+            &raw mut out,
+            null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        rm_algebras_error_kind(call!(rm_algebras_cd_norm_f32(
+            sig.as_ptr(),
+            1,
+            null(),
+            2,
+            &raw mut out,
+            null_mut()
+        ))),
+        RM_ALGEBRAS_NULL_POINTER
+    );
     assert_eq!(out.to_bits(), 17.0_f32.to_bits());
 }
 
