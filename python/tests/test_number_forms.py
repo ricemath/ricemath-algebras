@@ -8,6 +8,7 @@ import math
 import re
 from collections.abc import Callable
 from fractions import Fraction
+from itertools import starmap
 from pathlib import Path
 from typing import Any
 
@@ -104,7 +105,7 @@ def close(a: Loose, b: Loose) -> bool:
         return isinstance(a, type) and isinstance(b, type)
     if isinstance(a, list | tuple):
         a, b = flat(a), flat(b)
-        return len(a) == len(b) and all(close(x, y) for x, y in zip(a, b, strict=True))
+        return len(a) == len(b) and all(starmap(close, zip(a, b, strict=True)))
     return float(a) == pytest.approx(float(b), rel=1e-3, abs=1e-3) or (
         math.isnan(a) and math.isnan(b)
     )
