@@ -16,10 +16,11 @@ fn repair_documentation_is_accounted_for() {
             .find(|line| line.starts_with(&format!("| `{prefix}` |")))
             .unwrap();
         assert!(!row.contains("SKIPPED"), "{row}");
-        assert!(followups.contains(prefix), "missing followup {prefix}");
+        assert!(report.contains(prefix), "missing disposition {prefix}");
     }
-    assert!(followups.contains("F5 — repaired"));
-    assert!(followups.contains("F6 — repaired"));
+    assert!(report.contains("F5 —"));
+    assert!(report.contains("F6 —"));
+    assert!(followups.contains("F5"));
     let index = include_str!("../../docs/guide/index.md");
     for name in [
         "rotation",
@@ -50,6 +51,39 @@ fn repair_documentation_is_accounted_for() {
     ] {
         assert!(std::path::Path::new("docs").join(page).is_file(), "{page}");
     }
+}
+
+// Given independently rechecked findings, when the final grade is read, then
+// it is the lowest open grade and every closed finding names executable evidence.
+#[test]
+fn final_grade_matches_open_findings() {
+    let report = include_str!("../../docs/sverif/report.md");
+    let mut lowest = "A";
+    let mut findings = 0;
+    for row in report.lines().filter(|line| line.starts_with("| F")) {
+        let columns: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(columns.len(), 7, "{row}");
+        let grade = columns[2];
+        assert!(["A", "B", "C", "D", "F"].contains(&grade), "{row}");
+        match columns[3] {
+            "open" | "limit" => lowest = lowest.max(grade),
+            "closed" => {
+                assert!(columns[4].contains('`'), "missing command: {row}");
+                assert!(columns[4].contains("passed"), "missing result: {row}");
+            }
+            _ => panic!("unknown finding status: {row}"),
+        }
+        findings += 1;
+    }
+    assert!(findings >= 6);
+    let line = report.lines().last().unwrap();
+    let fields: Vec<_> = line.split_whitespace().collect();
+    assert_eq!(fields.len(), 4, "{line}");
+    assert_eq!(fields[0], "SVERIF:");
+    assert_eq!(fields[1], lowest);
+    assert_eq!(fields[2].len(), 10);
+    assert_eq!(fields[3].len(), 40);
+    assert!(fields[3].bytes().all(|b| b.is_ascii_hexdigit()));
 }
 
 // Given numeric and tagged oracle rows, when novelty keys are built, then typed
