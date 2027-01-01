@@ -15,6 +15,9 @@ import tempfile
 from types import SimpleNamespace
 
 ROOT = pathlib.Path(sys.argv[1]).resolve()
+NUMBER_EXCEPTIONS = "| Function |" + (ROOT / "docs/number-forms-wasm.md").read_text().split(
+    "| Function |", 1
+)[1]
 cp = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/check_pages.py")))
 
 fx = (ROOT / "docs/pages/functions.md").read_text()
@@ -1277,12 +1280,13 @@ Prints:
 4
 ```
 
-`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays; `RatioInputs` accepts arrays of
+`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays;
+`RatioInputs` accepts arrays of
 `RatioInput`. Element results are frozen copies. Dual inputs are `[value, slope]`;
 results are `{{ value, derivative }}`. NaN and infinity are invalid.
 Forms marked `-` in the shared index are absent. The additional exceptions are:
 
-{(ROOT / 'docs/number-forms-wasm.md').read_text().split('| Function |', 1)[1].join(['| Function |', ''])}
+{NUMBER_EXCEPTIONS}
 
 ## Accuracy
 
