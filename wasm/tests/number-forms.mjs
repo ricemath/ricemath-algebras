@@ -1,6 +1,7 @@
 // Number forms cover the shared index and reject lossy integer conversion.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { NUMBER_FORMS } from '../js/number-forms.js';
 import { load } from '../js/algebras.js';
 const m = await load(readFileSync(process.argv[2]));
 assert.equal(m.f64.cdNormF32([-1], [2, 0.5]), 4.25);
@@ -9,3 +10,67 @@ assert.throws(() => m.f64.cdNormRatio([-1], [9007199254740993n, 0n]));
 assert.throws(() => m.f64.cdNormRatio([-1], [{ num: 1n, den: 0n }, 0n]));
 assert.throws(() => m.f64.cdNormF32([-1], [1e40, 0]));
 console.log('number forms: conversion edge cases pass');
+
+// Read executable documentation examples to reuse the plain API's established calls.
+const page = readFileSync(new URL('../js/README.md', import.meta.url), 'utf8');
+const samples = new Map();
+const groups = { TABLE: 'f64', OCTONION_TABLE: 'octonion', DIVISION_TABLE: 'division', BRACKET_TABLE: 'bracket', LARGE_TABLE: 'large' };
+const traced = { ...m };
+for (const [table, group] of Object.entries(groups)) {
+  traced[group] = new Proxy(m[group], {
+    get(target, member) {
+      const fn = target[member];
+      if (typeof fn !== 'function') return fn;
+      return (...args) => {
+        const result = fn.apply(target, args);
+        samples.set(`${table}:${String(member)}`, args);
+        return result;
+      };
+    },
+  });
+}
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+for (const match of page.matchAll(/```js\n([\s\S]*?)```/g)) {
+  if (/import |await load|fetch\(/.test(match[1])) continue;
+  await new AsyncFunction('m', 'console', match[1])(traced, { log() {} });
+}
+const unit = (n, i = 0) => Array.from({ length: n }, (_, k) => Number(k === i));
+const identity = Array.from({ length: 64 }, (_, k) => Number(k % 9 === 0));
+const triple = [...unit(8, 1), ...unit(8, 2), ...unit(8, 4)];
+const extra = {
+  annihilatorAngles: [unit(16, 1), unit(16, 2)],
+  zeroDivisorFromOctonions: [unit(7), unit(7, 1)],
+  derivationMatrix: [unit(8, 1), unit(8, 2)],
+  isDerivation: [Array(64).fill(0)], isAutomorphism: [identity],
+  derivationDefect: [Array(64).fill(0)], automorphismDefect: [identity],
+  derivationBasis: [], automorphismFromTriple: [triple],
+  automorphismFromTripleFloat: [triple, 1e-12], trialityMatrices: [unit(8)],
+  trialityIdentityHolds: [unit(8), unit(8, 1), unit(8, 2)], expDerivation: [Array(64).fill(0)],
+  rotationFromMatrix: [[1, 0, 0, 0, 1, 0, 0, 0, 1]], toAxisAngle: [unit(4)],
+  fromRotationVector: [[0.2, 0, 0]], toRotationVector: [unit(4)],
+  fromEuler: [[0.2, 0.1, 0.3], 0], toEuler: [unit(4), 0],
+  meanRotation: [[...unit(4), ...unit(4)], [1, 1]],
+  isZeroDivisorFloatIn: [[-1], 0, [1, 0]], annihilatorFloatIn: [[-1], 1, [0, 0]],
+};
+const roundResult = (v) => typeof v === 'number' ? Math.fround(v) : Array.isArray(v)
+  ? v.map(roundResult) : v && typeof v === 'object'
+    ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, roundResult(x)])) : v;
+const asRatio = (v) => Number.isInteger(v) ? BigInt(v) : { num: BigInt(Math.round(v * 1e12)), den: 1000000000000n };
+const ratioPlain = (v) => typeof v === 'bigint' ? Number(v) : Number(v.num) / Number(v.den);
+let checked = 0;
+for (const [key, [indices, forms]] of Object.entries(NUMBER_FORMS)) {
+  const [table, member] = key.split(':');
+  const api = m[groups[table]];
+  const args = samples.get(key) ?? extra[member];
+  assert.ok(args, `missing example for ${key}`);
+  for (const form of forms) {
+    assert.equal(typeof api[member + form], 'function', key + form);
+    const convert = form === 'F32' ? Math.fround : asRatio;
+    const inputs = args.map((v, i) => !indices.includes(i) ? v : Array.isArray(v) ? v.map(convert) : convert(v));
+    const plain = form === 'F32' ? inputs : inputs.map((v, i) => !indices.includes(i) ? v : Array.isArray(v) ? v.map(ratioPlain) : ratioPlain(v));
+    const expected = api[member](...plain);
+    assert.deepEqual(api[member + form](...inputs), form === 'F32' ? roundResult(expected) : expected, key + form);
+    checked += 1;
+  }
+}
+console.log(`number forms: ${checked} generated calls agree with plain functions`);

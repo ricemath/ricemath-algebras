@@ -18,7 +18,9 @@ GROUPS = {
 }
 
 
-def binding(row: dict[str, str], member: str, args: str, name: str, dts: str, decls: dict):
+def binding(
+    member: str, args: str, name: str, dts: str, decls: dict
+) -> tuple[list[int], list[str], str] | None:
     """Return real input positions, declarations and result for a present binding."""
     params = decls.get("rm_algebras_" + name, [])
     real_names = {p[0] for p in params if p[1] == "double" and (not p[2] or p[3])}
@@ -54,7 +56,9 @@ def methods_for(row: dict[str, str], member: str, info: tuple) -> tuple[list, li
     return methods, forms
 
 
-def group(table: str, interface: str, js: str, dts: str, rows: list, decls: dict):
+def group(
+    table: str, js: str, dts: str, rows: list, decls: dict
+) -> tuple[dict, str, set]:
     """Generate metadata and methods for one wire group."""
     block = re.search(r"const " + table + r" = \[(.*?)\n\];", js, re.DOTALL)[1]
     metadata, methods, covered = {}, [], set()
@@ -65,7 +69,7 @@ def group(table: str, interface: str, js: str, dts: str, rows: list, decls: dict
         )
         if row is None:
             continue
-        info = binding(row, member, args, name, dts, decls)
+        info = binding(member, args, name, dts, decls)
         if info is None:
             continue
         declarations, forms = methods_for(row, member, info)
@@ -75,7 +79,7 @@ def group(table: str, interface: str, js: str, dts: str, rows: list, decls: dict
         )
         if forms:
             metadata[table + ":" + member] = [info[0], forms]
-    code = f"export interface Number{interface} {{\n" + "\n".join(methods) + "\n}"
+    code = f"export interface Number{GROUPS[table]} {{\n" + "\n".join(methods) + "\n}"
     return metadata, code, covered
 
 
@@ -95,8 +99,8 @@ def build() -> dict[Path, str]:
     decls, _ = C["declarations"]()
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
     metadata, interfaces, covered = {}, [], set()
-    for table, interface in GROUPS.items():
-        data, code, seen = group(table, interface, js, dts, rows, decls)
+    for table in GROUPS:
+        data, code, seen = group(table, js, dts, rows, decls)
         metadata.update(data)
         interfaces.append(code)
         covered.update(seen)
