@@ -4525,6 +4525,19 @@ The full list of changes for all languages is in [CHANGELOG.md](https://github.c
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-algebras/issues).
 
+### Additional checked operations
+
+| Function | Call and result |
+| --- | --- |
+| `ratio_inverse` | `ratio_inverse($ratio)`: Returns a new exact reciprocal without changing the input. A zero ratio throws `NoValue`. |
+| `rotation_from_matrix` | `rotation_from_matrix(\@matrix)`: Returns a unit quaternion from nine row-major matrix entries. Rejects nonfinite entries, nonorthogonal rows and determinants other than one. |
+| `from_euler` | `from_euler(\@angles, $order)`: Returns a unit quaternion for three finite angles in radians about fixed axes. `order` is one of xyz, xzy, yxz, yzx, zxy, zyx, xyx, xzx, yxy, yzy, zxz, zyz, ignoring case. |
+| `to_euler` | `to_euler(\@q, $order)`: Returns `(\@angles, $gimbal_lock)`. Uses the same fixed-axis orders as `from_euler`. At lock the third angle is zero. Rejects zero or nonfinite quaternions. |
+| `to_axis_angle` | `to_axis_angle(\@q)`: Returns `(\@axis, $angle)` with a unit axis and a shortest angle in radians. Identity uses axis (1,0,0) and angle zero. Rejects zero or nonfinite quaternions. |
+| `to_rotation_vector` | `to_rotation_vector(\@q)`: Returns the unit axis times the shortest angle in radians. Rejects zero or nonfinite quaternions. |
+| `mean_rotation` | `mean_rotation(\@quaternions, \@weights)`: Returns the largest eigenvector of the weighted quaternion outer-product matrix. Inputs are a nonempty array of quaternion arrays and one finite nonnegative weight per quaternion with positive sum. Weights are scaled before accumulation. Quaternion signs do not matter. Tied largest eigenvalues give a deterministic result. |
+
+
 ## Technical notes
 
 ### Why a pure-Perl port

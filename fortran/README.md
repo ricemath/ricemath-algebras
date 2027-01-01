@@ -1543,3 +1543,42 @@ The source of this package is in the folder
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Bracketed expressions and interval bounds
+
+`use ricemath_algebras_hyper` for these routines. Counts `n`, `input_count`,
+`factor_count`, `written`, `length` and `stack` are default integers. Step arrays
+are `integer(c_int32_t)`. A step `k >= 0` selects input `k` (counted from zero);
+`-1` multiplies, `-2` adds, `-3` subtracts, `-4` negates, `-5` conjugates and
+`-6` inverts. An expression is in postfix order: `[0, 1, -1]` multiplies two inputs.
+
+| Function | Fortran call | Result |
+| --- | --- | --- |
+| bracketing_length | `call rm_bracketing_length(n, length, err)` | `2*n - 1` steps; rejects zero or negative counts and reports `RM_NO_VALUE` if the length does not fit a default integer. |
+| left_bracketing | `call rm_left_bracketing(n, steps, written, err)` | Codes for `((x0*x1)*x2)*...`; `steps` needs at least `2*n - 1` entries. |
+| right_bracketing | `call rm_right_bracketing(n, steps, written, err)` | Codes for `x0*(x1*(x2*...))`; the same buffer rule applies. |
+| balanced_bracketing | `call rm_balanced_bracketing(n, steps, written, err)` | Codes for a balanced product tree; the same buffer rule applies. |
+| bracketing_count | `call rm_bracketing_count(n, count, err)` | Number of trees as `integer(c_int64_t)`; zero or overflow of the C `uint64_t` returns `RM_NO_VALUE`. |
+| check_expression | `call rm_check_expression(steps, input_count, stack, err)` | Validates the step codes and returns the maximum live stack size. |
+| next_bracketing | `call rm_next_bracketing(steps, more, err)` | Advances from the right tree toward the left tree. Logical `more` is false at the last tree, which stays unchanged. |
+| conj_interval | `call rm_conj_interval(sig, a, out, err)` | Conjugates an element of intervals. |
+| associator_interval | `call rm_associator_interval(sig, a, b, c, out, err)` | Bounds `(a*b)*c - a*(b*c)`. |
+| evaluate_interval | `call rm_evaluate_interval(sig, steps, inputs, input_count, out, err)` | Evaluates a postfix expression with interval bounds. |
+| product_all_orders_interval | `call rm_product_all_orders_interval(sig, factors, factor_count, out, err)` | Bounds the product over every bracketing, keeping factor order. |
+
+An interval array is `real(c_double) :: a(2, dim)`, with lower bounds in row 1
+and upper bounds in row 2, where `dim = 2**size(sig)`. Bounds must be finite and
+ordered. `inputs` and `factors` are flat interval lists of shape `(2, count*dim)`:
+the first `dim` columns hold the first element, followed by the next element.
+The output needs at least `dim` columns. Array sections can be used for these calls.
+An inverse whose norm interval contains zero returns `RM_NO_VALUE`.
+
+The C tree count is unsigned. Fortran keeps all 64 bits in `count`; a negative
+value means that bit 63 is set. Use `write(*, '(z16.16)') count` to display all
+bits. Other count results fit default integers. On a failed call the output
+arrays, scalar results and logical flag keep their previous values.
+
+`fortran/test/expression_interval.f90` replays the generated exact product,
+conjugate and associator rows, and the interval bounds in
+`tests/data/plain_api.tsv`. It also checks all product trees through eight
+factors, invalid shapes and step codes, count overflow and unchanged error outputs.
