@@ -10,6 +10,14 @@ assert.equal(m.f64.cdNormRatio([-1], [2n, { num: 1n, den: 2n }]), 4.25);
 assert.throws(() => m.f64.cdNormRatio([-1], [9007199254740993n, 0n]));
 assert.throws(() => m.f64.cdNormRatio([-1], [{ num: 1n, den: 0n }, 0n]));
 assert.throws(() => m.f64.cdNormF32([-1], [1e40, 0]));
+assert.throws(() => m.f64.cdNormF32([-1], [1e20, 0]));
+assert.throws(() => m.f64.cdNormRatio([-1], [1n << 63n, 0n]));
+assert.throws(() => m.f64.cdNormRatio([-1], [-(1n << 63n) - 1n, 0n]));
+assert.throws(() => m.f64.cdNormRatio([-1], [{ num: 1n, den: 1n << 63n }, 0n]));
+assert.throws(() => m.f64.cdNormRatio([-1], [1, 0n]));
+assert.equal(m.f64.cdNormRatio([-1], [{ num: 2n, den: -2n }, 0n]), 1);
+assert.equal(m.f64.cdNormRatio([-1], [{ num: 9007199254740993n, den: 9007199254740993n }, 0n]), 1);
+assert.equal(m.f64.cdNormRatio([-1], [-(1n << 63n), 0n]), 2 ** 126);
 console.log('number forms: conversion edge cases pass');
 
 // Read executable documentation examples to reuse the plain API's established calls.
@@ -94,6 +102,12 @@ for (const [key, [indices, forms]] of Object.entries(NUMBER_FORMS)) {
     const plain = form === 'F32' ? inputs : inputs.map((v, i) => !indices.includes(i) ? v : Array.isArray(v) ? v.map(ratioPlain) : ratioPlain(v));
     const expected = api[member](...plain);
     assert.deepEqual(api[member + form](...inputs), form === 'F32' ? roundResult(expected) : expected, key + form);
+    if (form === 'Ratio' && indices.length) {
+      for (const invalid of [9007199254740993n, { num: 1n, den: 0n }, 1n << 63n]) {
+        const invalidInputs = inputs.map((v, i) => i !== indices[0] ? v : Array.isArray(v) ? [invalid, ...v.slice(1)] : invalid);
+        assert.throws(() => api[member + form](...invalidInputs), undefined, key + ' rejects invalid ratio');
+      }
+    }
     checked += 1;
   }
 }
