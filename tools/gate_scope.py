@@ -13,6 +13,7 @@ import asyncio
 import os
 import re
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,13 +51,12 @@ NEEDS = {
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
-    r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
+    r"(cargo (fmt|check|test|clippy|doc)|feature exact|SIMD|no_std|ARM64|Microcontroller|"
+    r"(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
-)
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "docs/")
+NEUTRAL_FILES = {"AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "PROVENANCE.md"}
+LINT_OWNERS = {"ruff.toml": "python", "ruff-baseline.toml": "python", "clippy.toml": "rust"}
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -65,22 +65,35 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/") or (
+        name.startswith("tools/lint/") and Path(name).name in LINT_OWNERS
+    ):
+        return "rust" if name.startswith("tests/") else LINT_OWNERS[Path(name).name]
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        found = {
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            if any(re.search(rf"(?:^|[-_.]){stem}(?:[-_.]|$)", Path(name).name)
+                   for stem in stems)
+        }
+        return found.pop() if len(found) == 1 else None
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = (rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|"
+                   rf"tools/gen_{stem}(?:_\w+)?\.\w+|tools/{stem}_\w+\.md)")
             if re.fullmatch(own, name):
                 return lang
+    if name in NEUTRAL_FILES or name.startswith(NEUTRAL):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -100,6 +113,7 @@ def language(title: str) -> str | None:
     return found[0] if len(found) == 1 and not listed else None
 
 
+@cache
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
     out = [("", "")]
@@ -163,7 +177,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -177,9 +191,28 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    short = scope_parts(short, langs)
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
+
+
+def scope_parts(text: str, langs: set[str]) -> str:
+    """Keep shared gate parts; skip parts owned by an unaffected language."""
+    skipped = sorted(
+        part.relative_to(ROOT).as_posix()
+        for part in (ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")
+        if owner(part.relative_to(ROOT).as_posix()) not in {None, "", *langs}
+    )
+    if not skipped:
+        return text
+    patterns = "|".join(f"'{name}'" for name in skipped)
+    return re.sub(
+        r"^(for \w+ in tools/gate\.d/[^\n]+; do)$",
+        rf'\1\n    case "$part" in {patterns}) continue ;; esac',
+        text,
+        flags=re.MULTILINE,
+    )
 
 
 async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
@@ -200,6 +233,7 @@ def changed_files(base: str) -> list[str]:
     return [] if code else out.splitlines()
 
 
+@cache
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
