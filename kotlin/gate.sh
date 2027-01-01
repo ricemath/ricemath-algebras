@@ -43,7 +43,8 @@ import re
 import sys
 
 page = pathlib.Path("kotlin/README.md").read_text()
-found = re.search(r"```kotlin\n(.*?)```\n\s*```text\n(.*?)```", page, re.DOTALL)
+# A block holds no fence: the kotlin block must end before the next fence, so a sh block is not read in.
+found = re.search(r"```kotlin\n((?:(?!```)[\s\S])*)```\n\s*```text\n((?:(?!```)[\s\S])*)```", page)
 if found is None:
     sys.exit("kotlin/gate.sh: the page has no example with its output")
 out = pathlib.Path(sys.argv[1])

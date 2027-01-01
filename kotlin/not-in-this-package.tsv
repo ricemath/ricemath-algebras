@@ -92,29 +92,7 @@ rm_algebras_split_quaternion_from_matrix_f32	the forms of this language come wit
 rm_algebras_split_quaternion_kind_f32	the forms of this language come with its own task
 rm_algebras_annihilator_angles_f32	the forms of this language come with its own task
 rm_algebras_zero_divisor_from_octonions_f32	the forms of this language come with its own task
-rm_algebras_ratio_new	The Java package has no method for this function.
 rm_algebras_exact_mul	The Java package has no method for this function.
 rm_algebras_exact_conj	The Java package has no method for this function.
 rm_algebras_exact_norm	The Java package has no method for this function.
-rm_algebras_big_ratio_normalize	The Java package has no method for this function.
-rm_algebras_interval_inverse	The Java package has no method for this function.
-rm_algebras_bracketing_length	The Java package has no method for this function.
-rm_algebras_check_expression	The Java package has no method for this function.
-rm_algebras_left_bracketing	The Java package has no method for this function.
-rm_algebras_right_bracketing	The Java package has no method for this function.
-rm_algebras_balanced_bracketing	The Java package has no method for this function.
-rm_algebras_bracketing_count	The Java package has no method for this function.
-rm_algebras_next_bracketing	The Java package has no method for this function.
-rm_algebras_conj_interval	The Java package has no method for this function.
-rm_algebras_associator_interval	The Java package has no method for this function.
-rm_algebras_evaluate_interval	The Java package has no method for this function.
-rm_algebras_product_all_orders_interval	The Java package has no method for this function.
-rm_algebras_quaternion_mul	The Java package has no method for this function.
 rm_algebras_octonion_mul	The Java package has no method for this function.
-rm_algebras_rotation_from_matrix	The Java package has no method for this function.
-rm_algebras_to_axis_angle	The Java package has no method for this function.
-rm_algebras_from_rotation_vector	The Java package has no method for this function.
-rm_algebras_to_rotation_vector	The Java package has no method for this function.
-rm_algebras_from_euler	The Java package has no method for this function.
-rm_algebras_to_euler	The Java package has no method for this function.
-rm_algebras_mean_rotation	The Java package has no method for this function.

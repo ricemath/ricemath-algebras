@@ -64,6 +64,18 @@ package body Ricemath_Algebras.Expression is
       end if;
    end Prepare;
 
+   procedure Bracketing_Length
+     (N : Natural; Count : out Natural; Err : out Error) is
+   begin
+      Count := 0;
+      Err := (Kind => No_Error);
+      if N = 0 then
+         Err := Invalid (Name_N'Access, N_Text'Access);
+      else
+         Count := 2 * N - 1;
+      end if;
+   end Bracketing_Length;
+
    procedure Left_Bracketing
      (N : Natural; Item : out Step_Array; Count : out Natural; Err : out Error)
    is

@@ -237,6 +237,14 @@ is
       return (if S (S'First) = ' ' then S (S'First + 1 .. S'Last) else S);
    end Image;
 
+   procedure Big_Ratio_Normalize
+     (X     : String;
+      Item  : out Ada.Strings.Unbounded.Unbounded_String;
+      Error : out Errors.Error) is
+   begin
+      Big_Ratio_Quotient (X, "1", Item, Error);
+   end Big_Ratio_Normalize;
+
    procedure Big_Ratio_Quotient
      (X, Y  : String;
       Item  : out Ada.Strings.Unbounded.Unbounded_String;

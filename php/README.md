@@ -17,7 +17,13 @@ The namespace is `RiceMath\Algebras`. Every method is a `static` method of the c
 
 ## Install
 
-The package is not on Packagist. Use the source. Run these steps:
+Install version 0.1.2 with Composer:
+
+```sh
+composer require ricemath/algebras:0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-algebras

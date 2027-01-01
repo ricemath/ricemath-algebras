@@ -1,5 +1,6 @@
 with Ada.Numerics.Big_Numbers.Big_Integers;
 use Ada.Numerics.Big_Numbers.Big_Integers;
+with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Ricemath_Algebras.Errors;
 with Ricemath_Algebras.Exact;               use Ricemath_Algebras.Exact;
@@ -18,6 +19,25 @@ package body Exact_Tests is
       AUnit.Assertions.Assert
         (E.Kind = Ricemath_Algebras.Errors.No_Error, "construction");
    end Make;
+
+   procedure Check_Normalize (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Check_Normalize (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Item : Ada.Strings.Unbounded.Unbounded_String;
+      E    : Ricemath_Algebras.Errors.Error;
+   begin
+      --  Given "-6/4" and "10", when normalized, then "-3/2" and "10/1".
+      Big_Ratio_Normalize ("-6/4", Item, E);
+      AUnit.Assertions.Assert
+        (E.Kind = Ricemath_Algebras.Errors.No_Error
+         and then Ada.Strings.Unbounded.To_String (Item) = "-3/2",
+         "reduced fraction");
+      Big_Ratio_Normalize ("10", Item, E);
+      AUnit.Assertions.Assert
+        (E.Kind = Ricemath_Algebras.Errors.No_Error
+         and then Ada.Strings.Unbounded.To_String (Item) = "10/1",
+         "whole number");
+   end Check_Normalize;
 
    procedure Check_Reduce (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Check_Reduce (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -88,6 +108,7 @@ package body Exact_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Check_Normalize'Access, "big ratio normalize");
       Register_Routine (T, Check_Reduce'Access, "ratio reduces");
       Register_Routine (T, Check_Inverse'Access, "ratio inverse and errors");
       Register_Routine (T, Check_Arith'Access, "ratio arithmetic");

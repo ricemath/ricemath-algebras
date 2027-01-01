@@ -1,0 +1,1 @@
+- Excel: account for 17 C-header functions with two signature-specific ALGEBRAS.MUL aliases and 15 wasm export exclusions; check the coverage reasons and replay both product signatures.

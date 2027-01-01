@@ -15,9 +15,11 @@ TAIL = (ROOT / "csharp/tools/tail.md").read_text()
 def signatures() -> dict[str, str]:
     """Map the lower-case method name to its C# signature."""
     found: dict[str, str] = {}
-    for name in ("Algebras.cs", "Algebras.g.cs", "AlgebrasOct.cs", "AlgebrasOct2.cs"):
+    for name in sorted(p.name for p in (ROOT / "csharp/src").glob("Algebras*.cs")):
         text = (ROOT / "csharp/src" / name).read_text()
-        for m in re.finditer(r"^    public static (.+?\b(\w+)\(.*\))(?: =>)?$", text, re.MULTILINE):
+        for m in re.finditer(
+            r"^    public static (.+?\b(\w+)\(.*\))(?: =>)?$", text, re.MULTILINE
+        ):
             found[m.group(2).lower()] = m.group(1)
     return found
 
@@ -34,11 +36,15 @@ def main() -> None:
             continue
         body = body.split("\n## ")[0].rstrip() + "\n"
         key = head.lower()
+        if key not in sigs:
+            continue
         sig = sigs[key]
         found = re.search(r"(\w+)\(", sig)
         assert found is not None, sig
         name = found.group(1)
-        body = re.sub(r"^\*\*Java:\*\* .*$", f"**C#:** `{sig}`", body, flags=re.MULTILINE)
+        body = re.sub(
+            r"^\*\*Java:\*\* .*$", f"**C#:** `{sig}`", body, flags=re.MULTILINE
+        )
         if key == "version":
             body = re.sub(
                 r"^\*\*In plain words:\*\*.*$",
@@ -48,6 +54,27 @@ def main() -> None:
                 flags=re.MULTILINE,
             )
         body = body.replace("Java", "C#").replace("`side0`", "`side`")
+        out.append((name, body))
+    # The additional native wrappers describe their own parameters and results in XML comments.
+    documented = {name.lower() for name, _ in out}
+    source = (ROOT / "csharp/src/AlgebrasLanguageGaps.cs").read_text()
+    pattern = r"((?:    ///[^\n]*\n)+)    public static (.+?\b(\w+)\(.*\))\n"
+    for match in re.finditer(pattern, source):
+        comment, signature, name = match.groups()
+        if name.lower() in documented:
+            continue
+        summary_match = re.search(r"<summary>(.*?)</summary>", comment)
+        assert summary_match is not None, name
+        summary = summary_match.group(1)
+        params = re.findall(r'<param name="(.*?)">(.*?)</param>', comment)
+        result_match = re.search(r"<returns>(.*?)</returns>", comment)
+        assert result_match is not None, name
+        result = result_match.group(1)
+        body = (
+            f"\n**In plain words:** {summary}\n\n**C#:** `{signature}`\n\n**Inputs:**\n"
+        )
+        body += "\n".join(f"- `{p}`: {text}" for p, text in params)
+        body += f"\n\n**Result:** {result}\n\n**It fails when:** the library rejects an input. The method throws `AlgebrasException`.\n"
         out.append((name, body))
     out.sort(key=lambda t: t[0].lower())
     index = "\n".join(f"- [`{n}`](#{n.lower()})" for n, _ in out)

@@ -221,6 +221,18 @@ fn more_calls() -> Vec<(String, String)> {
         fraction => exact::fraction(6, -4);
         fraction_inverse => exact::fraction_inverse(exact::fraction(6, -4).unwrap());
         sign => surd.sign();
+        bracketing_length => expression::left_bracketing(4, &mut [expression::Step::Mul; 7]);
+        bracketing_count => expression::bracketing_count(4);
+        left_bracketing => with(&[expression::Step::Mul; 7], |out| expression::left_bracketing(4, out));
+        right_bracketing => with(&[expression::Step::Mul; 7], |out| expression::right_bracketing(4, out));
+        balanced_bracketing => with(&[expression::Step::Mul; 7], |out| expression::balanced_bracketing(4, out));
+        next_bracketing => with(&[expression::Step::Input(0), expression::Step::Input(1), expression::Step::Input(2), expression::Step::Mul, expression::Step::Mul], expression::next_bracketing);
+        check_expression => expression::check_expression(&steps, 2);
+        conj_interval => with(&[iv(0.0, 0.0); 4], |out| interval::conj_interval(&q(), &iv4, out));
+        associator_interval => with(&[iv(0.0, 0.0); 4], |out| interval::associator_interval(&q(), &iv4, &iw4, &iv4, out));
+        evaluate_interval => with(&[iv(0.0, 0.0); 4], |out| interval::evaluate_interval(&q(), &steps, &[&iv4, &iw4], &mut [iv(0.0, 0.0); 8], out));
+        product_all_orders_interval => with(&[iv(0.0, 0.0); 4], |out| interval::product_all_orders_interval(&q(), &[&iv4, &iw4], &mut [iv(0.0, 0.0); 16], out));
+        ratio_new => exact::fraction(6, -4);
         point => interval::Interval::point(0.731_058_578_6);
         lo => iv(0.25, 0.75).lo();
         hi => iv(0.25, 0.75).hi();
@@ -259,6 +271,7 @@ fn exact_calls() -> Vec<(String, String)> {
         from_i64 => BigRatio::from_i64(-12);
         from_ratio => BigRatio::from_ratio(exact::fraction(6, -4).unwrap());
         from_f64 => BigRatio::from_f64(0.731_058_578_6);
+        big_ratio_normalize => BigRatio::from_decimal("-6", "4").map(|r| format!("{}/{}", r.numerator_decimal(), r.denominator_decimal()));
         from_decimal => BigRatio::from_decimal("355", "113");
         numerator_decimal => big.numerator_decimal();
         denominator_decimal => big.denominator_decimal();
@@ -278,7 +291,8 @@ fn exact_calls() -> Vec<(String, String)> {
 }
 
 /// The names of the calls that need the feature `exact`: without it their pins are not compared.
-const EXACT_ONLY: [&str; 10] = [
+const EXACT_ONLY: [&str; 11] = [
+    "big_ratio_normalize",
     "from_i64",
     "from_ratio",
     "from_f64",
@@ -355,19 +369,12 @@ fn the_version_of_libm_is_exact() {
 // not here: annihilator_float_in: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: annihilator_in: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: associator_exact: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: associator_interval: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: automorphism_defect: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: automorphism_from_triple: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: automorphism_from_triple_float: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: automorphism_from_triple_i64: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: balanced_bracketing: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: big_ratio_normalize: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: big_ratio_quotient: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: bracketing_count: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: bracketing_length: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: check_expression: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: compose_u: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: conj_interval: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: conj_large: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: derivation_basis: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: derivation_basis_i64: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
@@ -378,7 +385,6 @@ fn the_version_of_libm_is_exact() {
 // not here: div_right_exact: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: div_right_u: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: error_kind: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: evaluate_interval: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: evaluate_u: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: exact_conj: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: exact_mul: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
@@ -399,20 +405,15 @@ fn the_version_of_libm_is_exact() {
 // not here: large_fast_multiplication_count: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: large_multiplication_count: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: large_work_len: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: left_bracketing: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: left_determinant: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: mul_large: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: mul_large_direct: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: mul_large_fast: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: mul_u: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: next_bracketing: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: norm_large: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: octonion_for_each: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: octonion_table_product: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: product_all_orders_interval: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: ratio_inverse: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: ratio_new: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
-// not here: right_bracketing: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: triality_identity_holds: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: triality_identity_holds_i64: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
 // not here: triality_matrices_i64: needs argument types (intervals, fractions, expressions, large lists, work buffers) that this file does not build yet
