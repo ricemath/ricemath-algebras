@@ -98,6 +98,18 @@ basis_sign cd::basis_sign(&[-1, -1], 1, 2)	1
 fraction exact::fraction(6, -4)	Ok(Fraction { num: -3, den: 2 })
 fraction_inverse exact::fraction_inverse(exact::fraction(6, -4).unwrap())	Ok(Fraction { num: -2, den: 3 })
 sign surd.sign()	Ok(1)
+bracketing_length expression::left_bracketing(4, &mut [expression::Step::Mul; 7])	Ok(7)
+bracketing_count expression::bracketing_count(4)	Some(5)
+left_bracketing with(&[expression::Step::Mul; 7], |out| expression::left_bracketing(4, out))	(Ok(7), [Input(0), Input(1), Mul, Input(2), Mul, Input(3), Mul])
+right_bracketing with(&[expression::Step::Mul; 7], |out| expression::right_bracketing(4, out))	(Ok(7), [Input(0), Input(1), Input(2), Input(3), Mul, Mul, Mul])
+balanced_bracketing with(&[expression::Step::Mul; 7], |out| expression::balanced_bracketing(4, out))	(Ok(7), [Input(0), Input(1), Mul, Input(2), Input(3), Mul, Mul])
+next_bracketing with(&[expression::Step::Input(0), expression::Step::Input(1), expression::Step::Input(2), expression::Step::Mul, expression::Step::Mul], expression::next_bracketing)	(Ok(true), [Input(0), Input(1), Mul, Input(2), Mul])
+check_expression expression::check_expression(&steps, 2)	Ok(2)
+conj_interval with(&[iv(0.0, 0.0); 4], |out| interval::conj_interval(&q(), &iv4, out))	(Ok(()), [Interval { lo: 0.31, hi: 0.37 }, Interval { lo: 0.71, hi: 0.77 }, Interval { lo: -1.19, hi: -1.13 }, Interval { lo: -0.31, hi: -0.29 }])
+associator_interval with(&[iv(0.0, 0.0); 4], |out| interval::associator_interval(&q(), &iv4, &iw4, &iv4, out))	(Ok(()), [Interval { lo: -0.8312780000000051, hi: 0.8387680000000053 }, Interval { lo: -0.8431200000000052, hi: 0.8321100000000057 }, Interval { lo: -0.8094280000000051, hi: 0.7946820000000047 }, Interval { lo: -0.8422720000000066, hi: 0.8310100000000071 }])
+evaluate_interval with(&[iv(0.0, 0.0); 4], |out| interval::evaluate_interval(&q(), &steps, &[&iv4, &iw4], &mut [iv(0.0, 0.0); 8], out))	(Ok(()), [Interval { lo: -0.8274000000000006, hi: -0.5840999999999993 }, Interval { lo: -1.1353000000000006, hi: -0.8887999999999993 }, Interval { lo: -1.142200000000001, hi: -0.8814999999999995 }, Interval { lo: -1.5192000000000012, hi: -1.2620999999999993 }])
+product_all_orders_interval with(&[iv(0.0, 0.0); 4], |out| interval::product_all_orders_interval(&q(), &[&iv4, &iw4], &mut [iv(0.0, 0.0); 16], out))	(Ok(()), [Interval { lo: -0.8274000000000006, hi: -0.5840999999999993 }, Interval { lo: -1.1353000000000006, hi: -0.8887999999999993 }, Interval { lo: -1.142200000000001, hi: -0.8814999999999995 }, Interval { lo: -1.5192000000000012, hi: -1.2620999999999993 }])
+ratio_new exact::fraction(6, -4)	Ok(Fraction { num: -3, den: 2 })
 point interval::Interval::point(0.731_058_578_6)	Interval { lo: 0.7310585786, hi: 0.7310585786 }
 lo iv(0.25, 0.75).lo()	0.25
 hi iv(0.25, 0.75).hi()	0.75
@@ -125,6 +137,7 @@ from_crate with(&[0.0; 8], |out| table.from_crate(&A8, out))	(Ok(()), [0.31, -0.
 from_i64 BigRatio::from_i64(-12)	BigRatio { num: Int { neg: true, mag: Nat { limbs: [12] } }, den: Nat { limbs: [1] } }
 from_ratio BigRatio::from_ratio(exact::fraction(6, -4).unwrap())	BigRatio { num: Int { neg: true, mag: Nat { limbs: [3] } }, den: Nat { limbs: [2] } }
 from_f64 BigRatio::from_f64(0.731_058_578_6)	Ok(BigRatio { num: Int { neg: false, mag: Nat { limbs: [4124148489, 1533140] } }, den: Nat { limbs: [0, 2097152] } })
+big_ratio_normalize BigRatio::from_decimal("-6", "4").map(|r| format!("{}/{}", r.numerator_decimal(), r.denominator_decimal()))	Ok("-3/2")
 from_decimal BigRatio::from_decimal("355", "113")	Ok(BigRatio { num: Int { neg: false, mag: Nat { limbs: [355] } }, den: Nat { limbs: [113] } })
 numerator_decimal big.numerator_decimal()	"355"
 denominator_decimal big.denominator_decimal()	"113"

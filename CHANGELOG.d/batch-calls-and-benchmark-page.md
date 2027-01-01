@@ -1,0 +1,1 @@
+- Document the whole-array exemption for scalar batch calls and SIMD suitability of twelve existing algebra operations, without unmeasured speed claims.

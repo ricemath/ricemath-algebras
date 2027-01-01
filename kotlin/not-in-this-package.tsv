@@ -1,29 +1,98 @@
 function	reason
 rm_algebras_error_kind	The binding turns each status code into an ErrorKind.
 rm_algebras_error_kind_name	The binding turns each status code into an ErrorKind.
-rm_algebras_ratio_new	The Java package has no method for this function.
+rm_algebras_cd_mul_f32	the forms of this language come with its own task
+rm_algebras_cd_conj_f32	the forms of this language come with its own task
+rm_algebras_cd_norm_f32	the forms of this language come with its own task
+rm_algebras_cd_norm_ratio	the forms of this language come with its own task
+rm_algebras_cd_norm_i64	the forms of this language come with its own task
+rm_algebras_division_inverse_f32	the forms of this language come with its own task
+rm_algebras_division_div_right_f32	the forms of this language come with its own task
+rm_algebras_division_div_left_f32	the forms of this language come with its own task
+rm_algebras_division_commutator_f32	the forms of this language come with its own task
+rm_algebras_division_associator_f32	the forms of this language come with its own task
+rm_algebras_division_moufang_left_f32	the forms of this language come with its own task
+rm_algebras_division_moufang_right_f32	the forms of this language come with its own task
+rm_algebras_division_moufang_middle_f32	the forms of this language come with its own task
+rm_algebras_dual_sin_f32	the forms of this language come with its own task
+rm_algebras_dual_cos_f32	the forms of this language come with its own task
+rm_algebras_dual_tan_f32	the forms of this language come with its own task
+rm_algebras_dual_sinh_f32	the forms of this language come with its own task
+rm_algebras_dual_cosh_f32	the forms of this language come with its own task
+rm_algebras_dual_tanh_f32	the forms of this language come with its own task
+rm_algebras_dual_atan_f32	the forms of this language come with its own task
+rm_algebras_dual_sqrt_f32	the forms of this language come with its own task
+rm_algebras_dual_powf_f32	the forms of this language come with its own task
+rm_algebras_dual_powf_ratio	the forms of this language come with its own task
+rm_algebras_dual_powf_i64	the forms of this language come with its own task
+rm_algebras_dual_asin_f32	the forms of this language come with its own task
+rm_algebras_dual_acos_f32	the forms of this language come with its own task
+rm_algebras_dual_asinh_f32	the forms of this language come with its own task
+rm_algebras_dual_acosh_f32	the forms of this language come with its own task
+rm_algebras_dual_atanh_f32	the forms of this language come with its own task
+rm_algebras_dual_exp_m1_f32	the forms of this language come with its own task
+rm_algebras_dual_ln_1p_f32	the forms of this language come with its own task
+rm_algebras_exp_f32	the forms of this language come with its own task
+rm_algebras_ln_f32	the forms of this language come with its own task
+rm_algebras_powf_f32	the forms of this language come with its own task
+rm_algebras_sin_f32	the forms of this language come with its own task
+rm_algebras_cos_f32	the forms of this language come with its own task
+rm_algebras_sinh_f32	the forms of this language come with its own task
+rm_algebras_cosh_f32	the forms of this language come with its own task
+rm_algebras_quaternion_mul_f32	the forms of this language come with its own task
+rm_algebras_octonion_mul_f32	the forms of this language come with its own task
+rm_algebras_split_octonion_mul_f32	the forms of this language come with its own task
+rm_algebras_norm_large_ratio	the forms of this language come with its own task
+rm_algebras_norm_large_i64	the forms of this language come with its own task
+rm_algebras_left_mul_matrix_f32	the forms of this language come with its own task
+rm_algebras_right_mul_matrix_f32	the forms of this language come with its own task
+rm_algebras_cross7_f32	the forms of this language come with its own task
+rm_algebras_is_zero_divisor_pair_f32	the forms of this language come with its own task
+rm_algebras_is_zero_divisor_pair_ratio	the forms of this language come with its own task
+rm_algebras_is_zero_divisor_pair_i64	the forms of this language come with its own task
+rm_algebras_derivation_matrix_f32	the forms of this language come with its own task
+rm_algebras_is_derivation_f32	the forms of this language come with its own task
+rm_algebras_derivation_defect_f32	the forms of this language come with its own task
+rm_algebras_is_automorphism_f32	the forms of this language come with its own task
+rm_algebras_automorphism_defect_f32	the forms of this language come with its own task
+rm_algebras_derivation_basis_f32	the forms of this language come with its own task
+rm_algebras_automorphism_from_triple_f32	the forms of this language come with its own task
+rm_algebras_automorphism_from_triple_float_f32	the forms of this language come with its own task
+rm_algebras_automorphism_from_triple_float_ratio	the forms of this language come with its own task
+rm_algebras_automorphism_from_triple_float_i64	the forms of this language come with its own task
+rm_algebras_triality_matrices_f32	the forms of this language come with its own task
+rm_algebras_triality_identity_holds_f32	the forms of this language come with its own task
+rm_algebras_rotate_f32	the forms of this language come with its own task
+rm_algebras_rotation_to_matrix_f32	the forms of this language come with its own task
+rm_algebras_rotation_from_matrix_f32	the forms of this language come with its own task
+rm_algebras_from_axis_angle_f32	the forms of this language come with its own task
+rm_algebras_from_axis_angle_ratio	the forms of this language come with its own task
+rm_algebras_from_axis_angle_i64	the forms of this language come with its own task
+rm_algebras_from_rotation_vector_f32	the forms of this language come with its own task
+rm_algebras_to_rotation_vector_f32	the forms of this language come with its own task
+rm_algebras_from_euler_f32	the forms of this language come with its own task
+rm_algebras_to_euler_f32	the forms of this language come with its own task
+rm_algebras_angle_between_f32	the forms of this language come with its own task
+rm_algebras_slerp_f32	the forms of this language come with its own task
+rm_algebras_slerp_ratio	the forms of this language come with its own task
+rm_algebras_slerp_i64	the forms of this language come with its own task
+rm_algebras_compose_u_f32	the forms of this language come with its own task
+rm_algebras_inverse_rotation_u_f32	the forms of this language come with its own task
+rm_algebras_split_polar_f32	the forms of this language come with its own task
+rm_algebras_split_from_polar_f32	the forms of this language come with its own task
+rm_algebras_split_from_polar_ratio	the forms of this language come with its own task
+rm_algebras_split_from_polar_i64	the forms of this language come with its own task
+rm_algebras_to_null_basis_f32	the forms of this language come with its own task
+rm_algebras_from_null_basis_f32	the forms of this language come with its own task
+rm_algebras_split_sqrt_f32	the forms of this language come with its own task
+rm_algebras_split_sin_f32	the forms of this language come with its own task
+rm_algebras_split_cos_f32	the forms of this language come with its own task
+rm_algebras_split_quaternion_to_matrix_f32	the forms of this language come with its own task
+rm_algebras_split_quaternion_from_matrix_f32	the forms of this language come with its own task
+rm_algebras_split_quaternion_kind_f32	the forms of this language come with its own task
+rm_algebras_annihilator_angles_f32	the forms of this language come with its own task
+rm_algebras_zero_divisor_from_octonions_f32	the forms of this language come with its own task
 rm_algebras_exact_mul	The Java package has no method for this function.
 rm_algebras_exact_conj	The Java package has no method for this function.
 rm_algebras_exact_norm	The Java package has no method for this function.
-rm_algebras_big_ratio_normalize	The Java package has no method for this function.
-rm_algebras_interval_inverse	The Java package has no method for this function.
-rm_algebras_bracketing_length	The Java package has no method for this function.
-rm_algebras_check_expression	The Java package has no method for this function.
-rm_algebras_left_bracketing	The Java package has no method for this function.
-rm_algebras_right_bracketing	The Java package has no method for this function.
-rm_algebras_balanced_bracketing	The Java package has no method for this function.
-rm_algebras_bracketing_count	The Java package has no method for this function.
-rm_algebras_next_bracketing	The Java package has no method for this function.
-rm_algebras_conj_interval	The Java package has no method for this function.
-rm_algebras_associator_interval	The Java package has no method for this function.
-rm_algebras_evaluate_interval	The Java package has no method for this function.
-rm_algebras_product_all_orders_interval	The Java package has no method for this function.
-rm_algebras_quaternion_mul	The Java package has no method for this function.
 rm_algebras_octonion_mul	The Java package has no method for this function.
-rm_algebras_rotation_from_matrix	The Java package has no method for this function.
-rm_algebras_to_axis_angle	The Java package has no method for this function.
-rm_algebras_from_rotation_vector	The Java package has no method for this function.
-rm_algebras_to_rotation_vector	The Java package has no method for this function.
-rm_algebras_from_euler	The Java package has no method for this function.
-rm_algebras_to_euler	The Java package has no method for this function.
-rm_algebras_mean_rotation	The Java package has no method for this function.

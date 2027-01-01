@@ -1,0 +1,1 @@
+- Kotlin generation shares the record conversion branch for division, derivation, Euler angles and basis products, preserving generated output while meeting the return-count lint.

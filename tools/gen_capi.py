@@ -304,7 +304,7 @@ def structs(text: str) -> list[str]:
         fields = re.findall(r"^\s*pub (\w+): ([^,\n]+),$", body, re.MULTILINE)
         if not fields:
             fail(f"struct {name} cannot be read")
-        for suffix, scalar in ((("", "f64"), ("_f32", "f32")) if generic else (("", "f64"),)):
+        for suffix, scalar in (("", "f64"), ("_f32", "f32")) if generic else (("", "f64"),):
             lines.append(f"typedef struct {name}{suffix} {{")
             lines.extend(f"    {decl(rust, fname, scalar)};" for fname, rust in fields)
             lines.append(f"}} {name}{suffix};")
@@ -330,7 +330,8 @@ def build() -> str:
     body = [*constants(text), *structs(text)]
     body.extend(block for _, block in items)
     cleaned = "\n".join(line for chunk in body for line in chunk.split("\n") if line.strip())
-    return PREAMBLE + cleaned + "\n" + POSTAMBLE
+    forms = (ROOT / "capi/include/number_forms.inc").read_text()
+    return PREAMBLE + cleaned + "\n" + forms + POSTAMBLE
 
 
 def main(argv: list[str]) -> int:

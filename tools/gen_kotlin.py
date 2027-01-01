@@ -43,6 +43,7 @@ SIMPLE = {
     "BasisProduct": "BasisProduct",
     "DivRem": "DivRem",
     "ExpDerivation": "ExpDerivation",
+    "EulerAngles": "EulerAngles",
 }
 KEYWORDS = {"in", "is", "fun", "val", "var", "object", "when", "as", "typeof"}
 METHOD = re.compile(
@@ -73,6 +74,14 @@ public data class DivRem(val quotient: LongArray, val remainder: LongArray)
  * @property defect how far the matrix is from an automorphism, 0 for an exact one
  */
 public data class ExpDerivation(val matrix: DoubleArray, val defect: Double)
+
+/**
+ * The angles and singularity flag of an Euler rotation conversion.
+ *
+ * @property angles the three angles in radians, in the requested order
+ * @property gimbal true at gimbal lock, where the third angle is set to zero
+ */
+public data class EulerAngles(val angles: DoubleArray, val gimbal: Boolean)
 
 /**
  * The sign and the index of the product of two basis elements.
@@ -163,12 +172,14 @@ def java_name(c_name: str) -> str:
 def call_text(m: Method, params: str) -> str:
     """Return the Kotlin expression of the body of a wrapper."""
     java = f"JavaAlgebras.{m.name}({params})"
-    if m.ret == "DivRem":
-        return f"{java}.let {{ DivRem(it.quotient(), it.remainder()) }}"
-    if m.ret == "ExpDerivation":
-        return f"{java}.let {{ ExpDerivation(it.matrix(), it.defect()) }}"
-    if m.ret == "BasisProduct":
-        return f"{java}.let {{ BasisProduct(it.sign(), it.index()) }}"
+    record_fields = {
+        "DivRem": "it.quotient(), it.remainder()",
+        "ExpDerivation": "it.matrix(), it.defect()",
+        "EulerAngles": "it.angles(), it.gimbal()",
+        "BasisProduct": "it.sign(), it.index()",
+    }
+    if m.ret in record_fields:
+        return f"{java}.let {{ {m.ret}({record_fields[m.ret]}) }}"
     if m.ret == "java.util.Optional<Boolean>":
         return f"{java}.orElse(null)"
     if m.name.endswith("U") and m.ret == "double[][]":
@@ -224,8 +235,10 @@ def tsv_text(wrapped: set[str]) -> str:
     """Return the lines of the C functions that no wrapper calls."""
     rows = ["function\treason"]
     for c_name in header_names():
-        if java_name(c_name) not in wrapped:
-            short = c_name.removeprefix("rm_algebras_")
+        short = c_name.removeprefix("rm_algebras_")
+        if c_name + "(" in (ROOT / "capi/include/number_forms.inc").read_text():
+            rows.append(f"{c_name}\tthe forms of this language come with its own task")
+        elif java_name(c_name) not in wrapped:
             rows.append(f"{c_name}\t{REASONS.get(short, DEFAULT_REASON)}")
     return "\n".join(rows) + "\n"
 
@@ -243,9 +256,7 @@ def java_sections() -> dict[str, str]:
 
 def signature(m: Method) -> str:
     """Return the Kotlin signature of a wrapper as one line."""
-    args = ", ".join(
-        f"{'side' if p == 'side0' else p}: {kotlin_type(k)}" for k, p in m.params
-    )
+    args = ", ".join(f"{'side' if p == 'side0' else p}: {kotlin_type(k)}" for k, p in m.params)
     return f"{m.name}({args}): {result_type(m)}"
 
 
@@ -284,6 +295,8 @@ def table_rows(groups: dict[str, list[Method]]) -> list[str]:
     """Return one table line for each function; the float form shares the line."""
     by_java: dict[str, str] = {}
     for c_name in header_names():
+        if c_name + "(" in (ROOT / "capi/include/number_forms.inc").read_text():
+            continue
         by_java.setdefault(java_name(c_name), c_name)
     rows = ["| Function | C function | Inputs | Result | Forms |", "|---|---|---|---|---|"]
     for name, group in groups.items():

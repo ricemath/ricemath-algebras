@@ -1,0 +1,1 @@
+- Generate C float, checked ratio-input and integer-input forms from the shared number-form index, with documented layout limits and per-form comparisons.

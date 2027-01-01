@@ -18,12 +18,19 @@ VBA in Office is not covered. For Excel, read the [Excel page](https://github.co
 
 ## Install
 
-The package is not on a package index. Build it from the source. Run these steps:
+Install the assembly, version 0.1.2:
+
+```sh
+dotnet add package RiceMath.Algebras --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-algebras
 cd ricemath-algebras
 cargo build --release -p ricemath-algebras-capi
+dotnet build csharp/src/RiceMath.Algebras.csproj
 export RICEMATH_ALGEBRAS_LIB="$PWD/target/release/libricemath_algebras_capi.so"
 ```
 

@@ -148,7 +148,7 @@ fn every_function_example_prints_what_the_page_shows() {
     let examples = blocks(&page, "<!-- example -->");
     assert_eq!(
         examples.len(),
-        60,
+        61,
         "one example for each exported function of the page, and two for the integral functions"
     );
     let mut source = String::from(HEAD);

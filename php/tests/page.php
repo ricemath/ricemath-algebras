@@ -9,7 +9,10 @@ $page = (string) file_get_contents(dirname(__DIR__) . '/README.md');
 $ok = preg_match('/## Quick start.*?```php\n(.*?)```\n\n```text\n(.*?)```/s', $page, $m) === 1;
 Check::that($ok, 'the page has an example and its output');
 Check::that(!str_contains($page, '<!-- package: in preparation -->'), 'the page is not in preparation');
-Check::that(!str_contains($page, 'composer require ricemath/'), 'no composer require command');
+Check::that(str_contains($page, 'composer require ricemath/algebras:0.1.2'), 'the page has the Composer install command');
+$install = strpos($page, 'composer require ricemath/algebras:0.1.2');
+$fallback = strpos($page, 'If the registry does not have this version');
+Check::that($install !== false && $fallback !== false && $install < $fallback, 'the install command comes before source steps');
 if ($ok) {
     $dir = Check::repo('target/php');
     if (!is_dir($dir)) {

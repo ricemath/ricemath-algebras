@@ -54,6 +54,11 @@ is
    --  The bracketing that splits the factors in halves at every level (the
    --  left half gets N/2). Errors as Left_Bracketing.
 
+   procedure Bracketing_Length
+     (N : Natural; Count : out Natural; Err : out Error);
+   --  Number of steps (2N-1) of a bracketing of N factors. Invalid_Input
+   --  names n for N below 1.
+
    procedure Bracketing_Count
      (N : Natural; Count : out Interfaces.Unsigned_64; Ok : out Boolean);
    --  The Catalan number C(N-1). Ok is False for N = 0 or when the count
