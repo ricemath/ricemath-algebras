@@ -1,5 +1,6 @@
 """Generate C number forms and coverage notes from the shared number-form index."""
 
+import ast
 import csv
 import re
 import runpy
@@ -263,14 +264,31 @@ unsafe fn complete(result: Result<(i32, RmAlgebrasErrorDetail), Fault>,
 """
 
 
+def flatten_sample(value: object) -> list[Fraction]:
+    """Flatten a numeric fixed array without evaluating source expressions."""
+    if isinstance(value, list):
+        return [item for child in value for item in flatten_sample(child)]
+    return [Fraction(str(value))] if isinstance(value, (int, float)) else []
+
+
 def sample_lists(example: str) -> list[list[Fraction]]:
-    """Read numeric input lists from the indexed Rust example."""
+    """Read nested numeric arrays from the indexed Rust example."""
     values = []
-    for raw in re.findall(r"&\[([^][;]*)\]", example):
-        clean = re.sub(r"_(?:f32|f64|i32|i64)", "", raw)
+    for match in re.finditer(r"&\[", example):
+        start, end, depth = match.end() - 1, match.end(), 1
+        while end < len(example) and depth:
+            depth += (example[end] == "[") - (example[end] == "]")
+            end += 1
+        clean = re.sub(r"_(?:f32|f64|i32|i64)", "", example[start:end])
+        repeat = re.fullmatch(r"\[([^;]+);\s*(\d+)\]", clean)
         try:
-            values.append([Fraction(v.strip()) for v in clean.split(",") if v.strip()])
-        except ValueError:
+            value = (
+                [ast.literal_eval(repeat[1])] * int(repeat[2])
+                if repeat
+                else ast.literal_eval(clean)
+            )
+            values.append(flatten_sample(value))
+        except (SyntaxError, ValueError):
             values.append([])
     return values
 
@@ -344,7 +362,10 @@ def example_parameter(
 
 def examples(name: str, params: list[Param], form: str, example: str) -> str:
     """Generate a separate call comparison for every exported form."""
-    values = iter(sample_lists(example))
+    lists = sample_lists(example)
+    if example.lstrip().startswith("&[") and any(p[1] == "int8_t" for p in params):
+        lists = lists[1:]
+    values = iter(lists)
     scalar_text = re.sub(r"&(?:mut )?\[[^]]*\]|&Signature::\w+", "", example)
     scalar_values = iter(
         Fraction(re.sub(r"_f(?:32|64)", "", part.strip()))
@@ -434,6 +455,10 @@ def build() -> tuple[str, str, str]:
     )
     tests = '#[cfg(all(test, feature = "exact"))]\nmod examples {\nuse super::*;\n'
     for row in rows:
+        if row["ratio"] not in {"-", "rounded"}:
+            sys.exit(
+                "an exact C result needs a checked rm_ratio output adapter: " + row["function"]
+            )
         candidates = [PREFIX + row["module"] + "_" + row["function"], PREFIX + row["function"]]
         name = next((n for n in candidates if n in decls), None)
         params = decls.get(name, [])

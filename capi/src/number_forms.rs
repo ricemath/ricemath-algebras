@@ -5860,8 +5860,8 @@ mod examples {
             }
         }
     }
-    const RM_ALGEBRAS_QUATERNION_MUL_F32_A: [f64; 2] = [1.0, 0.0];
-    const RM_ALGEBRAS_QUATERNION_MUL_F32_B: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_QUATERNION_MUL_F32_A: [f64; 2] = [1.0, 1.0];
+    const RM_ALGEBRAS_QUATERNION_MUL_F32_B: [f64; 2] = [0.5, 0.5];
     #[test]
     fn rm_algebras_quaternion_mul_f32_example() {
         let a_input = RM_ALGEBRAS_QUATERNION_MUL_F32_A.map(<f32 as Float>::from_f64);
@@ -5901,8 +5901,8 @@ mod examples {
             }
         }
     }
-    const RM_ALGEBRAS_OCTONION_MUL_F32_A: [f64; 2] = [1.0, 0.0];
-    const RM_ALGEBRAS_OCTONION_MUL_F32_B: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_OCTONION_MUL_F32_A: [f64; 2] = [1.0, 1.0];
+    const RM_ALGEBRAS_OCTONION_MUL_F32_B: [f64; 2] = [0.5, 0.5];
     #[test]
     fn rm_algebras_octonion_mul_f32_example() {
         let a_input = RM_ALGEBRAS_OCTONION_MUL_F32_A.map(<f32 as Float>::from_f64);
@@ -5942,8 +5942,8 @@ mod examples {
             }
         }
     }
-    const RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_A: [f64; 2] = [1.0, 0.0];
-    const RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_B: [f64; 2] = [1.0, 0.0];
+    const RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_A: [f64; 2] = [1.0, 1.0];
+    const RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_B: [f64; 2] = [0.5, 0.5];
     #[test]
     fn rm_algebras_split_octonion_mul_f32_example() {
         let a_input = RM_ALGEBRAS_SPLIT_OCTONION_MUL_F32_A.map(<f32 as Float>::from_f64);
@@ -5986,8 +5986,8 @@ mod examples {
     #[test]
     fn rm_algebras_norm_large_ratio_example() {
         let gammas_data = [-1_i8];
-        let a_input = [RmRatio { num: -1, den: 1 }, RmRatio { num: 0, den: 1 }];
-        let a_plain = [-1.0, 0.0];
+        let a_input = [RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }];
+        let a_plain = [2.0, 0.5];
         let mut out_plain = [0.0_f64; 1];
         let mut out_result = [0.0_f64; 1];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6022,8 +6022,8 @@ mod examples {
     #[test]
     fn rm_algebras_norm_large_i64_example() {
         let gammas_data = [-1_i8];
-        let a_input = [-1, 0];
-        let a_plain = [-1.0, 0.0];
+        let a_input = [2, 0];
+        let a_plain = [2.0, 0.0];
         let mut out_plain = [0.0_f64; 1];
         let mut out_result = [0.0_f64; 1];
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
@@ -6507,8 +6507,8 @@ mod examples {
         }
     }
     const RM_ALGEBRAS_AUTOMORPHISM_FROM_TRIPLE_FLOAT_F32_U: [f64; 24] = [
-        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-        0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
     ];
     #[test]
     fn rm_algebras_automorphism_from_triple_float_f32_example() {
@@ -6545,6 +6545,16 @@ mod examples {
     #[test]
     fn rm_algebras_automorphism_from_triple_float_ratio_example() {
         let u_input = [
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
@@ -6555,24 +6565,14 @@ mod examples {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
         ];
         let u_plain = [
-            1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
         ];
         let mut out_plain = [0.0_f64; 64];
         let mut out_result = [0.0_f64; 64];
@@ -6604,11 +6604,11 @@ mod examples {
     #[test]
     fn rm_algebras_automorphism_from_triple_float_i64_example() {
         let u_input = [
-            1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
         ];
         let u_plain = [
-            1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
         ];
         let mut out_plain = [0.0_f64; 64];
         let mut out_result = [0.0_f64; 64];

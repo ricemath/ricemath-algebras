@@ -120,29 +120,29 @@ PLACEHOLDER-TEXT
 
 | Function | C function | Inputs | Result | Forms |
 |---|---|---|---|---|
-| `angleBetween` | `rm_algebras_angle_between_f32` | a: a quaternion (w, x, y, z): 4 numbers; b: a quaternion (w, x, y, z): 4 numbers | the angle in radians | Double |
-| `annihilatorAngles` | `rm_algebras_annihilator_angles_f32` | v: the first zero divisor: 16 numbers; u: the second zero divisor: 16 numbers | the four angles, in radians | Double |
+| `angleBetween` | `rm_algebras_angle_between` | a: a quaternion (w, x, y, z): 4 numbers; b: a quaternion (w, x, y, z): 4 numbers | the angle in radians | Double |
+| `annihilatorAngles` | `rm_algebras_annihilator_angles` | v: the first zero divisor: 16 numbers; u: the second zero divisor: 16 numbers | the four angles, in radians | Double |
 | `annihilatorFloatIn` | `rm_algebras_annihilator_float_in` | sig: the gamma values of the algebra: at most 6 values, each -1, 0 or 1; side: the side: "left" or "right"; v: the element: 2^n numbers for n gamma values | the basis vectors of the annihilator, one per row | Double |
 | `annihilatorIn` | `rm_algebras_annihilator_in` | sig: the gamma values of the algebra: at most 6 values, each -1, 0 or 1; side: the side: "left" or "right"; v: the element: 2^n numbers for n gamma values, whole numbers (doubled coordinates) | the basis vectors of the annihilator, one per row | Double |
 | `associator` | `rm_algebras_division_associator` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; b: an element, 2^n numbers; c: an element, 2^n numbers | the associator (a b) c - a (b c) | Double |
 | `associatorExact` | `rm_algebras_associator_exact` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element: 2^n fractions; b: an element: 2^n fractions; c: an element: 2^n fractions | 2^n fractions (unit: product of the three units) | Double |
-| `automorphismDefect` | `rm_algebras_automorphism_defect_f32` | m: the matrix of 8 by 8: 64 numbers row by row | the defect, 0 for an exact automorphism | Double |
-| `automorphismFromTriple` | `rm_algebras_automorphism_from_triple_f32` | u: the triple: 24 real numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
-| `automorphismFromTripleFloat` | `rm_algebras_automorphism_from_triple_float_f32` | u: the triple: 24 numbers; tol: the tolerance, above 0 | the matrix of 8 by 8, 64 numbers row by row | Double |
+| `automorphismDefect` | `rm_algebras_automorphism_defect` | m: the matrix of 8 by 8: 64 numbers row by row | the defect, 0 for an exact automorphism | Double |
+| `automorphismFromTriple` | `rm_algebras_automorphism_from_triple` | u: the triple: 24 real numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
+| `automorphismFromTripleFloat` | `rm_algebras_automorphism_from_triple_float` | u: the triple: 24 numbers; tol: the tolerance, above 0 | the matrix of 8 by 8, 64 numbers row by row | Double |
 | `automorphismFromTripleI64` | `rm_algebras_automorphism_from_triple_i64` | u: the triple: 24 whole numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
 | `basisProduct` | `rm_algebras_basis_product` | gammas: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); i: the index of the first basis element; j: the index of the second basis element | the sign and the index of the product | Double |
 | `bigRatioQuotient` | `rm_algebras_big_ratio_quotient` | x: the dividend, text "p/q" or "p"; y: the divisor, text "p/q" or "p" | the quotient in lowest terms, text "p/q" or "p" | Double |
 | `commutator` | `rm_algebras_division_commutator` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; b: an element, 2^n numbers | the commutator a b - b a | Double |
-| `composeU` | `rm_algebras_compose_u_f32` | a: a quaternion (w, x, y, z): 4 numbers; ca: the covariance of a, 9 numbers row by row; b: a quaternion (w, x, y, z): 4 numbers; cb: the covariance of b, 9 numbers row by row | the quaternion (4 numbers) and its covariance (9 numbers) | Double |
+| `composeU` | `rm_algebras_compose_u` | a: a quaternion (w, x, y, z): 4 numbers; ca: the covariance of a, 9 numbers row by row; b: a quaternion (w, x, y, z): 4 numbers; cb: the covariance of b, 9 numbers row by row | the quaternion (4 numbers) and its covariance (9 numbers) | Double |
 | `conj` | `rm_algebras_cd_conj` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the conjugate of a | Double |
 | `conjLarge` | `rm_algebras_conj_large` | gammas: 1 to 12 gamma values, each -1 or +1; a: the element (2^n numbers) | the conjugate element | Double, Float |
 | `cos` | `rm_algebras_cos` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the cosine | Double |
 | `cosh` | `rm_algebras_cosh` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the hyperbolic cosine | Double |
 | `cross7` | `rm_algebras_cross7` | u: 7 numbers; v: 7 numbers | the cross product, 7 numbers | Double |
-| `derivationBasis` | `rm_algebras_derivation_basis_f32` |  | 14 matrices, each 64 numbers row by row | Double |
+| `derivationBasis` | `rm_algebras_derivation_basis` |  | 14 matrices, each 64 numbers row by row | Double |
 | `derivationBasisI64` | `rm_algebras_derivation_basis_i64` |  | 14 matrices, each 64 numbers row by row | Double |
-| `derivationDefect` | `rm_algebras_derivation_defect_f32` | m: the matrix of 8 by 8: 64 numbers row by row | the defect, 0 for an exact derivation | Double |
-| `derivationMatrix` | `rm_algebras_derivation_matrix_f32` | a: the first octonion: 8 real numbers; b: the second octonion: 8 real numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
+| `derivationDefect` | `rm_algebras_derivation_defect` | m: the matrix of 8 by 8: 64 numbers row by row | the defect, 0 for an exact derivation | Double |
+| `derivationMatrix` | `rm_algebras_derivation_matrix` | a: the first octonion: 8 real numbers; b: the second octonion: 8 real numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
 | `derivationMatrixI64` | `rm_algebras_derivation_matrix_i64` | a: the first octonion: 8 whole numbers; b: the second octonion: 8 whole numbers | the matrix of 8 by 8, 64 numbers row by row | Double |
 | `divLeft` | `rm_algebras_division_div_left` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; b: an element, 2^n numbers | the left quotient b^-1 a | Double |
 | `divLeftExact` | `rm_algebras_div_left_exact` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: the dividend: 2^n fractions; b: the divisor: 2^n fractions with a norm that is not 0 | 2^n fractions (unit: unit of `a` over unit of `b`) | Double |
@@ -169,7 +169,7 @@ PLACEHOLDER-TEXT
 | `evaluateU` | `rm_algebras_evaluate_u` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); steps: the steps; inputs: the inputs, each 2^n numbers; covs: the covariance of each input, each 4^n numbers, row by row | the value (2^n numbers) and its covariance (4^n numbers) | Double |
 | `exp` | `rm_algebras_exp` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the exponential | Double |
 | `expDerivation` | `rm_algebras_exp_derivation` | d: the derivation matrix of 8 by 8: 64 numbers row by row | the matrix and its defect | Double |
-| `fromAxisAngle` | `rm_algebras_from_axis_angle_f32` | axis: the axis: 3 numbers; angle: the angle in radians | the quaternion (w, x, y, z), 4 numbers | Double |
+| `fromAxisAngle` | `rm_algebras_from_axis_angle` | axis: the axis: 3 numbers; angle: the angle in radians | the quaternion (w, x, y, z), 4 numbers | Double |
 | `fromNullBasis` | `rm_algebras_from_null_basis` | p: 2 numbers | the split-complex number | Double |
 | `hurwitzCount` | `rm_algebras_hurwitz_count` | n: the norm, a whole number from 0 | the number of elements | Double |
 | `hurwitzDivRemLeft` | `rm_algebras_hurwitz_div_rem_left` | a: the dividend: the 4 doubled coordinates of the element (the value 1/2 is the number 1); b: the divisor, not zero: the 4 doubled coordinates of the element (the value 1/2 is the number 1) | the quotient and the remainder | Double |
@@ -185,14 +185,14 @@ PLACEHOLDER-TEXT
 | `intervalNorm` | `rm_algebras_interval_norm` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element: 2^n intervals, each (lo, hi) | the interval (lo, hi) of the norm | Double |
 | `inverse` | `rm_algebras_division_inverse` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the inverse of a | Double |
 | `inverseExact` | `rm_algebras_inverse_exact` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element: 2^n fractions with a norm that is not 0 | 2^n fractions (unit: inverse of the unit of `a`) | Double |
-| `inverseRotationU` | `rm_algebras_inverse_rotation_u_f32` | q: the quaternion (w, x, y, z): 4 numbers; cq: the covariance of the quaternion, 9 numbers row by row | the quaternion (4 numbers) and its covariance (9 numbers) | Double |
+| `inverseRotationU` | `rm_algebras_inverse_rotation_u` | q: the quaternion (w, x, y, z): 4 numbers; cq: the covariance of the quaternion, 9 numbers row by row | the quaternion (4 numbers) and its covariance (9 numbers) | Double |
 | `isAlternative` | `rm_algebras_is_alternative` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers) | true when the algebra has the property | Double |
 | `isAssociative` | `rm_algebras_is_associative` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers) | true when the algebra has the property | Double |
-| `isAutomorphism` | `rm_algebras_is_automorphism_f32` | m: the matrix of 8 by 8: 64 real numbers row by row | true when it is | Double |
+| `isAutomorphism` | `rm_algebras_is_automorphism` | m: the matrix of 8 by 8: 64 real numbers row by row | true when it is | Double |
 | `isAutomorphismI64` | `rm_algebras_is_automorphism_i64` | m: the matrix of 8 by 8: 64 whole numbers row by row | true when it is | Double |
 | `isCommutative` | `rm_algebras_is_commutative` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers) | true when the algebra has the property | Double |
 | `isComposition` | `rm_algebras_is_composition` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers) | true when the algebra has the property | Double |
-| `isDerivation` | `rm_algebras_is_derivation_f32` | m: the matrix of 8 by 8: 64 real numbers row by row | true when it is | Double |
+| `isDerivation` | `rm_algebras_is_derivation` | m: the matrix of 8 by 8: 64 real numbers row by row | true when it is | Double |
 | `isDerivationI64` | `rm_algebras_is_derivation_i64` | m: the matrix of 8 by 8: 64 whole numbers row by row | true when it is | Double |
 | `isFlexible` | `rm_algebras_is_flexible` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers) | true when the algebra has the property | Double |
 | `isHurwitz` | `rm_algebras_is_hurwitz` | x: the 4 doubled coordinates of the element (the value 1/2 is the number 1) | true when it is | Double |
@@ -227,15 +227,15 @@ PLACEHOLDER-TEXT
 | `powf` | `rm_algebras_powf` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers; p: the real power | a to the real power p | Double |
 | `ratioInverse` | `rm_algebras_ratio_inverse` | num: the numerator; den: the denominator | the numerator and the denominator of the inverse, in lowest terms | Double |
 | `rightMulMatrix` | `rm_algebras_right_mul_matrix` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the matrix, row by row, 4^n numbers | Double |
-| `rotate` | `rm_algebras_rotate_f32` | q: the quaternion (w, x, y, z): 4 numbers; v: the vector: 3 numbers | the rotated vector, 3 numbers | Double |
+| `rotate` | `rm_algebras_rotate` | q: the quaternion (w, x, y, z): 4 numbers; v: the vector: 3 numbers | the rotated vector, 3 numbers | Double |
 | `rotateU` | `rm_algebras_rotate_u` | q: the quaternion (w, x, y, z): 4 numbers; cq: the covariance of the quaternion, 9 numbers row by row; v: the vector: 3 numbers; cv: the covariance of the vector, 9 numbers row by row | the vector (3 numbers) and its covariance (9 numbers) | Double |
-| `rotationToMatrix` | `rm_algebras_rotation_to_matrix_f32` | q: the quaternion (w, x, y, z): 4 numbers | the matrix of 3 by 3, 9 numbers row by row | Double |
+| `rotationToMatrix` | `rm_algebras_rotation_to_matrix` | q: the quaternion (w, x, y, z): 4 numbers | the matrix of 3 by 3, 9 numbers row by row | Double |
 | `sin` | `rm_algebras_sin` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the sine | Double |
 | `sinh` | `rm_algebras_sinh` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers); a: an element, 2^n numbers | the hyperbolic sine | Double |
-| `slerp` | `rm_algebras_slerp_f32` | a: a quaternion (w, x, y, z): 4 numbers; b: a quaternion (w, x, y, z): 4 numbers; t: the parameter, 0 gives a and 1 gives b | the quaternion (w, x, y, z), 4 numbers | Double |
+| `slerp` | `rm_algebras_slerp` | a: a quaternion (w, x, y, z): 4 numbers; b: a quaternion (w, x, y, z): 4 numbers; t: the parameter, 0 gives a and 1 gives b | the quaternion (w, x, y, z), 4 numbers | Double |
 | `splitCos` | `rm_algebras_split_cos` | z: 2 numbers | the cosine | Double |
 | `splitFromPolar` | `rm_algebras_split_from_polar` | rho: the radius; phi: the hyperbolic angle | the split-complex number, 2 numbers | Double |
-| `splitOctonionMul` | `rm_algebras_split_octonion_mul_f32` | a: an element: 8 numbers; b: an element: 8 numbers | the product, 8 numbers | Double |
+| `splitOctonionMul` | `rm_algebras_split_octonion_mul` | a: an element: 8 numbers; b: an element: 8 numbers | the product, 8 numbers | Double |
 | `splitPolar` | `rm_algebras_split_polar` | z: 2 numbers | the polar form [rho, phi] | Double |
 | `splitQuaternionFromMatrix` | `rm_algebras_split_quaternion_from_matrix` | m: 4 numbers | the split quaternion, 4 numbers | Double |
 | `splitQuaternionKind` | `rm_algebras_split_quaternion_kind` | q: the split quaternion, 4 numbers | the kind (unitless) | Double |
@@ -244,15 +244,15 @@ PLACEHOLDER-TEXT
 | `splitSqrt` | `rm_algebras_split_sqrt` | z: 2 numbers | the square root | Double |
 | `tableProduct` | `rm_algebras_octonion_table_product` | table: 0 for the doubling table, 1 for the cycling table; i: the first index, 0 to 7; j: the second index, 0 to 7 | the sign (-1 or 1) and the index of the product | Double |
 | `toNullBasis` | `rm_algebras_to_null_basis` | z: 2 numbers | the null-basis coordinates | Double |
-| `trialityIdentityHolds` | `rm_algebras_triality_identity_holds_f32` | u: the triple: 24 real numbers; x: the first octonion: 8 real numbers; y: the second octonion: 8 real numbers | true when the identity holds | Double |
+| `trialityIdentityHolds` | `rm_algebras_triality_identity_holds` | u: the triple: 24 real numbers; x: the first octonion: 8 real numbers; y: the second octonion: 8 real numbers | true when the identity holds | Double |
 | `trialityIdentityHoldsI64` | `rm_algebras_triality_identity_holds_i64` | u: the triple: 24 whole numbers; x: the first octonion: 8 whole numbers; y: the second octonion: 8 whole numbers | true when the identity holds | Double |
-| `trialityMatrices` | `rm_algebras_triality_matrices_f32` | u: the triple: 24 real numbers | 3 matrices, each 64 numbers row by row | Double |
+| `trialityMatrices` | `rm_algebras_triality_matrices` | u: the triple: 24 real numbers | 3 matrices, each 64 numbers row by row | Double |
 | `trialityMatricesI64` | `rm_algebras_triality_matrices_i64` | u: the triple: 24 whole numbers | 3 matrices, each 64 numbers row by row | Double |
 | `twoTermZeroDivisorCount` | `rm_algebras_two_term_zero_divisor_count` | levels: the number of doublings, at most 6 | the number of elements and the number of planes, in this order | Double |
 | `twoTermZeroDivisorPlanes` | `rm_algebras_two_term_zero_divisor_planes` | levels: the number of doublings, at most 6 | the planes, each a pair of basis indices | Double |
 | `twoTermZeroDivisors` | `rm_algebras_two_term_zero_divisors` | sig: the gamma values of the algebra: an array of at most 6 values, each -1, 0 or 1 (empty for the real numbers) | the pairs, each an array of 6 numbers | Double |
 | `version` | `rm_algebras_version` |  | the version text | Double |
-| `zeroDivisorFromOctonions` | `rm_algebras_zero_divisor_from_octonions_f32` | a: the first octonion: 8 numbers; b: the second octonion: 8 numbers | the zero divisor: 16 numbers | Double |
+| `zeroDivisorFromOctonions` | `rm_algebras_zero_divisor_from_octonions` | a: the first octonion: 8 numbers; b: the second octonion: 8 numbers | the zero divisor: 16 numbers | Double |
 | `zeroDivisorQuartic` | `rm_algebras_zero_divisor_quartic` | v: the sedenion: 16 fractions | the quartic | Double |
 | `zeroDivisorWorkLen` | `rm_algebras_zero_divisor_work_len` | levels: the number of gamma values, at most 6 | the number of entries | Double |
 
@@ -262,29 +262,97 @@ These functions of the C library have no Kotlin function. Reason for each:
 
 - `rm_algebras_error_kind`: The binding turns each status code into an ErrorKind.
 - `rm_algebras_error_kind_name`: The binding turns each status code into an ErrorKind.
+- `rm_algebras_cd_mul_f32`: the forms of this language come with its own task
+- `rm_algebras_cd_conj_f32`: the forms of this language come with its own task
+- `rm_algebras_cd_norm_f32`: the forms of this language come with its own task
 - `rm_algebras_cd_norm_ratio`: the forms of this language come with its own task
 - `rm_algebras_cd_norm_i64`: the forms of this language come with its own task
+- `rm_algebras_division_inverse_f32`: the forms of this language come with its own task
+- `rm_algebras_division_div_right_f32`: the forms of this language come with its own task
+- `rm_algebras_division_div_left_f32`: the forms of this language come with its own task
+- `rm_algebras_division_commutator_f32`: the forms of this language come with its own task
+- `rm_algebras_division_associator_f32`: the forms of this language come with its own task
+- `rm_algebras_division_moufang_left_f32`: the forms of this language come with its own task
+- `rm_algebras_division_moufang_right_f32`: the forms of this language come with its own task
+- `rm_algebras_division_moufang_middle_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_sin_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_cos_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_tan_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_sinh_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_cosh_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_tanh_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_atan_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_sqrt_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_powf_f32`: the forms of this language come with its own task
 - `rm_algebras_dual_powf_ratio`: the forms of this language come with its own task
 - `rm_algebras_dual_powf_i64`: the forms of this language come with its own task
+- `rm_algebras_dual_asin_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_acos_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_asinh_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_acosh_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_atanh_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_exp_m1_f32`: the forms of this language come with its own task
+- `rm_algebras_dual_ln_1p_f32`: the forms of this language come with its own task
+- `rm_algebras_exp_f32`: the forms of this language come with its own task
+- `rm_algebras_ln_f32`: the forms of this language come with its own task
+- `rm_algebras_powf_f32`: the forms of this language come with its own task
+- `rm_algebras_sin_f32`: the forms of this language come with its own task
+- `rm_algebras_cos_f32`: the forms of this language come with its own task
+- `rm_algebras_sinh_f32`: the forms of this language come with its own task
+- `rm_algebras_cosh_f32`: the forms of this language come with its own task
 - `rm_algebras_quaternion_mul_f32`: the forms of this language come with its own task
 - `rm_algebras_octonion_mul_f32`: the forms of this language come with its own task
+- `rm_algebras_split_octonion_mul_f32`: the forms of this language come with its own task
 - `rm_algebras_norm_large_ratio`: the forms of this language come with its own task
 - `rm_algebras_norm_large_i64`: the forms of this language come with its own task
+- `rm_algebras_left_mul_matrix_f32`: the forms of this language come with its own task
+- `rm_algebras_right_mul_matrix_f32`: the forms of this language come with its own task
+- `rm_algebras_cross7_f32`: the forms of this language come with its own task
+- `rm_algebras_is_zero_divisor_pair_f32`: the forms of this language come with its own task
 - `rm_algebras_is_zero_divisor_pair_ratio`: the forms of this language come with its own task
 - `rm_algebras_is_zero_divisor_pair_i64`: the forms of this language come with its own task
+- `rm_algebras_derivation_matrix_f32`: the forms of this language come with its own task
+- `rm_algebras_is_derivation_f32`: the forms of this language come with its own task
+- `rm_algebras_derivation_defect_f32`: the forms of this language come with its own task
+- `rm_algebras_is_automorphism_f32`: the forms of this language come with its own task
+- `rm_algebras_automorphism_defect_f32`: the forms of this language come with its own task
+- `rm_algebras_derivation_basis_f32`: the forms of this language come with its own task
+- `rm_algebras_automorphism_from_triple_f32`: the forms of this language come with its own task
+- `rm_algebras_automorphism_from_triple_float_f32`: the forms of this language come with its own task
 - `rm_algebras_automorphism_from_triple_float_ratio`: the forms of this language come with its own task
 - `rm_algebras_automorphism_from_triple_float_i64`: the forms of this language come with its own task
+- `rm_algebras_triality_matrices_f32`: the forms of this language come with its own task
+- `rm_algebras_triality_identity_holds_f32`: the forms of this language come with its own task
+- `rm_algebras_rotate_f32`: the forms of this language come with its own task
+- `rm_algebras_rotation_to_matrix_f32`: the forms of this language come with its own task
 - `rm_algebras_rotation_from_matrix_f32`: the forms of this language come with its own task
+- `rm_algebras_from_axis_angle_f32`: the forms of this language come with its own task
 - `rm_algebras_from_axis_angle_ratio`: the forms of this language come with its own task
 - `rm_algebras_from_axis_angle_i64`: the forms of this language come with its own task
 - `rm_algebras_from_rotation_vector_f32`: the forms of this language come with its own task
 - `rm_algebras_to_rotation_vector_f32`: the forms of this language come with its own task
 - `rm_algebras_from_euler_f32`: the forms of this language come with its own task
 - `rm_algebras_to_euler_f32`: the forms of this language come with its own task
+- `rm_algebras_angle_between_f32`: the forms of this language come with its own task
+- `rm_algebras_slerp_f32`: the forms of this language come with its own task
 - `rm_algebras_slerp_ratio`: the forms of this language come with its own task
 - `rm_algebras_slerp_i64`: the forms of this language come with its own task
+- `rm_algebras_compose_u_f32`: the forms of this language come with its own task
+- `rm_algebras_inverse_rotation_u_f32`: the forms of this language come with its own task
+- `rm_algebras_split_polar_f32`: the forms of this language come with its own task
+- `rm_algebras_split_from_polar_f32`: the forms of this language come with its own task
 - `rm_algebras_split_from_polar_ratio`: the forms of this language come with its own task
 - `rm_algebras_split_from_polar_i64`: the forms of this language come with its own task
+- `rm_algebras_to_null_basis_f32`: the forms of this language come with its own task
+- `rm_algebras_from_null_basis_f32`: the forms of this language come with its own task
+- `rm_algebras_split_sqrt_f32`: the forms of this language come with its own task
+- `rm_algebras_split_sin_f32`: the forms of this language come with its own task
+- `rm_algebras_split_cos_f32`: the forms of this language come with its own task
+- `rm_algebras_split_quaternion_to_matrix_f32`: the forms of this language come with its own task
+- `rm_algebras_split_quaternion_from_matrix_f32`: the forms of this language come with its own task
+- `rm_algebras_split_quaternion_kind_f32`: the forms of this language come with its own task
+- `rm_algebras_annihilator_angles_f32`: the forms of this language come with its own task
+- `rm_algebras_zero_divisor_from_octonions_f32`: the forms of this language come with its own task
 - `rm_algebras_ratio_new`: The Java package has no method for this function.
 - `rm_algebras_exact_mul`: The Java package has no method for this function.
 - `rm_algebras_exact_conj`: The Java package has no method for this function.
