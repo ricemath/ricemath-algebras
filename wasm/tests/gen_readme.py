@@ -1147,7 +1147,7 @@ const input: Numbers = new Float64Array([0.5, 1]);
 const result: Dual = m.f64.dualSin(input);
 console.log(result.value, result.derivative);
 """
-load_out, call_out, type_out = run_blocks(
+load_out, call_out, _ = run_blocks(
     [LOAD_EX, CALL_EX, TYPE_EX], ROOT / "target/wasm/ricemath_algebras_wasm.wasm"
 )
 out += f"""### `load`
