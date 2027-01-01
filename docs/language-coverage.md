@@ -866,11 +866,16 @@ finished functions.
 | perl | automorphism_from_triple_float_f32 | the forms of this language come with its own task |
 | perl | automorphism_from_triple_float_i64 | the forms of this language come with its own task |
 | perl | automorphism_from_triple_float_ratio | the forms of this language come with its own task |
+| perl | big_ratio_normalize | the name is Math::RiceMath::Algebras::big_ratio |
+| perl | cd_conj | the name is Math::RiceMath::Algebras::conj |
 | perl | cd_conj_f32 | the forms of this language come with its own task |
+| perl | cd_mul | the name is Math::RiceMath::Algebras::mul |
 | perl | cd_mul_f32 | the forms of this language come with its own task |
+| perl | cd_norm | the name is Math::RiceMath::Algebras::norm |
 | perl | cd_norm_f32 | the forms of this language come with its own task |
 | perl | cd_norm_i64 | the forms of this language come with its own task |
 | perl | cd_norm_ratio | the forms of this language come with its own task |
+| perl | check_expression | the name is Math::RiceMath::Algebras::Expression::expression_check |
 | perl | compose_u_f32 | the forms of this language come with its own task |
 | perl | cos_f32 | the forms of this language come with its own task |
 | perl | cosh_f32 | the forms of this language come with its own task |
@@ -878,13 +883,21 @@ finished functions.
 | perl | derivation_basis_f32 | the forms of this language come with its own task |
 | perl | derivation_defect_f32 | the forms of this language come with its own task |
 | perl | derivation_matrix_f32 | the forms of this language come with its own task |
+| perl | division_associator | the name is Math::RiceMath::Algebras::associator |
 | perl | division_associator_f32 | the forms of this language come with its own task |
+| perl | division_commutator | the name is Math::RiceMath::Algebras::commutator |
 | perl | division_commutator_f32 | the forms of this language come with its own task |
+| perl | division_div_left | the name is Math::RiceMath::Algebras::div_left |
 | perl | division_div_left_f32 | the forms of this language come with its own task |
+| perl | division_div_right | the name is Math::RiceMath::Algebras::div_right |
 | perl | division_div_right_f32 | the forms of this language come with its own task |
+| perl | division_inverse | the name is Math::RiceMath::Algebras::inverse |
 | perl | division_inverse_f32 | the forms of this language come with its own task |
+| perl | division_moufang_left | the name is Math::RiceMath::Algebras::moufang_left |
 | perl | division_moufang_left_f32 | the forms of this language come with its own task |
+| perl | division_moufang_middle | the name is Math::RiceMath::Algebras::moufang_middle |
 | perl | division_moufang_middle_f32 | the forms of this language come with its own task |
+| perl | division_moufang_right | the name is Math::RiceMath::Algebras::moufang_right |
 | perl | division_moufang_right_f32 | the forms of this language come with its own task |
 | perl | dual_acos_f32 | the forms of this language come with its own task |
 | perl | dual_acosh_f32 | the forms of this language come with its own task |
@@ -911,6 +924,9 @@ finished functions.
 | perl | from_euler_f32 | the forms of this language come with its own task |
 | perl | from_null_basis_f32 | the forms of this language come with its own task |
 | perl | from_rotation_vector_f32 | the forms of this language come with its own task |
+| perl | interval_inverse | the name is Math::RiceMath::Algebras::Interval::inverse_interval |
+| perl | interval_mul | the name is Math::RiceMath::Algebras::Interval::mul_interval |
+| perl | interval_norm | the name is Math::RiceMath::Algebras::Interval::norm_interval |
 | perl | inverse_rotation_u_f32 | the forms of this language come with its own task |
 | perl | is_automorphism_f32 | the forms of this language come with its own task |
 | perl | is_derivation_f32 | the forms of this language come with its own task |
@@ -924,6 +940,7 @@ finished functions.
 | perl | norm_large_ratio | the forms of this language come with its own task |
 | perl | powf_f32 | the forms of this language come with its own task |
 | perl | quaternion_mul_f32 | the forms of this language come with its own task |
+| perl | ratio_new | the name is Math::RiceMath::Algebras::ratio |
 | perl | right_mul_matrix_f32 | the forms of this language come with its own task |
 | perl | rotate_f32 | the forms of this language come with its own task |
 | perl | rotation_from_matrix_f32 | the forms of this language come with its own task |

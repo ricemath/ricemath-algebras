@@ -9,8 +9,9 @@ use Math::BigRat                    ();
 use Math::BigInt                    ();
 use Math::RiceMath::Algebras::Error qw(invalid no_value);
 use Math::RiceMath::Algebras::Cd    qw(basis_product);
-our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(surd ratio mul_exact conj_exact norm_exact inverse_exact div_right_exact
+our $VERSION = 'v0.1.2';
+our @EXPORT_OK
+    = qw(surd ratio ratio_inverse mul_exact conj_exact norm_exact inverse_exact div_right_exact
     div_left_exact associator_exact);
 
 # A quadratic coefficient a + b*sqrt(d) is a Surd object. The overloads give exact
@@ -51,6 +52,13 @@ sub ratio {
     my $r = Math::BigRat->new( defined $text ? "$text" : 'NaN' );
     invalid( 'value', 'not a rational number' )->throw if $r->is_nan || $r->is_inf;
     return $r;
+}
+
+sub ratio_inverse {
+    my ($value) = @_;
+    my $r = ratio($value);
+    no_value('the coefficient is 0')->throw if $r->is_zero;
+    return $r->copy->binv;
 }
 
 sub _squarefree {
@@ -202,6 +210,8 @@ Math::RiceMath::Algebras::Exact - exact and checked Exact functions
 =head1 DESCRIPTION
 
 Exact arithmetic over the field of numbers a + b sqrt(D). C<surd>, C<ratio>, C<mul_exact>, C<conj_exact>, C<norm_exact>, C<inverse_exact>, C<div_right_exact>, C<div_left_exact> and C<associator_exact> use C<Math::BigRat>. Results are exact; no rounding occurs. Invalid inputs throw C<InvalidInput>; a zero norm throws C<NoValue>.
+
+C<ratio_inverse($ratio)> returns a new exact reciprocal and throws C<NoValue> for zero.
 
 =head1 AUTHOR
 
