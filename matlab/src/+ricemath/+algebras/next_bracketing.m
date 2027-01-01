@@ -6,7 +6,8 @@ function [out, more] = next_bracketing(word)
     %     word  column of step codes of a bracketing.
     %
     %   Outputs:
-    %     [word, more]: the next word, and 1 or 0 when word was the last one (word is then unchanged).
+    %     [word, more]: the next word, and 1 or 0 when word was the last one
+    %                   (word is then unchanged).
     %
     %   Errors: the call throws ricemath:algebras:<kind name>.
     %

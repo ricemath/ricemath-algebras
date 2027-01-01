@@ -12,5 +12,6 @@ function [out, varargout] = mean_rotation(quaternions, weights)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_exact_call('mean_rotation', quaternions, weights);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_exact_call('mean_rotation', quaternions, weights);
 end

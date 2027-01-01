@@ -14,5 +14,6 @@ function [out, varargout] = associator_interval(sig, a, b, c)
     %   Errors: one output throws; [out, err] returns C error details or empty err.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    [out, varargout{1:nargout - 1}] = ricemath_algebras_exact_call('associator_interval', sig, a, b, c);
+    [out, varargout{1:nargout - 1}] = ...
+        ricemath_algebras_exact_call('associator_interval', sig, a, b, c);
 end

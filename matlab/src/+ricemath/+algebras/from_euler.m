@@ -4,7 +4,8 @@ function [out, varargout] = from_euler(angles, order)
     %
     %   Inputs (real arrays, converted to double):
     %     angles  3 angles in radians.
-    %     order  0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz.
+    %     order  0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx,
+    %            6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz.
     %
     %   Outputs:
     %     column of 4 coefficients (w, x, y, z); unitless.
