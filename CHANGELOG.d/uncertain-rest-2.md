@@ -1,1 +1,1 @@
-- Added forms with a standard deviation: `conj_u` and 13 `dual_*_u` functions in `uncertain`; the other functions of ALGEBRAS-UNCERTAIN-REST-2 have a reason in docs/number-forms/.
+- Added forms with a standard deviation: `conj_u` and 13 `dual_*_u` functions in `uncertain`; the remaining conjugation, division and dual functions have uncertainty reasons in their number-form lists.
