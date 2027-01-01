@@ -797,3 +797,8 @@ pub fn zero_divisor_planes() -> [[u8; 2]; 42] {
     }
     planes
 }
+
+#[rustfmt::skip]
+#[path = "generated/matrix.rs"]
+mod forms;
+pub use forms::*;
