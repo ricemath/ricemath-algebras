@@ -4,3 +4,4 @@ I will fix the binding dispatch at its source, then run focused Python tests and
 The full gate is reserved for the factory under this session's explicit time budget.
 The gate part already preserves Python and wasm checks; the raw-buffer bypass and wheel unwrap assertion are present. Focused surface/number-form tests and lint reproduction are running.
 mw-test routes this Rust project to cargo and rejects Python paths; using the exact Python pytest command from the gate instead. Ruff and Refurb passed. Added native-wrapper buffer parity checks to cover installed-wheel dispatch.
+The native and ctypes surface plus number-form suite passed (101 tests). All generator checks, lint baseline, Rust formatting, and workspace Clippy passed. Broader Refurb reports only unchanged legacy files; task files are clean. Fixture replay and wheel tests are next.
