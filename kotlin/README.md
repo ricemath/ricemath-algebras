@@ -90,7 +90,7 @@ The process does not stop on an error.
 `gimbal` is true at gimbal lock. The order codes match `fromEuler`: 0 through 5 are
 XYZ, XZY, YXZ, YZX, ZXY and ZYX; 6 through 11 are XYX, XZX, YXY, YZY, ZXZ and ZYZ.
 At gimbal lock the third angle is zero. The Kotlin replay tests check all twelve orders
-against the rotation fixtures and check the gimbal flag.
+against the rotation test data and check the gimbal flag.
 
 ## Results with a standard deviation
 
