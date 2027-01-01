@@ -7,7 +7,6 @@ cd_mul
 cd_norm
 check_expression
 compose_u
-conj_large_f32
 derivation_basis_i64
 derivation_matrix_i64
 division_associator
@@ -26,10 +25,6 @@ inverse_rotation_u
 is_automorphism_i64
 is_derivation_i64
 mean_rotation
-mul_large_direct_f32
-mul_large_f32
-mul_large_fast_f32
-norm_large_f32
 ratio_inverse
 ratio_new
 rotation_from_matrix

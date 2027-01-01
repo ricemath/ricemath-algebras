@@ -1,6 +1,0 @@
-# Functions of the C header that this language does not have yet. Write them; add no line.
-conj_large_f32
-mul_large_direct_f32
-mul_large_f32
-mul_large_fast_f32
-norm_large_f32

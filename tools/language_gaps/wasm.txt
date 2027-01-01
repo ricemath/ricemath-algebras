@@ -4,17 +4,12 @@ big_ratio_normalize
 big_ratio_quotient
 bracketing_length
 compose_u
-conj_large_f32
 from_axis_angle
 interval_inverse
 interval_mul
 interval_norm
 inverse_rotation_u
-mul_large_direct_f32
-mul_large_f32
-mul_large_fast_f32
 mul_u
-norm_large_f32
 quaternion_mul
 ratio_inverse
 ratio_new
@@ -22,4 +17,3 @@ rotate
 rotate_u
 slerp
 split_octonion_mul
-table_product
