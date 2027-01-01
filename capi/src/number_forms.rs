@@ -5253,7 +5253,7 @@ mod examples {
             super::super::rm_algebras_dual_powf(
                 x_plain.as_ptr(),
                 2,
-                2.0,
+                f64::from(2.0_f32),
                 out_plain.as_mut_ptr(),
                 2,
                 core::ptr::null_mut(),
@@ -5678,7 +5678,7 @@ mod examples {
                 1,
                 a_plain.as_ptr(),
                 2,
-                2.0,
+                f64::from(2.0_f32),
                 out_plain.as_mut_ptr(),
                 2,
                 core::ptr::null_mut(),
@@ -6521,7 +6521,7 @@ mod examples {
         let expected = unsafe {
             super::super::rm_algebras_automorphism_from_triple_float(
                 u_plain.as_ptr(),
-                0.0,
+                f64::from(0.0_f32),
                 out_plain.as_mut_ptr(),
                 core::ptr::null_mut(),
             )
@@ -6814,7 +6814,7 @@ mod examples {
         let expected = unsafe {
             super::super::rm_algebras_from_axis_angle(
                 axis_plain.as_ptr(),
-                0.5,
+                f64::from(0.5_f32),
                 out_plain.as_mut_ptr(),
                 core::ptr::null_mut(),
             )
@@ -7080,7 +7080,7 @@ mod examples {
             super::super::rm_algebras_slerp(
                 a_plain.as_ptr(),
                 b_plain.as_ptr(),
-                0.5,
+                f64::from(0.5_f32),
                 out_plain.as_mut_ptr(),
                 core::ptr::null_mut(),
             )
@@ -7314,8 +7314,8 @@ mod examples {
         // SAFETY: generated arrays and scalar outputs have their declared sizes.
         let expected = unsafe {
             super::super::rm_algebras_split_from_polar(
-                3.0,
-                0.0,
+                f64::from(3.0_f32),
+                f64::from(0.0_f32),
                 out_plain.as_mut_ptr(),
                 core::ptr::null_mut(),
             )

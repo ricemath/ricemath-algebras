@@ -333,7 +333,8 @@ def example_parameter(
             "ratio": f"RmRatio {{ num: {scalar.numerator}, den: {scalar.denominator} }}",
             "i64": str(int(scalar)) + "_i64",
         }[form]
-        return [], repr(float(scalar)), converted
+        plain = f"f64::from({converted})" if form == "f32" else repr(float(scalar))
+        return [], plain, converted
     if ptr and const:
         return (
             [f"        let {var}_data = [-1_i8];"],
