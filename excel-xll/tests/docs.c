@@ -51,6 +51,20 @@ static int doc_ids(const char *text) {
     for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
         if (strstr(text, ids[i]) == NULL) { (void)fprintf(stderr, "docs: id missing: %s\n", ids[i]); ok = 0; }
     }
+    /* The additional worksheet names are documented in the package README. */
+    static char readme[16384];
+    FILE *file = fopen("excel-xll/README.md", "rb");
+    if (file == NULL) { return 0; }
+    const size_t length = fread(readme, 1, sizeof(readme) - 1, file);
+    (void)fclose(file); readme[length] = '\0';
+    static const char *const added[] = {
+#define UDF(c, id, shape, help) "ALGEBRAS." #id,
+#include "udf_gaps.h"
+#undef UDF
+    };
+    for (size_t i = 0; i < sizeof(added) / sizeof(added[0]); ++i) {
+        if (strstr(readme, added[i]) == NULL) { (void)fprintf(stderr, "README: id absent: %s\n", added[i]); ok = 0; }
+    }
     return ok;
 }
 static int xll_docs(HMODULE dll) {

@@ -1030,6 +1030,501 @@ above do: `CALL "<name>" USING ... BY REFERENCE RM-DETAIL RETURNING RC`. The tes
 ```
 
 
+### division_moufang_left
+
+**In plain words:** Gives the difference of the two sides of the left Moufang law for three elements. A result near 0 means the law holds.
+
+**COBOL call:** `CALL "rm_algebras_division_moufang_left"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `x`, `y`, `z`: elements, each of `sig.dim()` finite `COMP-2` numbers, each `BY REFERENCE` with its length `BY VALUE`
+- `out`: room for `sig.dim()` numbers, `BY REFERENCE` with its length `BY VALUE`
+
+**Result:** The difference of the two sides, written into `out`.
+
+**It fails when:** an input has the wrong length or holds NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+
+### division_moufang_middle
+
+**In plain words:** Gives the difference of the two sides of the middle Moufang law for three elements. A result near 0 means the law holds.
+
+**COBOL call:** `CALL "rm_algebras_division_moufang_middle"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `x`, `y`, `z`: elements, each of `sig.dim()` finite `COMP-2` numbers, each `BY REFERENCE` with its length `BY VALUE`
+- `out`: room for `sig.dim()` numbers, `BY REFERENCE` with its length `BY VALUE`
+
+**Result:** The difference of the two sides, written into `out`.
+
+**It fails when:** an input has the wrong length or holds NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+
+### division_moufang_right
+
+**In plain words:** Gives the difference of the two sides of the right Moufang law for three elements. A result near 0 means the law holds.
+
+**COBOL call:** `CALL "rm_algebras_division_moufang_right"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `x`, `y`, `z`: elements, each of `sig.dim()` finite `COMP-2` numbers, each `BY REFERENCE` with its length `BY VALUE`
+- `out`: room for `sig.dim()` numbers, `BY REFERENCE` with its length `BY VALUE`
+
+**Result:** The difference of the two sides, written into `out`.
+
+**It fails when:** an input has the wrong length or holds NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+
+### dual_asin
+
+**In plain words:** Gives the arcsine of a number and its slope in one call.
+
+**COBOL call:** `CALL "rm_algebras_dual_asin"`
+
+**Inputs:**
+- `x`: a dual number `[value, slope]`, two finite `COMP-2` numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+- `out`: room for 2 numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+
+**Result:** A dual number `[f(value), f'(value) * slope]`, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), the value is outside the domain of the function, or a step gives no finite number (`NoValue`).
+
+### dual_acos
+
+**In plain words:** Gives the arccosine of a number and its slope in one call.
+
+**COBOL call:** `CALL "rm_algebras_dual_acos"`
+
+**Inputs:**
+- `x`: a dual number `[value, slope]`, two finite `COMP-2` numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+- `out`: room for 2 numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+
+**Result:** A dual number `[f(value), f'(value) * slope]`, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), the value is outside the domain of the function, or a step gives no finite number (`NoValue`).
+
+### dual_asinh
+
+**In plain words:** Gives the inverse hyperbolic sine of a number and its slope in one call.
+
+**COBOL call:** `CALL "rm_algebras_dual_asinh"`
+
+**Inputs:**
+- `x`: a dual number `[value, slope]`, two finite `COMP-2` numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+- `out`: room for 2 numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+
+**Result:** A dual number `[f(value), f'(value) * slope]`, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), the value is outside the domain of the function, or a step gives no finite number (`NoValue`).
+
+### dual_acosh
+
+**In plain words:** Gives the inverse hyperbolic cosine of a number and its slope in one call.
+
+**COBOL call:** `CALL "rm_algebras_dual_acosh"`
+
+**Inputs:**
+- `x`: a dual number `[value, slope]`, two finite `COMP-2` numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+- `out`: room for 2 numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+
+**Result:** A dual number `[f(value), f'(value) * slope]`, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), the value is outside the domain of the function, or a step gives no finite number (`NoValue`).
+
+### dual_atanh
+
+**In plain words:** Gives the inverse hyperbolic tangent of a number and its slope in one call.
+
+**COBOL call:** `CALL "rm_algebras_dual_atanh"`
+
+**Inputs:**
+- `x`: a dual number `[value, slope]`, two finite `COMP-2` numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+- `out`: room for 2 numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+
+**Result:** A dual number `[f(value), f'(value) * slope]`, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), the value is outside the domain of the function, or a step gives no finite number (`NoValue`).
+
+### dual_exp_m1
+
+**In plain words:** Gives the exp(x) - 1 of a number and its slope in one call.
+
+**COBOL call:** `CALL "rm_algebras_dual_exp_m1"`
+
+**Inputs:**
+- `x`: a dual number `[value, slope]`, two finite `COMP-2` numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+- `out`: room for 2 numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+
+**Result:** A dual number `[f(value), f'(value) * slope]`, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), the value is outside the domain of the function, or a step gives no finite number (`NoValue`).
+
+### dual_ln_1p
+
+**In plain words:** Gives the ln(1 + x) of a number and its slope in one call.
+
+**COBOL call:** `CALL "rm_algebras_dual_ln_1p"`
+
+**Inputs:**
+- `x`: a dual number `[value, slope]`, two finite `COMP-2` numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+- `out`: room for 2 numbers (`BY REFERENCE`, length 2 `BY VALUE`)
+
+**Result:** A dual number `[f(value), f'(value) * slope]`, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), the value is outside the domain of the function, or a step gives no finite number (`NoValue`).
+
+### split_sqrt
+
+**In plain words:** Gives the square root of a split-complex number.
+
+**COBOL call:** `CALL "rm_algebras_split_sqrt"`
+
+**Inputs:**
+- `z`: a split-complex number `[a, b]`, two finite `COMP-2` numbers, `BY REFERENCE`
+- `out`: room for 2 numbers, `BY REFERENCE`
+
+**Result:** The split-complex result, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), or the number has no result of this kind or a step gives no finite number (`NoValue`).
+
+### split_sin
+
+**In plain words:** Gives the sine of a split-complex number.
+
+**COBOL call:** `CALL "rm_algebras_split_sin"`
+
+**Inputs:**
+- `z`: a split-complex number `[a, b]`, two finite `COMP-2` numbers, `BY REFERENCE`
+- `out`: room for 2 numbers, `BY REFERENCE`
+
+**Result:** The split-complex result, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), or the number has no result of this kind or a step gives no finite number (`NoValue`).
+
+### split_cos
+
+**In plain words:** Gives the cosine of a split-complex number.
+
+**COBOL call:** `CALL "rm_algebras_split_cos"`
+
+**Inputs:**
+- `z`: a split-complex number `[a, b]`, two finite `COMP-2` numbers, `BY REFERENCE`
+- `out`: room for 2 numbers, `BY REFERENCE`
+
+**Result:** The split-complex result, written into `out`.
+
+**It fails when:** an input is NaN or infinity (`InvalidInput`), or the number has no result of this kind or a step gives no finite number (`NoValue`).
+
+### two_term_zero_divisors
+
+**In plain words:** Lists the two-term zero divisors of an algebra, each as a row of 6 signed numbers.
+
+**COBOL call:** `CALL "rm_algebras_two_term_zero_divisors"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `out`: an array of `BINARY-CHAR SIGNED`, 6 per pair, `BY REFERENCE`; its capacity in pairs `BY VALUE`
+- `out_count`: the total of pairs, `BINARY-DOUBLE UNSIGNED`, `BY REFERENCE`
+
+**Result:** The pairs, written into `out`, and their total in `out_count`.
+
+**It fails when:** the signature is wrong or a number is not finite (`InvalidInput`).
+
+### is_zero_divisor_pair
+
+**In plain words:** Tells you whether two elements have a product that is zero.
+
+**COBOL call:** `CALL "rm_algebras_is_zero_divisor_pair"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `a`, `b`: elements of `sig.dim()` finite `COMP-2` numbers, each `BY REFERENCE` with its length `BY VALUE`
+- `out`: a `BINARY-LONG`, `BY REFERENCE`
+
+**Result:** 1 in `out` when the product is zero, else 0.
+
+**It fails when:** an input has the wrong length or holds NaN or infinity (`InvalidInput`).
+
+### version
+
+**In plain words:** Gives the version of the library as text.
+
+**COBOL call:** `CALL "rm_algebras_version"`
+
+**Inputs:**
+none
+
+**Result:** A pointer to text that ends with a low-value byte. Set `ADDRESS OF` a `BASED` text item to it, as `rm_algebras_error_kind_name` shows. `CALL "rm_algebras_version" RETURNING PTR`.
+
+**It fails when:** never.
+
+### bracketing_length
+
+**In plain words:** Tells you how many steps a bracketing of `n` factors has.
+
+**COBOL call:** `CALL "rm_algebras_bracketing_length"`
+
+**Inputs:**
+- `n`: the number of leaves, `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: a `BINARY-DOUBLE UNSIGNED`, `BY REFERENCE`
+
+**Result:** The length, written into `out`.
+
+**It fails when:** `n` is 0 or too big (`InvalidInput`).
+
+### bracketing_count
+
+**In plain words:** Tells you how many ways there are to bracket `n` factors (a Catalan number).
+
+**COBOL call:** `CALL "rm_algebras_bracketing_count"`
+
+**Inputs:**
+- `n`: the number of leaves, `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: a `BINARY-DOUBLE UNSIGNED`, `BY REFERENCE`
+
+**Result:** The count, written into `out`.
+
+**It fails when:** `n` is 0 or the count does not fit in 64 bits (`InvalidInput` or `NoValue`).
+
+### left_bracketing
+
+**In plain words:** Gives the left to right bracketing of `n` factors as a list of steps.
+
+**COBOL call:** `CALL "rm_algebras_left_bracketing"`
+
+**Inputs:**
+- `n`: the number of leaves, `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: an array of `BINARY-LONG`, `BY REFERENCE`; its length `BY VALUE`
+- `written`: the number of steps, `BINARY-DOUBLE UNSIGNED`, `BY REFERENCE`
+
+**Result:** The steps, written into `out`; `written` holds how many.
+
+**It fails when:** `n` is 0 or `out` is too short (`InvalidInput`).
+
+### right_bracketing
+
+**In plain words:** Gives the right to left bracketing of `n` factors as a list of steps.
+
+**COBOL call:** `CALL "rm_algebras_right_bracketing"`
+
+**Inputs:**
+- `n`: the number of leaves, `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: an array of `BINARY-LONG`, `BY REFERENCE`; its length `BY VALUE`
+- `written`: the number of steps, `BINARY-DOUBLE UNSIGNED`, `BY REFERENCE`
+
+**Result:** The steps, written into `out`; `written` holds how many.
+
+**It fails when:** `n` is 0 or `out` is too short (`InvalidInput`).
+
+### balanced_bracketing
+
+**In plain words:** Gives the balanced bracketing of `n` factors as a list of steps.
+
+**COBOL call:** `CALL "rm_algebras_balanced_bracketing"`
+
+**Inputs:**
+- `n`: the number of leaves, `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: an array of `BINARY-LONG`, `BY REFERENCE`; its length `BY VALUE`
+- `written`: the number of steps, `BINARY-DOUBLE UNSIGNED`, `BY REFERENCE`
+
+**Result:** The steps, written into `out`; `written` holds how many.
+
+**It fails when:** `n` is 0 or `out` is too short (`InvalidInput`).
+
+### next_bracketing
+
+**In plain words:** Changes a bracketing word to the next one in the order of the library.
+
+**COBOL call:** `CALL "rm_algebras_next_bracketing"`
+
+**Inputs:**
+- `word`: an array of `BINARY-LONG`, `BY REFERENCE`; its length `BY VALUE`
+- `more`: a `BINARY-LONG`, `BY REFERENCE`
+
+**Result:** The next word, written in place; `more` is 1 when there was a next word, else 0.
+
+**It fails when:** `word` is not a bracketing word (`InvalidInput`).
+
+### check_expression
+
+**In plain words:** Checks a list of steps that builds one expression from `input_count` inputs.
+
+**COBOL call:** `CALL "rm_algebras_check_expression"`
+
+**Inputs:**
+- `steps`: an array of `BINARY-LONG`, `BY REFERENCE`; its length `BY VALUE`
+- `input_count`: `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `stack`: the stack depth, `BINARY-DOUBLE UNSIGNED`, `BY REFERENCE`
+
+**Result:** The deepest stack, written into `stack`.
+
+**It fails when:** the steps do not build one expression (`InvalidInput`).
+
+### conj_interval
+
+**In plain words:** Gives the conjugate of an element whose parts are bounds.
+
+**COBOL call:** `CALL "rm_algebras_conj_interval"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `a`: an array of pairs of `COMP-2` (lo, hi), `BY REFERENCE`; its element count `BY VALUE`
+- `out`: room for `sig.dim()` pairs
+
+**Result:** The conjugate bounds, written into `out`.
+
+**It fails when:** a length is wrong or a bound is NaN (`InvalidInput`).
+
+### associator_interval
+
+**In plain words:** Gives bounds that hold the associator of three elements whose parts are bounds.
+
+**COBOL call:** `CALL "rm_algebras_associator_interval"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `a`, `b`, `c`: an array of pairs of `COMP-2` (lo, hi), `BY REFERENCE`; its element count `BY VALUE`
+- `out`: room for `sig.dim()` pairs
+
+**Result:** The associator bounds, written into `out`.
+
+**It fails when:** a length is wrong or a bound is NaN (`InvalidInput`).
+
+### evaluate_interval
+
+**In plain words:** Evaluates a checked list of steps on inputs whose parts are bounds.
+
+**COBOL call:** `CALL "rm_algebras_evaluate_interval"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `steps`: an array of `BINARY-LONG`, `BY REFERENCE`; its length `BY VALUE`
+- `inputs`: an array of pairs of `COMP-2` (lo, hi), `BY REFERENCE`; its element count `BY VALUE`; then `input_count`, `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: room for `sig.dim()` pairs
+
+**Result:** The bounds of the result, written into `out`.
+
+**It fails when:** the steps are wrong or a length is wrong (`InvalidInput`).
+
+### product_all_orders_interval
+
+**In plain words:** Gives bounds that hold the product of the factors in every order of bracketing.
+
+**COBOL call:** `CALL "rm_algebras_product_all_orders_interval"`
+
+**Inputs:**
+- `sig`: the algebra, an array of `BINARY-CHAR SIGNED`; `BY VALUE` its length
+- `factors`: an array of pairs of `COMP-2` (lo, hi), `BY REFERENCE`; its element count `BY VALUE`; then `factor_count`, `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: room for `sig.dim()` pairs
+
+**Result:** The bounds, written into `out`.
+
+**It fails when:** a length is wrong or a bound is NaN (`InvalidInput`).
+
+### rotation_from_matrix
+
+**In plain words:** Gives the unit quaternion of a 3 by 3 rotation matrix.
+
+**COBOL call:** `CALL "rm_algebras_rotation_from_matrix"`
+
+**Inputs:**
+- `matrix`: nine `COMP-2` numbers, row by row, `BY REFERENCE`
+- `out`: room for the answer, `COMP-2`, `BY REFERENCE`
+
+**Result:** Four numbers (w, x, y, z).
+
+**It fails when:** the matrix is not a rotation or a number is not finite (`InvalidInput`).
+
+### to_axis_angle
+
+**In plain words:** Gives the axis and the angle of a rotation.
+
+**COBOL call:** `CALL "rm_algebras_to_axis_angle"`
+
+**Inputs:**
+- `q`: a unit quaternion, four `COMP-2`, `BY REFERENCE`
+- `axis`: three `COMP-2`, `BY REFERENCE`
+- `angle`: one `COMP-2`, `BY REFERENCE`
+
+**Result:** The axis and the angle in radian.
+
+**It fails when:** `q` is not a unit quaternion (`InvalidInput`).
+
+### from_rotation_vector
+
+**In plain words:** Gives the quaternion of a rotation vector. Its length is the angle in radian.
+
+**COBOL call:** `CALL "rm_algebras_from_rotation_vector"`
+
+**Inputs:**
+- `vector`: three `COMP-2`, `BY REFERENCE`
+- `out`: room for the answer, `COMP-2`, `BY REFERENCE`
+
+**Result:** Four numbers (w, x, y, z).
+
+**It fails when:** a number is not finite (`InvalidInput`).
+
+### to_rotation_vector
+
+**In plain words:** Gives the rotation vector of a unit quaternion.
+
+**COBOL call:** `CALL "rm_algebras_to_rotation_vector"`
+
+**Inputs:**
+- `q`: a unit quaternion, four `COMP-2`, `BY REFERENCE`
+- `out`: room for the answer, `COMP-2`, `BY REFERENCE`
+
+**Result:** Three numbers.
+
+**It fails when:** `q` is not a unit quaternion (`InvalidInput`).
+
+### from_euler
+
+**In plain words:** Gives the quaternion of three Euler angles.
+
+**COBOL call:** `CALL "rm_algebras_from_euler"`
+
+**Inputs:**
+- `angles`: three `COMP-2` in radian, `BY REFERENCE`
+- `order`: the order of the axes, `BINARY-LONG`, `BY VALUE`
+- `out`: room for the answer, `COMP-2`, `BY REFERENCE`
+
+**Result:** Four numbers (w, x, y, z).
+
+**It fails when:** an angle is not finite or `order` is unknown (`InvalidInput`).
+
+### to_euler
+
+**In plain words:** Gives the three Euler angles of a unit quaternion.
+
+**COBOL call:** `CALL "rm_algebras_to_euler"`
+
+**Inputs:**
+- `q`: a unit quaternion, four `COMP-2`, `BY REFERENCE`
+- `order`: the order of the axes, `BINARY-LONG`, `BY VALUE`
+- `angles`: three `COMP-2`, `BY REFERENCE`
+- `gimbal`: a `BINARY-LONG`, `BY REFERENCE`
+
+**Result:** The angles in `angles`; `gimbal` is not 0 when the angles are not unique.
+
+**It fails when:** `q` is not a unit quaternion or `order` is unknown (`InvalidInput`).
+
+### mean_rotation
+
+**In plain words:** Gives the weighted mean of `n` rotations.
+
+**COBOL call:** `CALL "rm_algebras_mean_rotation"`
+
+**Inputs:**
+- `quaternions`: `n` unit quaternions of four `COMP-2`, `BY REFERENCE`
+- `weights`: `n` `COMP-2`, `BY REFERENCE`
+- `n`: `BINARY-DOUBLE UNSIGNED`, `BY VALUE`
+- `out`: room for the answer, `COMP-2`, `BY REFERENCE`
+
+**Result:** Four numbers (w, x, y, z).
+
+**It fails when:** `n` is 0, a weight is negative or the weights sum to 0 (`InvalidInput`).
+
 ## Release notes
 
 First release of the COBOL package. It calls every function of the C library.

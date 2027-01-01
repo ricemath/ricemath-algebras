@@ -304,3 +304,6 @@ positive denominator; use a sign on the numerator for negative values.
 The new fixture replays read the repository tables directly and skip when Go is tested alone outside the checkout. Exact inverse, field arithmetic, overflow and kernel regression tests run in the standalone module as well. This avoids duplicating 1337 generated fixture lines within the task size limit.
 
 
+
+`BracketingLength` returns the postfix storage length without allocating steps.
+`IntervalInverse` returns outward bounds for conjugate divided by norm, and rejects a norm containing zero.
