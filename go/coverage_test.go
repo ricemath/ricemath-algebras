@@ -21,7 +21,29 @@ func goCoverage() map[string]string {
 		"hurwitz_div_rem_left": "HurwitzDivRemLeft", "hurwitz_div_rem_right": "HurwitzDivRemRight",
 		"octonion_div_rem_left": "OctonionDivRemLeft", "octonion_div_rem_right": "OctonionDivRemRight",
 		"hurwitz_nearest_exact": "HurwitzNearestExact", "octonion_nearest_exact": "OctonionNearestExact",
-		"cd_conj": "Conj", "cd_norm": "Norm", // the generic Conj and Norm take the signature, as the C cd_ forms do
+		"associator_interval":         "IntervalAssociator",
+		"big_ratio_normalize":         "NewBigRatio",
+		"big_ratio_quotient":          "BigRatio.ExactDiv",
+		"hurwitz_for_each":            "HurwitzForEach",
+		"octonion_for_each":           "OctonionForEach",
+		"bracketing_length":           "BracketingLength",
+		"cd_conj":                     "Conj",
+		"cd_mul":                      "Mul",
+		"cd_norm":                     "Norm",
+		"conj_interval":               "IntervalConj",
+		"division_associator":         "Associator",
+		"division_commutator":         "Commutator",
+		"division_div_left":           "DivLeft",
+		"division_div_right":          "DivRight",
+		"division_inverse":            "Inverse",
+		"division_moufang_left":       "MoufangLeft",
+		"division_moufang_middle":     "MoufangMiddle",
+		"division_moufang_right":      "MoufangRight",
+		"evaluate_interval":           "IntervalEvaluate",
+		"interval_inverse":            "IntervalInverse",
+		"product_all_orders_interval": "IntervalProductAllOrders",
+		"ratio_inverse":               "FractionInverse",
+		"ratio_new":                   "NewRatio",
 	}
 }
 
@@ -39,8 +61,12 @@ func goExportedFunctions(t *testing.T) map[string]bool {
 			continue
 		}
 		for _, d := range must(parser.ParseFile(token.NewFileSet(), file, nil, 0)).Decls {
-			if fn, ok := d.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.IsExported() {
-				found[fn.Name.Name] = true
+			if fn, ok := d.(*ast.FuncDecl); ok && fn.Name.IsExported() {
+				if fn.Recv == nil {
+					found[fn.Name.Name] = true
+				} else if receiver, ok := fn.Recv.List[0].Type.(*ast.Ident); ok {
+					found[receiver.Name+"."+fn.Name.Name] = true
+				}
 			}
 		}
 	}
