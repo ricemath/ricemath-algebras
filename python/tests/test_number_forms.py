@@ -16,6 +16,7 @@ import pytest
 from pyrmathalgebras import _form_call, _forms
 from pyrmathalgebras._native import LIB, ErrorDetail
 
+Loose = Any  # a result of any kind
 np = pytest.importorskip("numpy")
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open() as _handle:
@@ -97,7 +98,7 @@ def flat(value: object) -> list:
     return [value]
 
 
-def close(a: Any, b: Any) -> bool:
+def close(a: Loose, b: Loose) -> bool:
     """Compare results: numbers within the f32 rounding, errors by kind."""
     if isinstance(a, type) or isinstance(b, type):
         return isinstance(a, type) and isinstance(b, type)

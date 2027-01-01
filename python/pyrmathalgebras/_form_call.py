@@ -20,6 +20,7 @@ from ._errors import InvalidInputError, check
 from ._forms import FORMS
 from ._native import LIB, ErrorDetail
 
+Loose = Any  # a value of a user type that is checked at run time
 Real = float | int | Fraction
 F32_MAX = 3.4028234663852886e38
 EXACT_F64 = 2**53
@@ -41,7 +42,7 @@ def _refuse(field: str, reason: str) -> InvalidInputError:
     return InvalidInputError(1, detail)
 
 
-def _tagged(value: Any) -> list[tuple[str, object]]:
+def _tagged(value: Loose) -> list[tuple[str, object]]:
     """Flatten one real argument to (tag, value) pairs; the tag is f32, f64, int or frac."""
     if hasattr(value, "dtype") and hasattr(value, "ravel"):
         tag = "f32" if str(value.dtype) == "float32" else "f64"
@@ -63,10 +64,10 @@ def _tagged(value: Any) -> list[tuple[str, object]]:
     raise TypeError(message)
 
 
-def convert(value: Any, limit: int, field: str) -> object:
+def convert(value: Loose, limit: int, field: str) -> object:
     """Rebuild a real argument with each int and Fraction checked and turned into a float."""
 
-    def one(item: Any) -> float:
+    def one(item: Loose) -> float:
         if isinstance(item, int) and not isinstance(item, bool):
             if abs(item) > limit:
                 raise _refuse(field, "the integer is not exact in the float form")
@@ -85,7 +86,7 @@ def _flat(value: object) -> list[object]:
     return [item for _, item in _tagged(value)]
 
 
-def _ratio(item: Any, field: str) -> Ratio:
+def _ratio(item: Loose, field: str) -> Ratio:
     """Make the C ratio of an int or Fraction."""
     number = Fraction(item)
     if abs(number.numerator) >= INT64 or number.denominator >= INT64:
@@ -93,7 +94,7 @@ def _ratio(item: Any, field: str) -> Ratio:
     return Ratio(number.numerator, number.denominator)
 
 
-def real_for(item: Any, form: str, field: str) -> object:
+def real_for(item: Loose, form: str, field: str) -> object:
     """Convert one number for the C form."""
     if form == "ratio":
         return _ratio(item, field)
@@ -106,7 +107,7 @@ def real_for(item: Any, form: str, field: str) -> object:
     return number
 
 
-def _input_args(name: str, kind: str, form: str, value: Any) -> list:
+def _input_args(name: str, kind: str, form: str, value: Loose) -> list:
     """C arguments of one input parameter."""
     scalar = {"f32": ct.c_float, "ratio": Ratio}[form]
     if kind == "S":
@@ -125,7 +126,7 @@ def _input_args(name: str, kind: str, form: str, value: Any) -> list:
     return args
 
 
-def _output_args(kind: str, form: str, size: int, cell: Any) -> list:
+def _output_args(kind: str, size: int, cell: Loose) -> list:
     """C arguments of one output parameter; `cell` is the buffer."""
     if kind == "B":
         return [ct.byref(cell)]
@@ -142,7 +143,7 @@ def _native_call(
     for name, kind in params:
         if kind == "B" or kind[0] == "O":
             if kind == "B":
-                cell: Any = ct.c_int32()
+                cell: Loose = ct.c_int32()
                 size = 0
             else:
                 given = values.get(name)
@@ -153,7 +154,7 @@ def _native_call(
                 )
                 cell = ((ct.c_float if form == "f32" else ct.c_double) * size)()
             outputs.append((name, kind, cell))
-            cargs += _output_args(kind, form, size, cell)
+            cargs += _output_args(kind, size, cell)
         else:
             cargs += _input_args(name, kind, form, values[name])
     detail = ErrorDetail()
