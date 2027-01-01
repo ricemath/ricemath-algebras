@@ -356,3 +356,83 @@ fn conj_u_keeps_the_standard_deviations_and_flips_the_sign() {
     let mut short = [out[0]; 1];
     assert!(uncertain::conj_u(&ricemath_algebras::Signature::COMPLEX, &a, &mut short).is_err());
 }
+
+#[test]
+fn dual_forms_propagate_both_independent_inputs_and_preserve_exact_inputs() {
+    // Given both measured dual coefficients, when propagated, then both Jacobian terms contribute.
+    type Form = fn(
+        &[Measured<f64>; 2],
+    ) -> Result<[num_core::measured::Uncertain<f64>; 2], uncertain::UError>;
+    let a = 0.5_f64;
+    let positive = 2.0_f64;
+    let minus = 1.0 - a * a;
+    let plus = 1.0 + a * a;
+    let outer = positive * positive - 1.0;
+    let cases: [(Form, f64, f64, f64); 13] = [
+        (uncertain::dual_sin_u, a, a.cos(), -a.sin()),
+        (uncertain::dual_cos_u, a, -a.sin(), -a.cos()),
+        (uncertain::dual_sinh_u, a, a.cosh(), a.sinh()),
+        (uncertain::dual_cosh_u, a, a.sinh(), a.cosh()),
+        (
+            uncertain::dual_atan_u,
+            a,
+            1.0 / plus,
+            -2.0 * a / (plus * plus),
+        ),
+        (
+            uncertain::dual_sqrt_u,
+            positive,
+            0.5 / positive.sqrt(),
+            -0.25 / (positive * positive.sqrt()),
+        ),
+        (
+            uncertain::dual_asin_u,
+            a,
+            1.0 / minus.sqrt(),
+            a / (minus * minus.sqrt()),
+        ),
+        (
+            uncertain::dual_acos_u,
+            a,
+            -1.0 / minus.sqrt(),
+            -a / (minus * minus.sqrt()),
+        ),
+        (
+            uncertain::dual_asinh_u,
+            a,
+            1.0 / plus.sqrt(),
+            -a / (plus * plus.sqrt()),
+        ),
+        (
+            uncertain::dual_acosh_u,
+            positive,
+            1.0 / outer.sqrt(),
+            -positive / (outer * outer.sqrt()),
+        ),
+        (
+            uncertain::dual_atanh_u,
+            a,
+            1.0 / minus,
+            2.0 * a / (minus * minus),
+        ),
+        (uncertain::dual_exp_m1_u, a, a.exp(), a.exp()),
+        (
+            uncertain::dual_ln_1p_u,
+            a,
+            1.0 / (1.0 + a),
+            -1.0 / ((1.0 + a) * (1.0 + a)),
+        ),
+    ];
+    let (b, sa, sb) = (1.5_f64, 0.01_f64, 0.02_f64);
+    for (form, x, first, second) in cases {
+        // The plain dual map is [f(x), b f'(x)], so its Jacobian is [[f', 0], [b f'', f']].
+        let result = form(&[Measured::new(x, sa).unwrap(), Measured::new(b, sb).unwrap()]).unwrap();
+        assert!(rel(result[0].std_dev, first.abs() * sa));
+        assert!(rel(result[1].std_dev, (b * second * sa).hypot(first * sb)));
+        let exact = form(&[Measured::exact(x), Measured::exact(b)]).unwrap();
+        for (measured, exact) in result.iter().zip(exact) {
+            assert_eq!(measured.value.to_bits(), exact.value.to_bits());
+            assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
+        }
+    }
+}
