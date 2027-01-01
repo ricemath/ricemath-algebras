@@ -2,6 +2,14 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-algebras/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-algebras/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-algebras/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-algebras/blob/main/vb/README.md)
 
+## Excel Office.js coverage
+
+Excel exposes the quaternion product as `ALGEBRAS.MUL({-1,-1},a,b)` and the split-octonion
+product as `ALGEBRAS.MUL({-1,-1,1},a,b)`. Both use the TypeScript export `mul`.
+The add-in delegates arithmetic to the wasm wrapper. Functions without a matching wasm export,
+including scalar ratios, scalar intervals and several rotation operations, have their technical
+reasons in [the language coverage table](../language-coverage.md).
+
 ## Where the exact division and uncertain quotient are
 
 The nine functions `associator_exact`, `inverse_exact`, `div_right_exact`, `div_left_exact`, `zero_divisor_quartic`, `left_determinant`, `div_right_u`, `div_left_u` and `evaluate_u` are in Rust, C (`rm_algebras_<name>`), C#, Java and Python. Python names the three uncertain functions `div_right_std_dev`, `div_left_std_dev` and `evaluate_std_dev`. Java and C# use 128-bit fractions (`Fraction`) and have no callback.

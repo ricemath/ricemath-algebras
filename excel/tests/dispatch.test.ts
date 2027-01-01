@@ -14,7 +14,7 @@ const wasm = await load(await readFile(path));
 setEngine(wasm);
 
 await test("Given ranges, when dispatched, then all four results match wrapper bits", (): void => {
-  for (const sig of [[], [-1], [-1, -1], [1], [0]]) {
+  for (const sig of [[], [-1], [-1, -1], [-1, -1, 1], [1], [0]]) {
     const a = Array.from({ length: 2 ** sig.length }, (_, i): number => i - 0.5);
     const b = a.map((x: number): number => -x);
     const range = a.map((x: number): number[] => [x]);
