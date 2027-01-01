@@ -103,3 +103,7 @@ The pre-repair archive fails compilation at the missing `followups.md` include.
 `cargo fmt --all --check`, `python3 -I tools/lint/check_lints.py` and
 `python3 -I tools/parts.py --check` pass. Full-gate acceptance remains the factory
 check described above.
+The same two repository targets also pass with `--features exact` and with
+`--no-default-features --features exact` (42 tests per run, 0 ignored).
+`cargo clippy --offline --locked -j 2 --test sverif --test repository_links
+--features exact -- -D warnings` passes.
