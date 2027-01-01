@@ -5,8 +5,8 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### dual_exp_m1
 
-**In plain words:** Gives the change from exponential growth and how that change responds to a small change in the starting value. Use it when a growth calculation at work needs an accurate result near zero.
+**In plain words:** Gives the relative increase from steady compounded growth and how that increase responds to a small change. Use it when a growth calculation at work needs an accurate result near zero.
 
 ### dual_ln_1p
 
-**In plain words:** Gives the natural logarithm after adding one to a value, together with how the answer responds to a small change. Use it to undo a growth calculation at work while tracking its sensitivity to change.
+**In plain words:** Finds the growth amount that would produce a given relative increase under steady compounding, along with how the answer responds to a small change. Use it to work backwards from a growth calculation at work.
