@@ -2,15 +2,15 @@
 """The f32 and ratio forms: each form of each function, the coverage of the list, the edge cases."""
 
 import csv
-import inspect
 import ctypes as ct
+import inspect
+import math
 import re
 from fractions import Fraction
 from pathlib import Path
 
-import pytest
-
 import pyrmathalgebras as ra
+import pytest
 from pyrmathalgebras import _form_call, _forms
 from pyrmathalgebras._native import LIB, ErrorDetail
 
@@ -24,8 +24,24 @@ BY_NAME = {row["function"]: row for row in ROWS} | {
 SIGNATURES = {"COMPLEX": [-1], "DUAL": [0], "QUATERNION": [-1, -1]}
 
 
+def synthetic(spec: str) -> list:
+    """Return small generated inputs for a function with no example in the list."""
+    args: list = []
+    for token in spec.split():
+        kind = token.split(":")[1]
+        if kind == "S":
+            args.append([-1])
+        elif kind == "A":
+            args.append([0.5, 0.25])
+        elif kind[0] == "F":
+            args.append([0.5 - 0.01 * i for i in range(int(kind[1:]))])
+        elif kind == "R":
+            args.append(0.5)
+    return args
+
+
 def example(name: str, spec: str) -> list:
-    """The input arguments of a function: the list example, else a small generated vector."""
+    """Return the input arguments: the list example, else a small generated vector."""
     text = BY_NAME[name]["example"]
     if text:
         args = []
@@ -45,22 +61,11 @@ def example(name: str, spec: str) -> list:
             else:
                 args.append(float(part.replace("_f64", "")))
         return args
-    args = []
-    for token in spec.split():
-        pname, kind = token.split(":")
-        if kind == "S":
-            args.append([-1])
-        elif kind == "A":
-            args.append([0.5, 0.25])
-        elif kind[0] == "F":
-            args.append([0.5 - 0.01 * i for i in range(int(kind[1:]))])
-        elif kind == "R":
-            args.append(0.5)
-    return args
+    return synthetic(spec)
 
 
 def fixed_out(spec: str, args: list) -> list | None:
-    """An output list for the functions that take one, else None."""
+    """Return an output list for the functions that take one, else None."""
     for token in spec.split():
         _, kind = token.split(":")
         if kind[0] == "O":
@@ -84,7 +89,7 @@ def run(function: object, args: list, out: list | None) -> object:
 
 
 def flat(value: object) -> list:
-    """The numbers of a nested result in order."""
+    """Return the numbers of a nested result in order."""
     if isinstance(value, list | tuple):
         return [item for part in value for item in flat(part)]
     return [value]
@@ -97,7 +102,9 @@ def close(a: object, b: object) -> bool:
     if isinstance(a, list | tuple):
         a, b = flat(a), flat(b)
         return len(a) == len(b) and all(close(x, y) for x, y in zip(a, b, strict=True))
-    return float(a) == pytest.approx(float(b), rel=1e-3, abs=1e-3) or (a != a and b != b)
+    return float(a) == pytest.approx(float(b), rel=1e-3, abs=1e-3) or (
+        math.isnan(a) and math.isnan(b)
+    )
 
 
 def test_coverage_list_is_covered() -> None:

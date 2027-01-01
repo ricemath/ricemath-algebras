@@ -106,7 +106,8 @@ def build() -> str:
         '"""The f32 and ratio forms of the plain functions: C name, forms and parameter spec."""',
         "",
         "# function: (C name without prefix, forms, parameters `name:kind`)",
-        "# kinds: S int8 array, A real array, F<n> real array of n, R real, O<n> output array of n,",
+        "# kinds: S int8 array, A real array, F<n> real array of n, R real,",
+        "# O<n> output array of n,",
         "# OL output array as long as the first real array, B flag output",
         "FORMS = {",
     ]
@@ -118,8 +119,8 @@ def build() -> str:
     head = ["}", ""]
     for reason, const in names.items():
         head += [f'{const} = "{reason}"']
-    head += ["", "# module.function: the reason that the forms of the list are not here", "SKIPPED = {"]
-    lines = lines[:5] + lines[5:]
+    head += ["", "# module.function: the reason that the forms of the list are not here"]
+    head += ["SKIPPED = {"]
     lines += head
     lines += [f'    "{k}": {names[skipped[k]]},' for k in sorted(skipped)]
     lines += ["}", ""]

@@ -80,7 +80,7 @@ def convert(value: object, limit: int, field: str) -> object:
 
 
 def _flat(value: object) -> list[object]:
-    """The numbers of a real argument in order."""
+    """Return the numbers of a real argument in order."""
     return [item for _, item in _tagged(value)]
 
 
@@ -153,6 +153,35 @@ def _as_ratio(value: object, name: str) -> tuple[int, int]:
     return ratio.num, ratio.den
 
 
+def choose(bound: dict, real: list[str]) -> str:
+    """Pick plain, f32 or ratio from the types of the real arguments."""
+    tags = {tag for n in real if n in bound for tag, _ in _tagged(bound[n])}
+    if "f64" in tags or not tags:
+        return "plain"
+    if "f32" in tags and tags <= {"f32", "int"}:
+        return "f32"
+    return "ratio" if tags <= {"int", "frac"} else "plain"
+
+
+def render(outputs: list, form: str, bound: dict) -> object:
+    """Turn the C buffers into the values that the caller gets; fill a given `out` list."""
+    numpy = sys.modules.get("numpy")
+    cast = numpy.float32 if form == "f32" and numpy else float
+    results: list = []
+    for _, kind, buffer in outputs:
+        if kind == "B":
+            results.append(bool(buffer.value))
+        elif kind == "O1":
+            results.append(cast(buffer[0]))
+        else:
+            results.append(tuple(cast(v) for v in buffer))
+    given = bound.get(outputs[0][0]) if outputs else None
+    if isinstance(given, MutableSequence) and outputs[0][1] != "B":
+        given[:] = results[0]
+        return None
+    return results[0] if len(results) == 1 else tuple(results)
+
+
 def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
     """Wrap the plain function `name` so that it picks the form from the argument types."""
     cname, forms, spec = FORMS[name]
@@ -165,53 +194,36 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
         sig = None
     names = [n for n, k in params if k[0] != "O" and k != "B"]
 
+    def plain_call(bound: dict, limit: int) -> object:
+        """Call the plain function with each int checked and turned into a float."""
+        for n in real:
+            if n in bound:
+                bound[n] = convert(bound[n], limit, n)
+        return plain(**bound) if sig else plain(*bound.values())
+
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
-        bound = dict(sig.bind(*args, **kwargs).arguments) if sig else dict(zip(names, args))
-        tags = {tag for n in real if n in bound for tag, _ in _tagged(bound[n])}
-        if "f64" in tags or not tags:
-            form = "plain"
-        elif "f32" in tags and tags <= {"f32", "int"}:
-            form = "f32"
-        elif tags <= {"int", "frac"}:
-            form = "ratio"
-        else:
-            form = "plain"
-        if form == "plain" or form not in have:
-            limit = EXACT_F32 if form == "f32" else EXACT_F64
-            for n in real:
-                if n in bound:
-                    bound[n] = convert(bound[n], limit, n)
-            return plain(**bound) if sig else plain(*bound.values())
+        bound = (
+            dict(sig.bind(*args, **kwargs).arguments)
+            if sig
+            else dict(zip(names, args, strict=False))
+        )
+        form = choose(bound, real)
+        if form not in have:
+            return plain_call(bound, EXACT_F32 if form == "f32" else EXACT_F64)
 
         def probe() -> int:
-            """The length of the output: the length that the plain function gives."""
-            spare = {n: convert(bound[n], EXACT_F64, n) for n in bound if n in real}
-            spare |= {n: v for n, v in bound.items() if n not in real}
+            """Give the length that the plain function gives for the output."""
+            spare = {n: convert(v, EXACT_F64, n) if n in real else v for n, v in bound.items()}
             try:
                 got = plain(**spare)
             except Exception:  # noqa: BLE001 - the form reports its own error
                 got = None
-            size = len(_flat(got)) if got is not None else 0
             first = next((n for n in real if n in bound), None)
-            return size or (len(_flat(bound[first])) if first else 1)
+            return len(_flat(got)) if got is not None else len(_flat(bound[first]))
 
         outputs, _ = _native_call(cname, form, params, bound, probe)
-        numpy = sys.modules.get("numpy")
-        cast = numpy.float32 if form == "f32" and numpy else float
-        results = []
-        for out_name, kind, buffer in outputs:
-            if kind == "B":
-                results.append(bool(buffer.value))
-            elif kind == "O1":
-                results.append(cast(buffer[0]))
-            else:
-                results.append(tuple(cast(v) for v in buffer))
-        given = bound.get(outputs[0][0]) if outputs else None
-        if isinstance(given, MutableSequence) and outputs[0][1] != "B":
-            given[:] = results[0]
-            return None
-        return results[0] if len(results) == 1 else tuple(results)
+        return render(outputs, form, bound)
 
     call.__annotations__ = {
         key: (
