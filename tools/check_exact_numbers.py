@@ -39,11 +39,11 @@ def block_end(text: str, start: int) -> int:
 
 def literal_end(text: str, match: re.Match[str]) -> int:
     """Find the end of a comment or quoted token."""
-    token = match.group()
-    if token == "/*":
+    lexeme = match.group()
+    if lexeme == "/*":
         return block_end(text, match.start())
-    if re.fullmatch(r'(?:br|cr|r)\#*"', token):
-        terminator = '"' + "#" * token.count("#")
+    if re.fullmatch(r'(?:br|cr|r)\#*"', lexeme):
+        terminator = '"' + "#" * lexeme.count("#")
         end = text.find(terminator, match.end())
         return len(text) if end < 0 else end + len(terminator)
     return match.end()
@@ -60,8 +60,8 @@ def code_and_comments(text: str) -> tuple[str, dict[int, str]]:
         if token.startswith("//"):
             comments[text.count("\n", 0, match.start()) + 1] = token[2:].lstrip()
         if '"' in token or token.startswith(("//", "/*", "'", "b'")):
-            masked[match.start():position] = [
-                "\n" if char == "\n" else " " for char in text[match.start():position]
+            masked[match.start() : position] = [
+                "\n" if char == "\n" else " " for char in text[match.start() : position]
             ]
     return "".join(masked), comments
 
@@ -76,7 +76,7 @@ def update_marks(comment: str, active: set[str]) -> tuple[bool, str]:
             prefix = f"{kind}{suffix}:"
             if not comment.startswith(prefix):
                 continue
-            if not comment[len(prefix):].strip():
+            if not comment[len(prefix) :].strip():
                 return False, f"mark {kind}{suffix} requires text after the colon"
             if suffix:
                 active.add(kind)
@@ -103,7 +103,7 @@ def line_errors(line: str, path: str, number: int) -> list[str]:
     """Report inexact decimal tokens, excluding tuple field indices."""
     errors = []
     for match in NUMBER.finditer(line):
-        prefix = line[:match.start()].rstrip()
+        prefix = line[: match.start()].rstrip()
         if prefix.endswith(".") and not prefix.endswith(".."):
             continue
         token = match.group()
@@ -148,9 +148,9 @@ def passing_cases() -> tuple[str, ...]:
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
         "'x'; '\\n'; '\\x30'; '\\u{0030}'; b'0'; 2usize; 4_i64",
-        'br##"0.1 \" # 0.3"##; c"0.1"; cr#"0.1"#',
-        '"escaped \\\" 0.1"; 0.5',
-        '// exact-ok-begin: table formula\n0.1\n// exact-ok-end\n0.5',
+        'br##"0.1 " # 0.3"##; c"0.1"; cr#"0.1"#',
+        '"escaped \\" 0.1"; 0.5',
+        "// exact-ok-begin: table formula\n0.1\n// exact-ok-end\n0.5",
     )
 
 
