@@ -1712,6 +1712,24 @@ the exact result for every point of the input intervals, and for every bracketin
 | `ricemath.algebras.from_axis_angle(axis, angle)` | axis (3 numbers), angle (radian) | 4 by 1 unit quaternion |
 | `ricemath.algebras.angle_between(a, b)` | quaternions | angle (radian) |
 | `ricemath.algebras.slerp(a, b, t)` | quaternions, `t` unitless | 4 by 1 quaternion |
+| `ricemath.algebras.rotation_from_matrix(matrix)` | 3 by 3 rotation matrix | 4 by 1 unit quaternion |
+| `ricemath.algebras.to_axis_angle(q)` | quaternion (w, x, y, z) | `[axis, angle]`: 3 by 1 and radian |
+| `ricemath.algebras.from_rotation_vector(vector)` | 3 numbers (length is the angle in radian) | 4 by 1 unit quaternion |
+| `ricemath.algebras.to_rotation_vector(q)` | quaternion (w, x, y, z) | 3 by 1 (length is the angle in radian) |
+| `ricemath.algebras.from_euler(angles, order)` | 3 angles (radian), order 0 to 11 (0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz) | 4 by 1 unit quaternion |
+| `ricemath.algebras.to_euler(q, order)` | quaternion, order 0 to 11 | `[angles, gimbal]`: 3 by 1 (radian) and 1 at gimbal lock, else 0 |
+| `ricemath.algebras.mean_rotation(quaternions, weights)` | 4 by n quaternions, n weights, n at most 64 | 4 by 1 unit quaternion |
+| `ricemath.algebras.bracketing_length(n)` | number of factors n | steps of a bracketing: 2n - 1 |
+| `ricemath.algebras.check_expression(steps, input_count)` | `steps` (k >= 0 pushes input k; -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv), number of inputs | stack size; a bad step is `invalid_input` |
+| `ricemath.algebras.left_bracketing(n)` | number of factors n | column of 2n - 1 step codes of ((x0 x1) x2) ... |
+| `ricemath.algebras.right_bracketing(n)` | number of factors n | column of 2n - 1 step codes of x0 (x1 (x2 ...)) |
+| `ricemath.algebras.balanced_bracketing(n)` | number of factors n | column of 2n - 1 step codes |
+| `ricemath.algebras.bracketing_count(n)` | number of factors n | Catalan number; `no_value` for n = 0 or an overflow of uint64 |
+| `ricemath.algebras.next_bracketing(word)` | step codes of a bracketing | `[word, more]`: the next bracketing, and 1 or 0 when `word` was the last one |
+| `ricemath.algebras.conj_interval(sig, a)` | `sig`, intervals `a` (u) | 2 by 2^n intervals (u) |
+| `ricemath.algebras.associator_interval(sig, a, b, c)` | `sig`, intervals `a` (u), `b` (v), `c` (w) | 2 by 2^n intervals (u v w) |
+| `ricemath.algebras.evaluate_interval(sig, steps, inputs, input_count)` | `sig`, `steps`, 2 by (input_count 2^n) intervals | 2 by 2^n intervals; an inverse of a norm interval that holds 0 is `no_value` |
+| `ricemath.algebras.product_all_orders_interval(sig, factors, factor_count)` | `sig`, 2 by (factor_count 2^n) intervals | 2 by 2^n intervals that hold every bracketing |
 
 The sedenion zero divisors are `ricemath.algebras.two_term_zero_divisors` and `ricemath.algebras.is_zero_divisor_pair` (above).
 
