@@ -1,6 +1,6 @@
 # algebras
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-algebras/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-algebras/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-algebras/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-algebras/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-algebras/blob/main/vb/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-algebras/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-algebras/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-algebras/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-algebras/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-algebras/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-algebras/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-algebras/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-algebras/blob/main/vb/README.md)
 
 This library does arithmetic with quaternions, octonions, sedenions and other numbers that have more than one part.
 
@@ -120,7 +120,7 @@ Numbers have no physical unit unless the text says so. An angle is in radians.
 A dual number `{a, b}` stores a value and a slope.
 The arguments are the same as on the [C# and .NET page](https://github.com/ricemath/ricemath-algebras/blob/main/csharp/README.md#functions).
 
-The assembly has `103` methods.
+The assembly has `125` methods.
 
 | Method | What it does |
 | --- | --- |
@@ -128,13 +128,20 @@ The assembly has `103` methods.
 | [`AnnihilatorFloatIn`](#annihilatorfloatin) | Gives a basis of the annihilator of the element. |
 | [`AnnihilatorIn`](#annihilatorin) | Gives a basis of the annihilator of the element. |
 | [`Associator`](#associator) | Tells you how much the grouping of three elements changes their product. |
+| [`AssociatorInterval`](#associatorinterval) | Bounds (a b) c - a (b c). |
 | [`AutomorphismDefect`](#automorphismdefect) | Gives how far a matrix is from a automorphism of the octonions. |
 | [`AutomorphismFromTriple`](#automorphismfromtriple) | Gives the automorphism matrix of a triple of octonions. |
 | [`AutomorphismFromTripleFloat`](#automorphismfromtriplefloat) | Gives the automorphism matrix of a triple of octonions that is near a valid triple. |
 | [`AutomorphismFromTripleI64`](#automorphismfromtriplei64) | Gives the automorphism matrix of a triple of octonions. |
+| [`BalancedBracketing`](#balancedbracketing) | Gives the balanced postfix product. |
 | [`BasisProduct`](#basisproduct) | Tells you what you get when you multiply two basic building blocks of an algebra. |
+| [`BigRatioNormalize`](#bigrationormalize) | Reduces a decimal fraction of arbitrary size. |
+| [`BracketingCount`](#bracketingcount) | Gives the number of bracketings. |
+| [`BracketingLength`](#bracketinglength) | Gives the step count of a bracketing. |
+| [`CheckExpression`](#checkexpression) | Checks a postfix expression. |
 | [`Commutator`](#commutator) | Tells you how much the order of two elements changes their product. |
 | [`Conj`](#conj) | Flips the sign of every part of an element except its real part. |
+| [`ConjInterval`](#conjinterval) | Bounds the conjugate. |
 | [`Cos`](#cos) | The element cosine (radians). |
 | [`Cosh`](#cosh) | The element hyperbolic cosine (dimensionless). |
 | [`Cross7`](#cross7) | Gives a vector at a right angle to two vectors in seven dimensions. |
@@ -161,9 +168,12 @@ The assembly has `103` methods.
 | [`DualSqrt`](#dualsqrt) | Gives the square root of a number and its slope. |
 | [`DualTan`](#dualtan) | Gives the tangent of a number and its slope. |
 | [`DualTanh`](#dualtanh) | Gives the hyperbolic tangent of a number and its slope. |
+| [`EvaluateInterval`](#evaluateinterval) | Evaluates a postfix interval expression. |
 | [`Exp`](#exp) | Gives `e` raised to an element. |
 | [`ExpDerivation`](#expderivation) | Gives the exponential of a derivation matrix. |
+| [`FromEuler`](#fromeuler) | Converts Euler angles to a quaternion. |
 | [`FromNullBasis`](#fromnullbasis) | Turns the two light-like parts back into the usual two parts. |
+| [`FromRotationVector`](#fromrotationvector) | Converts an angle vector in radians to a quaternion. |
 | [`HurwitzCount`](#hurwitzcount) | Counts the Hurwitz quaternions of norm n. |
 | [`HurwitzDivRemLeft`](#hurwitzdivremleft) | Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b. |
 | [`HurwitzDivRemRight`](#hurwitzdivremright) | Divides with remainder on the right: a = quotient b + remainder or a = b quotient + remainder as the library defines for the right side, with the remainder of smaller norm than b. |
@@ -174,6 +184,7 @@ The assembly has `103` methods.
 | [`HurwitzNorm`](#hurwitznorm) | Gives the norm of a Hurwitz quaternion, as the library defines it for doubled coordinates. |
 | [`HurwitzUnit`](#hurwitzunit) | Gives a Hurwitz quaternion of norm 1 by its index. |
 | [`IntegralOctonionMul`](#integraloctonionmul) | Multiplies two integral octonions. |
+| [`IntervalInverse`](#intervalinverse) | Bounds the inverse; a norm containing zero is rejected. |
 | [`Inverse`](#inverse) | Tells you the element that undoes `a`, the same as 1 divided by `a`. |
 | [`IsAlternative`](#isalternative) | Tells you if regrouping a product that repeats one element is safe in this algebra. |
 | [`IsAssociative`](#isassociative) | Tells you if the grouping of a product never matters in this algebra. |
@@ -189,12 +200,15 @@ The assembly has `103` methods.
 | [`IsZeroDivisorFloatIn`](#iszerodivisorfloatin) | Tests whether the element is a zero divisor, with a float test that may not decide. |
 | [`IsZeroDivisorIn`](#iszerodivisorin) | Tests whether the element is a zero divisor. |
 | [`IsZeroDivisorPair`](#iszerodivisorpair) | Tests whether an ordered pair of nonzero elements is a zero-divisor pair, exactly. |
+| [`LeftBracketing`](#leftbracketing) | Gives the left postfix product. |
 | [`LeftMulMatrix`](#leftmulmatrix) | Gives the matrix that multiplies by `a` on the left. |
 | [`Ln`](#ln) | Gives the natural logarithm of an element, the opposite of `exp`. |
+| [`MeanRotation`](#meanrotation) | Gives the weighted mean rotation. |
 | [`MoufangLeft`](#moufangleft) | The left Moufang defect (unitless). |
 | [`MoufangMiddle`](#moufangmiddle) | The middle Moufang defect (unitless). |
 | [`MoufangRight`](#moufangright) | The right Moufang defect (unitless). |
 | [`Mul`](#mul) | Multiplies two elements of the same algebra. |
+| [`NextBracketing`](#nextbracketing) | Advances a bracketing in place. |
 | [`Norm`](#norm) | Tells you the squared size of an element. |
 | [`OctonionCount`](#octonioncount) | Counts the integral octonions of norm n. |
 | [`OctonionDivRemLeft`](#octoniondivremleft) | Divides with remainder on the left: a = quotient b + remainder or a = b quotient + remainder as the library defines for the left side, with the remainder of smaller norm than b. |
@@ -205,7 +219,12 @@ The assembly has `103` methods.
 | [`OctonionNorm`](#octonionnorm) | Gives the norm of a integral octonion, as the library defines it for doubled coordinates. |
 | [`OctonionUnit`](#octonionunit) | Gives a integral octonion of norm 1 by its index. |
 | [`Powf`](#powf) | Raises an element to a real power, such as 0.5 for a square root. |
+| [`ProductAllOrdersInterval`](#productallordersinterval) | Bounds the product over every bracketing. |
+| [`QuaternionMul`](#quaternionmul) | Multiplies two quaternions. |
+| [`RatioNew`](#rationew) | Reduces a fraction to lowest terms. |
+| [`RightBracketing`](#rightbracketing) | Gives the right postfix product. |
 | [`RightMulMatrix`](#rightmulmatrix) | Gives the matrix that multiplies by `a` on the right. |
+| [`RotationFromMatrix`](#rotationfrommatrix) | Converts a proper rotation matrix to a quaternion. |
 | [`Sin`](#sin) | The element sine (radians). |
 | [`Sinh`](#sinh) | The element hyperbolic sine (dimensionless). |
 | [`SplitCos`](#splitcos) | The split-complex cosine (radians) of `z`. |
@@ -216,7 +235,10 @@ The assembly has `103` methods.
 | [`SplitQuaternionToMatrix`](#splitquaterniontomatrix) | Writes a split quaternion as a 2 by 2 matrix. |
 | [`SplitSin`](#splitsin) | The split-complex sine (radians) of `z`. |
 | [`SplitSqrt`](#splitsqrt) | The split-complex square root (unitless) of `z`. |
+| [`ToAxisAngle`](#toaxisangle) | Converts a quaternion to an axis and angle. |
+| [`ToEuler`](#toeuler) | Converts a quaternion to Euler angles. |
 | [`ToNullBasis`](#tonullbasis) | Rewrites a split-complex number with two independent parts, one for each light-like direction. |
+| [`ToRotationVector`](#torotationvector) | Converts a quaternion to an angle vector in radians. |
 | [`TrialityIdentityHolds`](#trialityidentityholds) | Tests the triality identity for a triple and two octonions. |
 | [`TrialityIdentityHoldsI64`](#trialityidentityholdsi64) | Tests the triality identity for a triple and two octonions. |
 | [`TrialityMatrices`](#trialitymatrices) | Gives the three triality matrices of a triple of octonions. |
@@ -288,6 +310,22 @@ The assembly has `103` methods.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### AssociatorInterval
+
+**In plain words:** Bounds (a b) c - a (b c).
+
+**Visual Basic:** `Function AssociatorInterval(sig As SByte(), a As Interval(), b As Interval(), c As Interval()) As Interval()`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `a`: The intervals, elements flattened in input order.
+- `b`: The intervals, elements flattened in input order.
+- `c`: The intervals, elements flattened in input order.
+
+**Result:** One interval per algebra component.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### AutomorphismDefect
 
 **In plain words:** Gives how far a matrix is from a automorphism of the octonions.
@@ -341,6 +379,19 @@ The assembly has `103` methods.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### BalancedBracketing
+
+**In plain words:** Gives the balanced postfix product.
+
+**Visual Basic:** `Function BalancedBracketing(n As UIntPtr) As Integer()`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** Postfix steps: input indices and -1 for multiplication.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### BasisProduct
 
 **In plain words:** Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
@@ -353,6 +404,59 @@ The assembly has `103` methods.
 - `j`: the index of the second basis element
 
 **Result:** The sign and the index of the product.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### BigRatioNormalize
+
+**In plain words:** Reduces a decimal fraction of arbitrary size.
+
+**Visual Basic:** `Function BigRatioNormalize(x As String) As String`
+
+**Inputs:**
+- `x`: Decimal text p/q or p, with positive denominator; no embedded zero byte.
+
+**Result:** The reduced fraction p/q.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### BracketingCount
+
+**In plain words:** Gives the number of bracketings.
+
+**Visual Basic:** `Function BracketingCount(n As UIntPtr) As ULong`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** The count; overflow throws AlgebrasException.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### BracketingLength
+
+**In plain words:** Gives the step count of a bracketing.
+
+**Visual Basic:** `Function BracketingLength(n As UIntPtr) As UIntPtr`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** The count; overflow throws AlgebrasException.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### CheckExpression
+
+**In plain words:** Checks a postfix expression.
+
+**Visual Basic:** `Function CheckExpression(steps As Integer(), inputCount As UIntPtr) As UIntPtr`
+
+**Inputs:**
+- `steps`: Input indices, -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv.
+- `inputCount`: The number of input elements.
+
+**Result:** The required stack size in elements.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -382,6 +486,20 @@ The assembly has `103` methods.
 - `a`: an element, 2^n numbers
 
 **Result:** The conjugate of a.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### ConjInterval
+
+**In plain words:** Bounds the conjugate.
+
+**Visual Basic:** `Function ConjInterval(sig As SByte(), a As Interval()) As Interval()`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `a`: The intervals, elements flattened in input order.
+
+**Result:** One interval per algebra component.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -727,6 +845,22 @@ The assembly has `103` methods.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### EvaluateInterval
+
+**In plain words:** Evaluates a postfix interval expression.
+
+**Visual Basic:** `Function EvaluateInterval(sig As SByte(), steps As Integer(), inputs As Interval(), inputCount As UIntPtr) As Interval()`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `steps`: The postfix expression.
+- `inputs`: The intervals, elements flattened in input order.
+- `inputCount`: The number of elements in the flat array.
+
+**Result:** One interval per algebra component.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### Exp
 
 **In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
@@ -754,6 +888,20 @@ The assembly has `103` methods.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### FromEuler
+
+**In plain words:** Converts Euler angles to a quaternion.
+
+**Visual Basic:** `Function FromEuler(angles As Double(), order As Integer) As Double()`
+
+**Inputs:**
+- `angles`: Angles in radians.
+- `order`: Euler order: 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz.
+
+**Result:** The quaternion (w, x, y, z).
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### FromNullBasis
 
 **In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
@@ -764,6 +912,19 @@ The assembly has `103` methods.
 - `p`: 2 numbers
 
 **Result:** The split-complex number.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### FromRotationVector
+
+**In plain words:** Converts an angle vector in radians to a quaternion.
+
+**Visual Basic:** `Function FromRotationVector(vector As Double()) As Double()`
+
+**Inputs:**
+- `vector`: 3 numbers; matrices are row major and quaternions are (w, x, y, z).
+
+**Result:** 4 numbers.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -900,6 +1061,20 @@ The assembly has `103` methods.
 - `b`: the second factor: the 8 doubled coordinates of the element (the value 1/2 is the number 1)
 
 **Result:** The product, in the same form.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### IntervalInverse
+
+**In plain words:** Bounds the inverse; a norm containing zero is rejected.
+
+**Visual Basic:** `Function IntervalInverse(sig As SByte(), a As Interval()) As Interval()`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `a`: The intervals, elements flattened in input order.
+
+**Result:** One interval per algebra component.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1106,6 +1281,19 @@ The assembly has `103` methods.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### LeftBracketing
+
+**In plain words:** Gives the left postfix product.
+
+**Visual Basic:** `Function LeftBracketing(n As UIntPtr) As Integer()`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** Postfix steps: input indices and -1 for multiplication.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### LeftMulMatrix
 
 **In plain words:** Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
@@ -1131,6 +1319,20 @@ The assembly has `103` methods.
 - `a`: an element, 2^n numbers
 
 **Result:** The principal logarithm.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### MeanRotation
+
+**In plain words:** Gives the weighted mean rotation.
+
+**Visual Basic:** `Function MeanRotation(quaternions As Double(), weights As Double()) As Double()`
+
+**Inputs:**
+- `quaternions`: Flattened quaternions: four numbers (w, x, y, z) per weight.
+- `weights`: One nonnegative weight per quaternion; 1 to 64 entries with a positive sum.
+
+**Result:** The mean quaternion (w, x, y, z).
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1194,6 +1396,19 @@ The assembly has `103` methods.
 - `b`: an element, 2^n numbers
 
 **Result:** The product a b.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### NextBracketing
+
+**In plain words:** Advances a bracketing in place.
+
+**Visual Basic:** `Function NextBracketing(word As Integer()) As Boolean`
+
+**Inputs:**
+- `word`: The current postfix product; unchanged after the last bracketing.
+
+**Result:** True if another bracketing was written.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1340,6 +1555,62 @@ The assembly has `103` methods.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### ProductAllOrdersInterval
+
+**In plain words:** Bounds the product over every bracketing.
+
+**Visual Basic:** `Function ProductAllOrdersInterval(sig As SByte(), factors As Interval(), factorCount As UIntPtr) As Interval()`
+
+**Inputs:**
+- `sig`: The gamma values: at most six values from -1, 0 and 1.
+- `factors`: The intervals, elements flattened in input order.
+- `factorCount`: The number of elements in the flat array.
+
+**Result:** One interval per algebra component.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### QuaternionMul
+
+**In plain words:** Multiplies two quaternions.
+
+**Visual Basic:** `Function QuaternionMul(a As Double(), b As Double()) As Double()`
+
+**Inputs:**
+- `a`: The first quaternion: four numbers.
+- `b`: The second quaternion: four numbers.
+
+**Result:** The product (w, x, y, z).
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### RatioNew
+
+**In plain words:** Reduces a fraction to lowest terms.
+
+**Visual Basic:** `Function RatioNew(num As Int128, den As Int128) As Ratio`
+
+**Inputs:**
+- `num`: The numerator.
+- `den`: The nonzero denominator.
+
+**Result:** The normalized fraction.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### RightBracketing
+
+**In plain words:** Gives the right postfix product.
+
+**Visual Basic:** `Function RightBracketing(n As UIntPtr) As Integer()`
+
+**Inputs:**
+- `n`: The positive number of factors.
+
+**Result:** Postfix steps: input indices and -1 for multiplication.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### RightMulMatrix
 
 **In plain words:** Gives the matrix that multiplies by `a` on the right.
@@ -1351,6 +1622,19 @@ The assembly has `103` methods.
 - `a`: an element, 2^n numbers
 
 **Result:** The matrix, row by row, 4^n numbers.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### RotationFromMatrix
+
+**In plain words:** Converts a proper rotation matrix to a quaternion.
+
+**Visual Basic:** `Function RotationFromMatrix(matrix As Double()) As Double()`
+
+**Inputs:**
+- `matrix`: 9 numbers; matrices are row major and quaternions are (w, x, y, z).
+
+**Result:** 4 numbers.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
@@ -1487,6 +1771,33 @@ The assembly has `103` methods.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 
+### ToAxisAngle
+
+**In plain words:** Converts a quaternion to an axis and angle.
+
+**Visual Basic:** `Function ToAxisAngle(q As Double()) As (double[] Axis, double Angle)`
+
+**Inputs:**
+- `q`: Four numbers (w, x, y, z).
+
+**Result:** A unit axis and an angle in radians.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### ToEuler
+
+**In plain words:** Converts a quaternion to Euler angles.
+
+**Visual Basic:** `Function ToEuler(q As Double(), order As Integer) As (double[] Angles, bool Gimbal)`
+
+**Inputs:**
+- `q`: Quaternion (w, x, y, z).
+- `order`: Euler order: 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx, 6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz.
+
+**Result:** The angles and gimbal lock flag.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
 ### ToNullBasis
 
 **In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
@@ -1497,6 +1808,19 @@ The assembly has `103` methods.
 - `z`: 2 numbers
 
 **Result:** The null-basis coordinates.
+
+**It fails when:** the library rejects an input. The method throws `AlgebrasException`.
+
+### ToRotationVector
+
+**In plain words:** Converts a quaternion to an angle vector in radians.
+
+**Visual Basic:** `Function ToRotationVector(q As Double()) As Double()`
+
+**Inputs:**
+- `q`: 4 numbers; matrices are row major and quaternions are (w, x, y, z).
+
+**Result:** 3 numbers.
 
 **It fails when:** the library rejects an input. The method throws `AlgebrasException`.
 

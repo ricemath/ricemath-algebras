@@ -2789,6 +2789,10 @@ coefficient with its standard deviation. Result coefficients can be correlated.
 | Form | Plain function |
 |---|---|
 | `conj_u` | `conj` |
+| `dual_tan_u` | `dual_tan` |
+| `dual_tanh_u` | `dual_tanh` |
+| `conj_large_u` | `conj_large` |
+| `norm_large_u` | `norm_large` |
 | `dual_acos_u` | `dual_acos` |
 | `dual_acosh_u` | `dual_acosh` |
 | `dual_asin_u` | `dual_asin` |

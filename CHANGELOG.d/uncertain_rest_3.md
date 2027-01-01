@@ -1,0 +1,5 @@
+- Add `uncertain::dual_tan_u` for independent measured coefficients with analytic standard deviations.
+- Add `uncertain::dual_tanh_u` for independent measured coefficients with analytic standard deviations.
+- Add `uncertain::conj_large_u` for independent measured coefficients with analytic standard deviations.
+- Add `uncertain::norm_large_u` for independent measured coefficients with analytic standard deviations.
+- Resolve the uncertainty status of the 19 remaining dual, exact, elementary, fast and large algebra functions with form references or explicit reasons.

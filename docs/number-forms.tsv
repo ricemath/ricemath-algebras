@@ -17,10 +17,10 @@ division	div_right_exact	-	-	-	-	-			no real number
 division	div_left_exact	-	-	-	-	-			no real number
 dual	dual_sin	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_cos	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
-dual	dual_tan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_tan	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_sinh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_cosh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
-dual	dual_tanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_tanh	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_atan	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_sqrt	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 dual	dual_powf	yes	native	yes	rounded	yes		&[4.0_f64, 1.0], 2.0	ratio: only the exponent is converted; the fixed array keeps f64
@@ -33,17 +33,17 @@ dual	dual_exp_m1	yes	native	yes	-	-			ratio: fixed arrays are not converted by t
 dual	dual_ln_1p	yes	native	yes	-	-			ratio: fixed arrays are not converted by the generator
 exact	fraction	-	-	-	-	-			no real number
 exact	fraction_inverse	-	-	-	-	-			no real number
-exact_scalar	mul_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
-exact_scalar	conj_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
-exact_scalar	norm_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
-exact_scalar	associator_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+exact_scalar	mul_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
+exact_scalar	conj_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
+exact_scalar	norm_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
+exact_scalar	associator_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: exact arithmetic on exact coefficients, no measured real parameter
 exp_log	exp	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
 exp_log	ln	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
-exp_log	powf	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], 2.0, &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-exp_log	sin	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-exp_log	cos	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-exp_log	sinh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-exp_log	cosh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+exp_log	powf	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], 2.0, &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+exp_log	sin	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+exp_log	cos	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+exp_log	sinh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+exp_log	cosh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
 expression	check_expression	-	-	-	-	-			no real number
 expression	evaluate	-	-	yes	-	-			no real number
 expression	left_bracketing	-	-	-	-	-			no real number
@@ -53,9 +53,9 @@ expression	bracketing_count	-	-	-	-	-			no real number
 expression	next_bracketing	-	-	-	-	-			no real number
 expression	write_expression	-	-	-	-	-			no real number
 expression	parse_expression	-	-	-	-	-			no real number
-fast	quaternion_mul	yes	native	-	-	-		&[1.0; 4], &[0.5; 4], &mut [0.0; 4]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-fast	octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-fast	split_octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+fast	quaternion_mul	yes	native	-	-	-		&[1.0; 4], &[0.5; 4], &mut [0.0; 4]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: the form is uncertainty::mul_u with Signature::QUATERNION
+fast	octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: the form is uncertainty::mul_u with Signature::OCTONION
+fast	split_octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: the form is uncertainty::mul_u with Signature::SPLIT_OCTONION
 fast	split_octonion_mul_28	-	-	-	-	-			no real number
 fast	split_octonion_mul_28_counted	-	-	-	-	-			no real number
 integral	is_hurwitz	-	-	-	-	-			no real number
@@ -87,11 +87,11 @@ interval	evaluate_interval	yes	native	-	-	-			ratio: coefficients are intervals,
 interval	product_all_orders_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
 interval	is_zero	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
 large	large_work_len	-	-	-	-	-			no real number
-large	mul_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-large	mul_large_fast	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-large	mul_large_direct	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-large	conj_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
-large	norm_large	yes	native	-	rounded	yes		&[-1], &[2.0, 0.5]	uncertain: to do
+large	mul_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+large	mul_large_fast	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+large	mul_large_direct	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: list input, use Monte Carlo of the caller
+large	conj_large	yes	native	yes	-	-		&[-1], &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+large	norm_large	yes	native	yes	rounded	yes		&[-1], &[2.0, 0.5]	
 large	large_fast_multiplication_count	-	-	-	-	-			no real number
 large	large_multiplication_count	-	-	-	-	-			no real number
 matrix	left_mul_matrix	yes	native	-	-	-		&Signature::COMPLEX, &[1.0, 2.0], &mut [0.0; 4]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
