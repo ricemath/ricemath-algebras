@@ -1,0 +1,4 @@
+Recheck the independent verification report against the repository rules and current base.
+Run focused evidence commands for open findings and skipped statements; do not change product code.
+Update the report grade, follow-ups and changelog with observed results and explicit limits.
+Leave the full project gate to factory validation as required by this session.
