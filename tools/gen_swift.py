@@ -360,7 +360,8 @@ def read_headers(root: pathlib.Path) -> list[Func]:
                     sticky = ""
                 continue
             if match.group(1).endswith(("_f32", "_ratio", "_i64")) and (
-                match.group(1).rsplit("_", 1)[0] + "(" in (root / rel).read_text()
+                match.group(1).rsplit("_", 1)[0] + "("
+                in "".join((root / h).read_text() for h in HEADERS)
             ):
                 continue
             returns_text = line.startswith("const char")

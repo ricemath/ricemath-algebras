@@ -2466,35 +2466,6 @@ public func mulLarge(_ gammas: [Int8], _ a: [Double], _ b: [Double]) throws -> [
 }
 
 /// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
-public func mulLarge(_ gammas: [Int8], _ a: [Float], _ b: [Float]) throws -> [Float] {
-    var hold0 = gammas
-    if hold0.isEmpty { hold0 = [0] }
-    var hold1 = a
-    if hold1.isEmpty { hold1 = [0] }
-    var hold2 = b
-    if hold2.isEmpty { hold2 = [0] }
-    var out3 = [Float](repeating: 0, count: max(a.count, 1))
-    let workCount = try largeWorkLen(a.count)
-    var work = [Float](repeating: 0, count: max(workCount, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        hold1.withUnsafeBufferPointer { p1 in
-            hold2.withUnsafeBufferPointer { p2 in
-                out3.withUnsafeMutableBufferPointer { p3 in
-                    work.withUnsafeMutableBufferPointer { p4 in
-                        rm_algebras_mul_large_f32(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, p2.baseAddress!, b.count, p3.baseAddress!, a.count, p4.baseAddress!, workCount, detailP)
-                    }
-                }
-            }
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return Array(out3.prefix(a.count))
-}
-
-/// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
 public func mulLargeFast(_ gammas: [Int8], _ a: [Double], _ b: [Double]) throws -> [Double] {
     var hold0 = gammas
     if hold0.isEmpty { hold0 = [0] }
@@ -2514,35 +2485,6 @@ public func mulLargeFast(_ gammas: [Int8], _ a: [Double], _ b: [Double]) throws 
                 out3.withUnsafeMutableBufferPointer { p3 in
                     work.withUnsafeMutableBufferPointer { p4 in
                         rm_algebras_mul_large_fast(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, p2.baseAddress!, b.count, p3.baseAddress!, a.count, p4.baseAddress!, workCount, detailP)
-                    }
-                }
-            }
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return Array(out3.prefix(a.count))
-}
-
-/// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
-public func mulLargeFast(_ gammas: [Int8], _ a: [Float], _ b: [Float]) throws -> [Float] {
-    var hold0 = gammas
-    if hold0.isEmpty { hold0 = [0] }
-    var hold1 = a
-    if hold1.isEmpty { hold1 = [0] }
-    var hold2 = b
-    if hold2.isEmpty { hold2 = [0] }
-    var out3 = [Float](repeating: 0, count: max(a.count, 1))
-    let workCount = try largeWorkLen(a.count)
-    var work = [Float](repeating: 0, count: max(workCount, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        hold1.withUnsafeBufferPointer { p1 in
-            hold2.withUnsafeBufferPointer { p2 in
-                out3.withUnsafeMutableBufferPointer { p3 in
-                    work.withUnsafeMutableBufferPointer { p4 in
-                        rm_algebras_mul_large_fast_f32(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, p2.baseAddress!, b.count, p3.baseAddress!, a.count, p4.baseAddress!, workCount, detailP)
                     }
                 }
             }
@@ -2578,31 +2520,6 @@ public func mulLargeDirect(_ gammas: [Int8], _ a: [Double], _ b: [Double]) throw
 }
 
 /// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
-public func mulLargeDirect(_ gammas: [Int8], _ a: [Float], _ b: [Float]) throws -> [Float] {
-    var hold0 = gammas
-    if hold0.isEmpty { hold0 = [0] }
-    var hold1 = a
-    if hold1.isEmpty { hold1 = [0] }
-    var hold2 = b
-    if hold2.isEmpty { hold2 = [0] }
-    var out3 = [Float](repeating: 0, count: max(a.count, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        hold1.withUnsafeBufferPointer { p1 in
-            hold2.withUnsafeBufferPointer { p2 in
-                out3.withUnsafeMutableBufferPointer { p3 in
-                    rm_algebras_mul_large_direct_f32(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, p2.baseAddress!, b.count, p3.baseAddress!, a.count, detailP)
-                }
-            }
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return Array(out3.prefix(a.count))
-}
-
-/// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
 public func conjLarge(_ gammas: [Int8], _ a: [Double]) throws -> [Double] {
     var hold0 = gammas
     if hold0.isEmpty { hold0 = [0] }
@@ -2616,27 +2533,6 @@ public func conjLarge(_ gammas: [Int8], _ a: [Double]) throws -> [Double] {
         hold1.withUnsafeBufferPointer { p1 in
             out2.withUnsafeMutableBufferPointer { p2 in
                 rm_algebras_conj_large(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, p2.baseAddress!, a.count, detailP)
-            }
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return Array(out2.prefix(a.count))
-}
-
-/// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
-public func conjLarge(_ gammas: [Int8], _ a: [Float]) throws -> [Float] {
-    var hold0 = gammas
-    if hold0.isEmpty { hold0 = [0] }
-    var hold1 = a
-    if hold1.isEmpty { hold1 = [0] }
-    var out2 = [Float](repeating: 0, count: max(a.count, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        hold1.withUnsafeBufferPointer { p1 in
-            out2.withUnsafeMutableBufferPointer { p2 in
-                rm_algebras_conj_large_f32(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, p2.baseAddress!, a.count, detailP)
             }
         }
     }
@@ -2659,27 +2555,6 @@ public func normLarge(_ gammas: [Int8], _ a: [Double]) throws -> Double {
     let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
         hold1.withUnsafeBufferPointer { p1 in
             rm_algebras_norm_large(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, outP, detailP)
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return outP.pointee
-}
-
-/// Large-dimension Cayley-Dickson products, conjugate, norm and multiplication counts (N =...
-public func normLarge(_ gammas: [Int8], _ a: [Float]) throws -> Float {
-    var hold0 = gammas
-    if hold0.isEmpty { hold0 = [0] }
-    var hold1 = a
-    if hold1.isEmpty { hold1 = [0] }
-    let outP = UnsafeMutablePointer<Float>.allocate(capacity: 1)
-    outP.initialize(to: 0)
-    defer { outP.deinitialize(count: 1); outP.deallocate() }
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        hold1.withUnsafeBufferPointer { p1 in
-            rm_algebras_norm_large_f32(p0.baseAddress!, gammas.count, p1.baseAddress!, a.count, outP, detailP)
         }
     }
     try AlgebraError.throwIfNeeded(code, detailP.pointee)
@@ -3546,169 +3421,6 @@ public func trialityIdentityHolds(_ u: [Double], _ x: [Double], _ y: [Double]) t
 }
 
 /// Octonion symmetries; the _i64 functions are exact.
-public func derivationMatrixI64(_ a: [Int64], _ b: [Int64]) throws -> [Int64] {
-    if a.count != 8 {
-        throw AlgebraError.invalid("a", 0,
-            "the length must be 8", expected: 8, found: UInt64(a.count))
-    }
-    if b.count != 8 {
-        throw AlgebraError.invalid("b", 1,
-            "the length must be 8", expected: 8, found: UInt64(b.count))
-    }
-    var hold0 = a
-    if hold0.isEmpty { hold0 = [0] }
-    var hold1 = b
-    if hold1.isEmpty { hold1 = [0] }
-    var out2 = [Int64](repeating: 0, count: max(64, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        hold1.withUnsafeBufferPointer { p1 in
-            out2.withUnsafeMutableBufferPointer { p2 in
-                rm_algebras_derivation_matrix_i64(p0.baseAddress!, p1.baseAddress!, p2.baseAddress!, detailP)
-            }
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return out2
-}
-
-/// Octonion symmetries; the _i64 functions are exact.
-public func isDerivationI64(_ m: [Int64]) throws -> Bool {
-    if m.count != 64 {
-        throw AlgebraError.invalid("m", 0,
-            "the length must be 64", expected: 64, found: UInt64(m.count))
-    }
-    var hold0 = m
-    if hold0.isEmpty { hold0 = [0] }
-    let outP = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
-    outP.initialize(to: 0)
-    defer { outP.deinitialize(count: 1); outP.deallocate() }
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        rm_algebras_is_derivation_i64(p0.baseAddress!, outP, detailP)
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return outP.pointee != 0
-}
-
-/// Octonion symmetries; the _i64 functions are exact.
-public func isAutomorphismI64(_ m: [Int64]) throws -> Bool {
-    if m.count != 64 {
-        throw AlgebraError.invalid("m", 0,
-            "the length must be 64", expected: 64, found: UInt64(m.count))
-    }
-    var hold0 = m
-    if hold0.isEmpty { hold0 = [0] }
-    let outP = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
-    outP.initialize(to: 0)
-    defer { outP.deinitialize(count: 1); outP.deallocate() }
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        rm_algebras_is_automorphism_i64(p0.baseAddress!, outP, detailP)
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return outP.pointee != 0
-}
-
-/// Octonion symmetries; the _i64 functions are exact.
-public func derivationBasisI64() throws -> [Int64] {
-    var out0 = [Int64](repeating: 0, count: max(896, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = out0.withUnsafeMutableBufferPointer { p0 in
-        rm_algebras_derivation_basis_i64(p0.baseAddress!, detailP)
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return out0
-}
-
-/// Octonion symmetries; the _i64 functions are exact.
-public func automorphismFromTripleI64(_ u: [Int64]) throws -> [Int64] {
-    if u.count != 24 {
-        throw AlgebraError.invalid("u", 0,
-            "the length must be 24", expected: 24, found: UInt64(u.count))
-    }
-    var hold0 = u
-    if hold0.isEmpty { hold0 = [0] }
-    var out1 = [Int64](repeating: 0, count: max(64, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        out1.withUnsafeMutableBufferPointer { p1 in
-            rm_algebras_automorphism_from_triple_i64(p0.baseAddress!, p1.baseAddress!, detailP)
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return out1
-}
-
-/// Octonion symmetries; the _i64 functions are exact.
-public func trialityMatricesI64(_ u: [Int64]) throws -> [Int64] {
-    if u.count != 8 {
-        throw AlgebraError.invalid("u", 0,
-            "the length must be 8", expected: 8, found: UInt64(u.count))
-    }
-    var hold0 = u
-    if hold0.isEmpty { hold0 = [0] }
-    var out1 = [Int64](repeating: 0, count: max(192, 1))
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        out1.withUnsafeMutableBufferPointer { p1 in
-            rm_algebras_triality_matrices_i64(p0.baseAddress!, p1.baseAddress!, detailP)
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return out1
-}
-
-/// Octonion symmetries; the _i64 functions are exact.
-public func trialityIdentityHoldsI64(_ u: [Int64], _ x: [Int64], _ y: [Int64]) throws -> Bool {
-    if u.count != 8 {
-        throw AlgebraError.invalid("u", 0,
-            "the length must be 8", expected: 8, found: UInt64(u.count))
-    }
-    if x.count != 8 {
-        throw AlgebraError.invalid("x", 1,
-            "the length must be 8", expected: 8, found: UInt64(x.count))
-    }
-    if y.count != 8 {
-        throw AlgebraError.invalid("y", 2,
-            "the length must be 8", expected: 8, found: UInt64(y.count))
-    }
-    var hold0 = u
-    if hold0.isEmpty { hold0 = [0] }
-    var hold1 = x
-    if hold1.isEmpty { hold1 = [0] }
-    var hold2 = y
-    if hold2.isEmpty { hold2 = [0] }
-    let outP = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
-    outP.initialize(to: 0)
-    defer { outP.deinitialize(count: 1); outP.deallocate() }
-    let detailP = UnsafeMutablePointer<RmAlgebrasErrorDetail>.allocate(capacity: 1)
-    detailP.initialize(to: RmAlgebrasErrorDetail())
-    defer { detailP.deinitialize(count: 1); detailP.deallocate() }
-    let code: Int32 = hold0.withUnsafeBufferPointer { p0 in
-        hold1.withUnsafeBufferPointer { p1 in
-            hold2.withUnsafeBufferPointer { p2 in
-                rm_algebras_triality_identity_holds_i64(p0.baseAddress!, p1.baseAddress!, p2.baseAddress!, outP, detailP)
-            }
-        }
-    }
-    try AlgebraError.throwIfNeeded(code, detailP.pointee)
-    return outP.pointee != 0
-}
-
-/// Octonion symmetries; the _i64 functions are exact.
 public func derivationDefect(_ m: [Double]) throws -> Double {
     if m.count != 64 {
         throw AlgebraError.invalid("m", 0,
@@ -4219,6 +3931,36 @@ public func divLeftU(_ sig: [Int8], _ a: [Float], _ covA: [Float], _ b: [Float],
 public func evaluateU(_ sig: [Int8], _ steps: [Int32], _ inputs: [Float], _ covs: [Float], _ inputCount: Int) throws -> UncertainResult {
     let wide = try evaluateU(sig, steps, inputs.map { Double($0) }, covs.map { Double($0) }, inputCount)
     return wide
+}
+
+/// Float form. A result that does not fit in Float has no value.
+public func mulLarge(_ gammas: [Int8], _ a: [Float], _ b: [Float]) throws -> [Float] {
+    let wide = try mulLarge(gammas, a.map { Double($0) }, b.map { Double($0) })
+    return try floatValues(wide)
+}
+
+/// Float form. A result that does not fit in Float has no value.
+public func mulLargeFast(_ gammas: [Int8], _ a: [Float], _ b: [Float]) throws -> [Float] {
+    let wide = try mulLargeFast(gammas, a.map { Double($0) }, b.map { Double($0) })
+    return try floatValues(wide)
+}
+
+/// Float form. A result that does not fit in Float has no value.
+public func mulLargeDirect(_ gammas: [Int8], _ a: [Float], _ b: [Float]) throws -> [Float] {
+    let wide = try mulLargeDirect(gammas, a.map { Double($0) }, b.map { Double($0) })
+    return try floatValues(wide)
+}
+
+/// Float form. A result that does not fit in Float has no value.
+public func conjLarge(_ gammas: [Int8], _ a: [Float]) throws -> [Float] {
+    let wide = try conjLarge(gammas, a.map { Double($0) })
+    return try floatValues(wide)
+}
+
+/// Float form. A result that does not fit in Float has no value.
+public func normLarge(_ gammas: [Int8], _ a: [Float]) throws -> Float {
+    let wide = try normLarge(gammas, a.map { Double($0) })
+    return try floatValue(wide)
 }
 
 /// Float form. A result that does not fit in Float has no value.

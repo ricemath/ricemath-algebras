@@ -72,8 +72,13 @@ def rust_type(p: Param, form: str) -> str:
 
 
 def wrapper(name: str, params: list[Param], form: str) -> str:
-    """Emit a complete exported function, including transactional output conversion."""
+    """Emit an exported boundary using the shared stack conversion helpers."""
     signature = ", ".join(f"{p[0]}: {rust_type(p, form)}" for p in params)
+    checks = ", ".join(
+        f'({v}.is_null(), {i}, "{v}")'
+        for i, (v, _, ptr, _) in enumerate(params)
+        if ptr and v != "detail"
+    )
     lines = [
         f"/// `{name}` with `{form}` inputs; rounded ratio results stay double.",
         "///",
@@ -82,12 +87,7 @@ def wrapper(name: str, params: list[Param], form: str) -> str:
         "#[unsafe(no_mangle)]",
         f'pub unsafe extern "C" fn {name}_{form}({signature}) -> i32 {{',
         "    let result = (|| {",
-        "        let checks = ["
-        + ", ".join(f'({v}.is_null(), "{v}")' for v, _, ptr, _ in params if ptr and v != "detail")
-        + "];",
-        "        for (position, (null, field)) in checks.into_iter().enumerate() {",
-        "            if null { return Err(super::Fault::null(position, field)); }",
-        "        }",
+        f"        check(&[{checks}])?;",
     ]
     args, outputs = [], []
     for p in params:
@@ -97,80 +97,48 @@ def wrapper(name: str, params: list[Param], form: str) -> str:
         elif typ != "double":
             args.append(var)
         elif not ptr:
-            conv = (
-                f"f64::from({var})"
-                if form == "f32"
-                else f'convert({var}.num, {var}.den, "{var}")?'
-                if form == "ratio"
-                else f'convert({var}, 1, "{var}")?'
-            )
-            lines.append(f"        let {var}_wide = {conv};")
+            lines.append(f'        let {var}_wide = {var}.wide("{var}")?;')
             args.append(var + "_wide")
         else:
             count = length(name, params, var)
-            lines += [
-                f"        let {var}_slots = {count};",
-                f'        if {var}_slots > 4096 {{ return Err(failure("{var}", "buffer exceeds the bounded conversion workspace")); }}',
-                f"        let mut {var}_wide = [0.0_f64; 4096];",
-            ]
+            lines.append(f'        let {var}_slots = count({count}, "{var}")?;')
             if const:
                 lines += [
-                    "        // SAFETY: pointer validity and length are the caller's contract; null was checked.",
-                    f"        let {var}_input = unsafe {{ core::slice::from_raw_parts({var}, {var}_slots) }};",
-                    f"        for (dst, src) in {var}_wide.iter_mut().zip({var}_input) {{",
+                    "        // SAFETY: the caller guarantees the checked pointer's declared length.",
+                    f'        let {var}_wide = unsafe {{ load({var}, {var}_slots, "{var}") }}?;',
                 ]
-                conv = (
-                    "f64::from(*src)"
-                    if form == "f32"
-                    else f'convert(src.num, src.den, "{var}")?'
-                    if form == "ratio"
-                    else f'convert(*src, 1, "{var}")?'
-                )
-                lines += [f"            *dst = {conv};", "        }"]
             else:
-                outputs.append((var, count))
+                lines.append(f"        let mut {var}_wide = [0.0_f64; CAPACITY];")
+                outputs.append(var)
             args.append(f"{var}_wide.as_{'ptr' if const else 'mut_ptr'}()")
     lines += [
         "        let mut inner_detail = RmAlgebrasErrorDetail::zero();",
-        "        // SAFETY: original pointers satisfy the contract; converted buffers have checked lengths.",
+        "        // SAFETY: all pointers and converted buffer lengths satisfy the plain contract.",
         f"        let code = unsafe {{ super::{name}({', '.join(args)}) }};",
         "        if code != 0 { return Ok((code, inner_detail)); }",
     ]
-    for var, _ in outputs:
-        if form == "f32":
-            lines += [
-                f"        for value in {var}_wide.iter().take({var}_slots) {{",
-                f'            if !(*value as f32).is_finite() {{ return Err(failure("{var}", "result exceeds f32 range")); }}',
-                "        }",
-            ]
-    for var, _ in outputs:
-        cast = " as f32" if form == "f32" else ""
+    output_type = "f32" if form == "f32" else "f64"
+    for var in outputs:
+        lines.append(f'        validate::<{output_type}>(&{var}_wide, {var}_slots, "{var}")?;')
+    for var in outputs:
         lines += [
-            "        // SAFETY: output validity follows from the caller's contract; all conversions passed.",
-            f"        let target = unsafe {{ core::slice::from_raw_parts_mut({var}, {var}_slots) }};",
-            f"        for (dst, value) in target.iter_mut().zip({var}_wide) {{ *dst = value{cast}; }}",
+            "        // SAFETY: output pointer is valid; every output conversion passed validation.",
+            f"        unsafe {{ store({var}, &{var}_wide, {var}_slots); }}",
         ]
     lines += [
         "        Ok((0, inner_detail))",
         "    })();",
-        "    match result {",
-        "        Ok((code, value)) => {",
-        "            if !detail.is_null() {",
-        "                // SAFETY: detail is non-null and valid for one write by the caller's contract.",
-        "                unsafe { detail.write(value); }",
-        "            }",
-        "            code",
-        "        }",
-        "        // SAFETY: detail is null or valid for one write by the caller's contract.",
-        "        Err(fault) => unsafe { super::finish(Err(fault), detail) },",
-        "    }",
+        "    // SAFETY: detail is null or valid for one write by the caller's contract.",
+        "    unsafe { complete(result, detail) }",
         "}",
     ]
     return "\n".join(lines) + "\n"
 
 
-HELPERS = """//! @generated by tools/gen_c_number_forms.py. Do not edit.
-use super::RmAlgebrasErrorDetail;
+HELPERS = r"""//! @generated by `tools/gen_c_number_forms.py`. Do not edit.
+use super::{Fault, RmAlgebrasErrorDetail};
+use ricemath_algebras::Float;
+const CAPACITY: usize = 2048;
 /// A signed fraction. A zero denominator is invalid.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -180,10 +148,32 @@ pub struct RmRatio {
     /// Denominator.
     pub den: i64,
 }
-fn failure(field: &'static str, reason: &'static str) -> super::Fault {
-    super::Fault { code: super::RM_ALGEBRAS_NO_VALUE, field, reason }
+fn failure(field: &'static str, reason: &'static str) -> Fault {
+    Fault { code: super::RM_ALGEBRAS_NO_VALUE, field, reason }
 }
-fn convert(num: i64, den: i64, field: &'static str) -> Result<f64, super::Fault> {
+fn count(value: usize, field: &'static str) -> Result<usize, Fault> {
+    if value > CAPACITY { return Err(failure(field, "buffer exceeds the conversion workspace")); }
+    Ok(value)
+}
+fn check(checks: &[(bool, usize, &'static str)]) -> Result<(), Fault> {
+    for &(null, position, field) in checks {
+        if null { return Err(Fault::null(position, field)); }
+    }
+    Ok(())
+}
+trait Input: Copy {
+    fn wide(self, field: &'static str) -> Result<f64, Fault>;
+}
+impl Input for f32 {
+    fn wide(self, _field: &'static str) -> Result<f64, Fault> { Ok(f64::from(self)) }
+}
+impl Input for i64 {
+    fn wide(self, field: &'static str) -> Result<f64, Fault> { convert(self, 1, field) }
+}
+impl Input for RmRatio {
+    fn wide(self, field: &'static str) -> Result<f64, Fault> { convert(self.num, self.den, field) }
+}
+fn convert(num: i64, den: i64, field: &'static str) -> Result<f64, Fault> {
     use ricemath_algebras::ExactNumber;
     if den == 0 { return Err(failure(field, "zero denominator")); }
     let numerator = i128::from(num);
@@ -196,6 +186,53 @@ fn convert(num: i64, den: i64, field: &'static str) -> Result<f64, super::Fault>
         }
     }
     (num, den).to_f64().ok_or_else(|| failure(field, "invalid ratio"))
+}
+unsafe fn load<T: Input>(ptr: *const T, count: usize, field: &'static str)
+    -> Result<[f64; CAPACITY], Fault>
+{
+    let mut values = [0.0; CAPACITY];
+    // SAFETY: the boundary checks null and count; the caller guarantees pointer validity.
+    let input = unsafe { core::slice::from_raw_parts(ptr, count) };
+    for (dst, src) in values.iter_mut().zip(input) { *dst = src.wide(field)?; }
+    Ok(values)
+}
+trait Output: Copy {
+    fn narrow(value: f64) -> Self;
+    fn valid(value: f64) -> bool;
+}
+impl Output for f64 {
+    fn narrow(value: f64) -> Self { value }
+    fn valid(_value: f64) -> bool { true }
+}
+impl Output for f32 {
+    fn narrow(value: f64) -> Self { <Self as Float>::from_f64(value) }
+    fn valid(value: f64) -> bool { Self::narrow(value).is_finite() }
+}
+fn validate<T: Output>(values: &[f64], count: usize, field: &'static str) -> Result<(), Fault> {
+    if values.iter().take(count).any(|x| !T::valid(*x)) {
+        return Err(failure(field, "result exceeds f32 range"));
+    }
+    Ok(())
+}
+unsafe fn store<T: Output>(ptr: *mut T, values: &[f64], count: usize) {
+    // SAFETY: the boundary checked null and count; the caller guarantees pointer validity.
+    let target = unsafe { core::slice::from_raw_parts_mut(ptr, count) };
+    for (dst, value) in target.iter_mut().zip(values) { *dst = T::narrow(*value); }
+}
+unsafe fn complete(result: Result<(i32, RmAlgebrasErrorDetail), Fault>,
+    detail: *mut RmAlgebrasErrorDetail) -> i32
+{
+    match result {
+        Ok((code, value)) => {
+            if !detail.is_null() {
+                // SAFETY: detail is non-null and valid for one write by the caller's contract.
+                unsafe { detail.write(value); }
+            }
+            code
+        }
+        // SAFETY: detail is null or valid for one write by the caller's contract.
+        Err(fault) => unsafe { super::finish(Err(fault), detail) },
+    }
 }
 """
 
@@ -263,7 +300,7 @@ The `_i64` forms take `int64_t` real inputs and return the same output as `_rati
 `rm_algebras_cd_norm_i64` on `[2, 0]` returns `4.0`.
 C silently converts an integer to double, including integers above 2^53; these forms check the integer
 before conversion. The integer 2^53 + 1 is an error. Every `int32_t` fits an `_i64` input without loss.
-Caller-owned buffers need no allocation. Conversion buffers hold at most 4096 components per argument;
+Caller-owned buffers need no allocation. Conversion buffers hold at most 2048 components per argument;
 a larger buffer is refused. A result outside the finite float range is an error and leaves outputs unchanged.
 Forms marked `-` in the shared index are absent here too. The remaining layout exceptions are below.
 

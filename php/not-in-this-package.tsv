@@ -1,4 +1,95 @@
 two_term_zero_divisors	The size of the result is known only after the call. A PHP call needs a two-step form.
+cd_mul_f32	the forms of this language come with its own task
+cd_conj_f32	the forms of this language come with its own task
+cd_norm_f32	the forms of this language come with its own task
+cd_norm_ratio	the forms of this language come with its own task
+cd_norm_i64	the forms of this language come with its own task
+division_inverse_f32	the forms of this language come with its own task
+division_div_right_f32	the forms of this language come with its own task
+division_div_left_f32	the forms of this language come with its own task
+division_commutator_f32	the forms of this language come with its own task
+division_associator_f32	the forms of this language come with its own task
+division_moufang_left_f32	the forms of this language come with its own task
+division_moufang_right_f32	the forms of this language come with its own task
+division_moufang_middle_f32	the forms of this language come with its own task
+dual_sin_f32	the forms of this language come with its own task
+dual_cos_f32	the forms of this language come with its own task
+dual_tan_f32	the forms of this language come with its own task
+dual_sinh_f32	the forms of this language come with its own task
+dual_cosh_f32	the forms of this language come with its own task
+dual_tanh_f32	the forms of this language come with its own task
+dual_atan_f32	the forms of this language come with its own task
+dual_sqrt_f32	the forms of this language come with its own task
+dual_powf_f32	the forms of this language come with its own task
+dual_powf_ratio	the forms of this language come with its own task
+dual_powf_i64	the forms of this language come with its own task
+dual_asin_f32	the forms of this language come with its own task
+dual_acos_f32	the forms of this language come with its own task
+dual_asinh_f32	the forms of this language come with its own task
+dual_acosh_f32	the forms of this language come with its own task
+dual_atanh_f32	the forms of this language come with its own task
+dual_exp_m1_f32	the forms of this language come with its own task
+dual_ln_1p_f32	the forms of this language come with its own task
+exp_f32	the forms of this language come with its own task
+ln_f32	the forms of this language come with its own task
+powf_f32	the forms of this language come with its own task
+sin_f32	the forms of this language come with its own task
+cos_f32	the forms of this language come with its own task
+sinh_f32	the forms of this language come with its own task
+cosh_f32	the forms of this language come with its own task
+quaternion_mul_f32	the forms of this language come with its own task
+octonion_mul_f32	the forms of this language come with its own task
+split_octonion_mul_f32	the forms of this language come with its own task
+norm_large_ratio	the forms of this language come with its own task
+norm_large_i64	the forms of this language come with its own task
+left_mul_matrix_f32	the forms of this language come with its own task
+right_mul_matrix_f32	the forms of this language come with its own task
+cross7_f32	the forms of this language come with its own task
+is_zero_divisor_pair_f32	the forms of this language come with its own task
+is_zero_divisor_pair_ratio	the forms of this language come with its own task
+is_zero_divisor_pair_i64	the forms of this language come with its own task
+derivation_matrix_f32	the forms of this language come with its own task
+is_derivation_f32	the forms of this language come with its own task
+derivation_defect_f32	the forms of this language come with its own task
+is_automorphism_f32	the forms of this language come with its own task
+automorphism_defect_f32	the forms of this language come with its own task
+derivation_basis_f32	the forms of this language come with its own task
+automorphism_from_triple_f32	the forms of this language come with its own task
+automorphism_from_triple_float_f32	the forms of this language come with its own task
+automorphism_from_triple_float_ratio	the forms of this language come with its own task
+automorphism_from_triple_float_i64	the forms of this language come with its own task
+triality_matrices_f32	the forms of this language come with its own task
+triality_identity_holds_f32	the forms of this language come with its own task
+rotate_f32	the forms of this language come with its own task
+rotation_to_matrix_f32	the forms of this language come with its own task
+rotation_from_matrix_f32	the forms of this language come with its own task
+from_axis_angle_f32	the forms of this language come with its own task
+from_axis_angle_ratio	the forms of this language come with its own task
+from_axis_angle_i64	the forms of this language come with its own task
+from_rotation_vector_f32	the forms of this language come with its own task
+to_rotation_vector_f32	the forms of this language come with its own task
+from_euler_f32	the forms of this language come with its own task
+to_euler_f32	the forms of this language come with its own task
+angle_between_f32	the forms of this language come with its own task
+slerp_f32	the forms of this language come with its own task
+slerp_ratio	the forms of this language come with its own task
+slerp_i64	the forms of this language come with its own task
+compose_u_f32	the forms of this language come with its own task
+inverse_rotation_u_f32	the forms of this language come with its own task
+split_polar_f32	the forms of this language come with its own task
+split_from_polar_f32	the forms of this language come with its own task
+split_from_polar_ratio	the forms of this language come with its own task
+split_from_polar_i64	the forms of this language come with its own task
+to_null_basis_f32	the forms of this language come with its own task
+from_null_basis_f32	the forms of this language come with its own task
+split_sqrt_f32	the forms of this language come with its own task
+split_sin_f32	the forms of this language come with its own task
+split_cos_f32	the forms of this language come with its own task
+split_quaternion_to_matrix_f32	the forms of this language come with its own task
+split_quaternion_from_matrix_f32	the forms of this language come with its own task
+split_quaternion_kind_f32	the forms of this language come with its own task
+annihilator_angles_f32	the forms of this language come with its own task
+zero_divisor_from_octonions_f32	the forms of this language come with its own task
 ratio_new	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
 ratio_inverse	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
 exact_mul	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
@@ -13,8 +104,20 @@ div_right_exact	The exact fraction has 128-bit integers, which the FFI of PHP ca
 div_left_exact	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
 zero_divisor_quartic	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
 left_determinant	The exact fraction has 128-bit integers, which the FFI of PHP cannot declare.
+mul_large_f32	the forms of this language come with its own task
+mul_large_fast_f32	the forms of this language come with its own task
+mul_large_direct_f32	the forms of this language come with its own task
+conj_large_f32	the forms of this language come with its own task
+norm_large_f32	the forms of this language come with its own task
 hurwitz_for_each	The C library calls a function for each element. Use the count function and the unit function.
 octonion_for_each	The C library calls a function for each element. Use the count function and the unit function.
 annihilator_in	The size of the result is known only after the call. A PHP call needs a two-step form.
 annihilator_float_in	The size of the result is known only after the call. A PHP call needs a two-step form.
 two_term_zero_divisor_planes	The size of the result is known only after the call. A PHP call needs a two-step form.
+derivation_matrix_i64	the forms of this language come with its own task
+is_derivation_i64	the forms of this language come with its own task
+is_automorphism_i64	the forms of this language come with its own task
+derivation_basis_i64	the forms of this language come with its own task
+automorphism_from_triple_i64	the forms of this language come with its own task
+triality_matrices_i64	the forms of this language come with its own task
+triality_identity_holds_i64	the forms of this language come with its own task
