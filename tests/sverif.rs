@@ -1317,3 +1317,28 @@ mod added {
         }
     }
 }
+
+// Given numeric and tagged oracle rows, when novelty keys are built, then typed
+// fields survive and the caller's rounding still determines numeric equality (F6).
+#[test]
+fn generator_keys_accept_tagged_arguments() {
+    let code = r#"
+import runpy
+m = runpy.run_path('tools/sverif/fresh_points.py')
+key = m['key']
+a = ['evaluate', 'case', '-', 'angles|1;2', '-']
+b = ['evaluate', 'case', '-', 'angles|1.0;2.0', '-']
+assert key(a, float) == key(b, float)
+b[3] = 'matrix|1;2'
+assert key(a, float) != key(b, float)
+a[3], b[3] = 'angles|1.00000001', 'angles|1.0'
+import numpy as np
+assert key(a, np.float32) == key(b, np.float32)
+assert key(a, float) != key(b, float)
+"#;
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", code])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+}
