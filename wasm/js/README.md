@@ -2328,7 +2328,8 @@ Prints:
 4.25 4.25
 ```
 
-`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays; `RatioInputs` accepts arrays of
+`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays;
+`RatioInputs` accepts arrays of
 `RatioInput`. Element results are frozen copies. Dual inputs are `[value, slope]`;
 results are `{ value, derivative }`. NaN and infinity are invalid.
 Forms marked `-` in the shared index are absent. The additional exceptions are:
@@ -2366,6 +2367,7 @@ Forms marked `-` in the shared index are absent. The additional exceptions are:
 | `rotation::inverse_rotation_u` | `f32` | This function has no member in the present JavaScript wire tables. |
 | `uncertainty::std_devs` | `f32` | This function has no member in the present JavaScript wire tables. |
 
+
 ## Accuracy
 
 The package was compared with reference values that come from a different program. The test covers all 3,952 reference rows. A float result must satisfy `abs(result - reference) <= k * epsilon * scale`. Here `epsilon` is the size of one rounding step, and `scale` is the size of the numbers in the row.
@@ -2384,22 +2386,6 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
-
-**Large-dimension products.**
-
-The object `m.large` has calls for elements with 2 to 4096 parts: `largeWorkLen`, `mulLarge`, `mulLargeFast`, `mulLargeDirect`, `conjLarge`, `normLarge`, `largeFastMultiplicationCount` and `largeMultiplicationCount`. The first argument of a product is `gammas`, a list of 1 to 12 signs (-1 or 1); an element has 2 to the power of that count in numbers. `mulLarge` multiplies in about N log N steps. All numbers are `number` values; the exact `i64` form of the Rust functions is not offered here, because a wire slot is a double. A bad `gammas`, a wrong length or a value that is not finite throws `AlgebrasError` with the kind `invalid_input`; a result that is too big gives `no_value`.
-
-```js
-console.log(m.large.mulLarge([-1, -1], [3, 9, -7, 4], [-8, -7, 2, -2]));
-console.log(m.large.normLarge([-1], [-2, -8]), m.large.largeFastMultiplicationCount([-1, -1, -1, -1]));
-```
-
-Prints:
-
-```text
-[ 61, -87, 52, -69 ]
-68 178
-```
 - The module ABI and the full function list are in https://github.com/ricemath/ricemath-algebras/blob/main/docs/wasm.md
 - The wrapper computes no numeric result. It reads the packaged module with a dynamic Node import or a browser fetch. It gets function numbers from the module and copies results before the next call.
 - Views of the WebAssembly memory are made again after each export call, because memory can grow.
