@@ -4,12 +4,9 @@ Each language package should have the same functions as the C header. When a fun
 language, it is in tools/language_gaps/LANGUAGE.txt until someone writes it.
 Each file starts with a comment and lists function names in sorted order. A language with no gaps
 has no file; the folder has no `.d` suffix and is not joined by tools/parts.py. A function that a
-<<<<<<< HEAD
-language cannot have, or has with another name, is in the table below with the reason. The table is
-for the number forms whose language bindings have separate tasks.
-=======
-language cannot have, or has with another name, is in the table below with the reason. The table records existing names and technical exceptions.
->>>>>>> 921671e67dd0370272167556e5c3684b69f49f8e
+language cannot have, or has with another name, is in the table below with the reason.
+The table records existing names, technical exceptions, and number forms whose
+language bindings have separate tasks.
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
@@ -19,7 +16,6 @@ finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | angle_between_f32 | the forms of this language come with its own task |
 | ada | annihilator_angles_f32 | the forms of this language come with its own task |
 | ada | automorphism_defect_f32 | the forms of this language come with its own task |
@@ -568,30 +564,47 @@ finished functions.
 | fortran | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
 | go | angle_between_f32 | the forms of this language come with its own task |
 | go | annihilator_angles_f32 | the forms of this language come with its own task |
+| go | associator_interval | the name is IntervalAssociator |
 | go | automorphism_defect_f32 | the forms of this language come with its own task |
 | go | automorphism_from_triple_f32 | the forms of this language come with its own task |
 | go | automorphism_from_triple_float_f32 | the forms of this language come with its own task |
 | go | automorphism_from_triple_float_i64 | the forms of this language come with its own task |
 | go | automorphism_from_triple_float_ratio | the forms of this language come with its own task |
+| go | big_ratio_normalize | the name is NewBigRatio |
+| go | big_ratio_quotient | the name is BigRatio.ExactDiv |
+| go | cd_conj | the name is Conj |
 | go | cd_conj_f32 | the forms of this language come with its own task |
+| go | cd_mul | the name is Mul |
 | go | cd_mul_f32 | the forms of this language come with its own task |
+| go | cd_norm | the name is Norm |
 | go | cd_norm_f32 | the forms of this language come with its own task |
 | go | cd_norm_i64 | the forms of this language come with its own task |
 | go | cd_norm_ratio | the forms of this language come with its own task |
 | go | compose_u_f32 | the forms of this language come with its own task |
+| go | conj_interval | the name is IntervalConj |
 | go | cos_f32 | the forms of this language come with its own task |
 | go | cosh_f32 | the forms of this language come with its own task |
 | go | cross7_f32 | the forms of this language come with its own task |
 | go | derivation_basis_f32 | the forms of this language come with its own task |
 | go | derivation_defect_f32 | the forms of this language come with its own task |
 | go | derivation_matrix_f32 | the forms of this language come with its own task |
+| go | div_rem_left | the name is HurwitzDivRemLeft and OctonionDivRemLeft |
+| go | div_rem_right | the name is HurwitzDivRemRight and OctonionDivRemRight |
+| go | division_associator | the name is Associator |
 | go | division_associator_f32 | the forms of this language come with its own task |
+| go | division_commutator | the name is Commutator |
 | go | division_commutator_f32 | the forms of this language come with its own task |
+| go | division_div_left | the name is DivLeft |
 | go | division_div_left_f32 | the forms of this language come with its own task |
+| go | division_div_right | the name is DivRight |
 | go | division_div_right_f32 | the forms of this language come with its own task |
+| go | division_inverse | the name is Inverse |
 | go | division_inverse_f32 | the forms of this language come with its own task |
+| go | division_moufang_left | the name is MoufangLeft |
 | go | division_moufang_left_f32 | the forms of this language come with its own task |
+| go | division_moufang_middle | the name is MoufangMiddle |
 | go | division_moufang_middle_f32 | the forms of this language come with its own task |
+| go | division_moufang_right | the name is MoufangRight |
 | go | division_moufang_right_f32 | the forms of this language come with its own task |
 | go | dual_acos_f32 | the forms of this language come with its own task |
 | go | dual_acosh_f32 | the forms of this language come with its own task |
@@ -611,7 +624,9 @@ finished functions.
 | go | dual_sqrt_f32 | the forms of this language come with its own task |
 | go | dual_tan_f32 | the forms of this language come with its own task |
 | go | dual_tanh_f32 | the forms of this language come with its own task |
+| go | evaluate_interval | the name is IntervalEvaluate |
 | go | exp_f32 | the forms of this language come with its own task |
+| go | for_each | the name is HurwitzForEach and OctonionForEach |
 | go | from_axis_angle_f32 | the forms of this language come with its own task |
 | go | from_axis_angle_i64 | the forms of this language come with its own task |
 | go | from_axis_angle_ratio | the forms of this language come with its own task |
@@ -627,10 +642,14 @@ finished functions.
 | go | left_mul_matrix_f32 | the forms of this language come with its own task |
 | go | ln_f32 | the forms of this language come with its own task |
 | go | mul_f32 | the forms of this language come with its own task |
+| go | nearest_exact | the name is HurwitzNearestExact and OctonionNearestExact |
 | go | norm_large_i64 | the forms of this language come with its own task |
 | go | norm_large_ratio | the forms of this language come with its own task |
 | go | powf_f32 | the forms of this language come with its own task |
+| go | product_all_orders_interval | the name is IntervalProductAllOrders |
 | go | quaternion_mul_f32 | the forms of this language come with its own task |
+| go | ratio_inverse | the name is FractionInverse |
+| go | ratio_new | the name is NewRatio |
 | go | right_mul_matrix_f32 | the forms of this language come with its own task |
 | go | rotate_f32 | the forms of this language come with its own task |
 | go | rotation_from_matrix_f32 | the forms of this language come with its own task |
@@ -651,6 +670,7 @@ finished functions.
 | go | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
 | go | split_sin_f32 | the forms of this language come with its own task |
 | go | split_sqrt_f32 | the forms of this language come with its own task |
+| go | table_product | the name is OctonionTableProduct |
 | go | to_euler_f32 | the forms of this language come with its own task |
 | go | to_null_basis_f32 | the forms of this language come with its own task |
 | go | to_rotation_vector_f32 | the forms of this language come with its own task |
@@ -1112,29 +1132,3 @@ finished functions.
 | wasm | triality_identity_holds_f32 | the forms of this language come with its own task |
 | wasm | triality_matrices_f32 | the forms of this language come with its own task |
 | wasm | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
-=======
-| go | associator_interval | the name is IntervalAssociator |
-| go | big_ratio_normalize | the name is NewBigRatio |
-| go | big_ratio_quotient | the name is BigRatio.ExactDiv |
-| go | cd_conj | the name is Conj |
-| go | cd_mul | the name is Mul |
-| go | cd_norm | the name is Norm |
-| go | conj_interval | the name is IntervalConj |
-| go | div_rem_left | the name is HurwitzDivRemLeft and OctonionDivRemLeft |
-| go | div_rem_right | the name is HurwitzDivRemRight and OctonionDivRemRight |
-| go | division_associator | the name is Associator |
-| go | division_commutator | the name is Commutator |
-| go | division_div_left | the name is DivLeft |
-| go | division_div_right | the name is DivRight |
-| go | division_inverse | the name is Inverse |
-| go | division_moufang_left | the name is MoufangLeft |
-| go | division_moufang_middle | the name is MoufangMiddle |
-| go | division_moufang_right | the name is MoufangRight |
-| go | evaluate_interval | the name is IntervalEvaluate |
-| go | for_each | the name is HurwitzForEach and OctonionForEach |
-| go | nearest_exact | the name is HurwitzNearestExact and OctonionNearestExact |
-| go | product_all_orders_interval | the name is IntervalProductAllOrders |
-| go | ratio_inverse | the name is FractionInverse |
-| go | ratio_new | the name is NewRatio |
-| go | table_product | the name is OctonionTableProduct |
->>>>>>> 921671e67dd0370272167556e5c3684b69f49f8e
