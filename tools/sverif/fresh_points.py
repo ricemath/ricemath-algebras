@@ -15,6 +15,7 @@ from types import ModuleType
 from typing import Any
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -631,7 +632,7 @@ def added_points() -> list[str]:
 
 
 def covariance_budget(
-    rows: list[str], name: str, x: float, value: mp.mpf, cov: mp.mpf
+    rows: list[str], name: str, x: float, value: mpf, cov: mpf
 ) -> None:
     """Record central-difference error for the two numerically differentiated APIs."""
     if name not in {"exp_u", "ln_u"}:
@@ -642,7 +643,7 @@ def covariance_budget(
     # The roundoff reserve includes libm and rounded x +/- h,
     # followed by division by 2h. Squaring J amplifies its error.
     eps = mp.mpf(2) ** -52
-    h = mp.mpf(float(6e-6 * max(1, x)))
+    h = mp.mpf(6e-6 * max(1, x))
     if name == "exp_u":
         third = mp.exp(x + h)
         rounding = 32 * eps * third * max(1, x) / h

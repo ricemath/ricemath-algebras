@@ -1,0 +1,1 @@
+- Fix the covariance reference generator's mpmath annotations and remove a redundant float conversion, preserving the generated reference rows and error budgets.
