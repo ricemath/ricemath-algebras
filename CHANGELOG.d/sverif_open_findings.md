@@ -1,0 +1,3 @@
+- Repair the independent-audit fresh-point generator so tagged oracle arguments retain distinct novelty keys, numeric fields retain caller-type rounding, and full mode retains added-family rows.
+- Add independent Euler, rotation-mean, covariance, integral, exact, interval, rational and expression probes, C/native/oracle parity, and exact scratch-buffer boundary tests. Record central-difference covariance error budgets and correct audit statements about count(0), integral orders, interval ends and parser errors; numerical library results are unchanged.
+- Record proof and remaining source, platform and documentation limits for every open independent-audit finding without assigning a new grade.

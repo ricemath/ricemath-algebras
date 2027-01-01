@@ -342,3 +342,55 @@ fn scratch_lengths_are_sufficient_and_necessary() {
     check(&id, &[1.0, 0.0, 0.0, 0.0]);
     assert!(cov.iter().all(|v| v.to_bits() == 0));
 }
+
+// Given the repair record, when its dispositions are checked, then every
+// formerly unchecked statement has evidence and the added guides resolve.
+#[test]
+fn repair_documentation_is_accounted_for() {
+    let report = include_str!("../../docs/sverif/report.md");
+    let followups = include_str!("../../docs/sverif/followups.md");
+    for prefix in [
+        "D2.28", "D2.29", "D2.30", "D2.31", "D2.32", "D2.33", "D2.34", "D2.35", "D3.20", "D3.21",
+        "D3.22", "D3.23", "D3.24", "D3.25", "D4.26", "D4.27", "D4.28", "D4.29", "D5.15", "D5.16",
+        "D6.9", "D6.10", "D6.11", "D7.9",
+    ] {
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{prefix}` |")))
+            .unwrap();
+        assert!(!row.contains("SKIPPED"), "{row}");
+        assert!(followups.contains(prefix), "missing followup {prefix}");
+    }
+    assert!(followups.contains("F5 — repaired"));
+    assert!(followups.contains("F6 — repaired"));
+    let index = include_str!("../../docs/guide/index.md");
+    for name in [
+        "rotation",
+        "integral",
+        "uncertainty",
+        "interval",
+        "expression",
+        "big",
+        "large",
+        "fast",
+        "octonion_symmetry",
+        "zero_divisors",
+    ] {
+        assert!(index.contains(&format!("`{name}`:")), "{name}");
+    }
+    for page in [
+        "rotation.md",
+        "methods/ratio.md",
+        "expansion/algebraic-number-coefficients.md",
+        "methods/integral.md",
+        "methods/uncertainty.md",
+        "methods/interval.md",
+        "methods/expression.md",
+        "methods/large.md",
+        "methods/fast.md",
+        "methods/octonion_symmetry.md",
+        "methods/zero_divisors.md",
+    ] {
+        assert!(std::path::Path::new("docs").join(page).is_file(), "{page}");
+    }
+}
