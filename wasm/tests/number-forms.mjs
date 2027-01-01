@@ -17,12 +17,12 @@ const samples = new Map();
 const groups = { TABLE: 'f64', OCTONION_TABLE: 'octonion', DIVISION_TABLE: 'division', BRACKET_TABLE: 'bracket', LARGE_TABLE: 'large' };
 const traced = { ...m };
 for (const [table, group] of Object.entries(groups)) {
-  traced[group] = new Proxy(m[group], {
+  traced[group] = new Proxy({}, {
     get(target, member) {
-      const fn = target[member];
+      const fn = m[group][member];
       if (typeof fn !== 'function') return fn;
       return (...args) => {
-        const result = fn.apply(target, args);
+        const result = fn.apply(m[group], args);
         samples.set(`${table}:${String(member)}`, args);
         return result;
       };
