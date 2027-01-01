@@ -2,6 +2,7 @@
 """The f32 and ratio forms: each form of each function, the coverage of the list, the edge cases."""
 
 import csv
+import inspect
 import ctypes as ct
 import re
 from fractions import Fraction
@@ -17,7 +18,9 @@ np = pytest.importorskip("numpy")
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open() as _handle:
     ROWS = list(csv.DictReader(_handle, delimiter="\t"))
-BY_NAME = {row["function"]: row for row in ROWS}
+BY_NAME = {row["function"]: row for row in ROWS} | {
+    row["function"][:-2]: row for row in ROWS if row["function"].endswith("_u")
+}
 SIGNATURES = {"COMPLEX": [-1], "DUAL": [0], "QUATERNION": [-1, -1]}
 
 
@@ -26,6 +29,7 @@ def example(name: str, spec: str) -> list:
     text = BY_NAME[name]["example"]
     if text:
         args = []
+        text = re.sub(r"\[([-\d.e_a-z]+); (\d+)\]", lambda m: "[" + ", ".join([m[1]] * int(m[2])) + "]", text)
         for part in re.findall(r"&mut \[[^\]]*\]|&Signature::\w+|&\[[^\]]*\]|[-\d.e_a-z]+", text):
             if part.startswith("&mut") or part == "()":
                 continue
@@ -63,7 +67,7 @@ def fixed_out(spec: str, args: list) -> list | None:
 def run(function: object, args: list, out: list | None) -> object:
     """Call with an output list when the plain function takes one; return what it gives."""
     try:
-        if out is not None and "out" in function.__signature__.parameters:
+        if out is not None and "out" in inspect.signature(function).parameters:
             buffer = list(out)
             function(*args, buffer)
             return buffer

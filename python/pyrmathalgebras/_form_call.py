@@ -124,8 +124,8 @@ def _native_call(cname: str, form: str, params: list, values: dict) -> tuple[lis
             if kind == "A":
                 cargs.append(len(data))
         elif kind == "R":
-            cargs.append(scalar(*_as_ratio(values[name], name)) if form == "ratio"
-                         else _real(_flat(values[name])[0], form, name))
+            one = _flat(values[name])[0]
+            cargs.append(_ratio(one, name) if form == "ratio" else scalar(_real(one, form, name)))
         elif kind == "B":
             cell = ct.c_int32()
             outputs.append((name, kind, cell))
