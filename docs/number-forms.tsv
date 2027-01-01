@@ -1,0 +1,159 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cd	basis_product	-	-	-	-	-			no real number
+cd	basis_sign	-	-	-	-	-			no real number
+cd	mul	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+cd	conj	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+cd	norm	yes	native	yes	rounded	yes		&Signature::COMPLEX, &[2.0, 0.5]	
+division	inverse	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+division	div_right	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+division	div_left	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+division	commutator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+division	associator	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+division	moufang_left	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+division	moufang_right	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+division	moufang_middle	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &[1.0, 0.5], &[0.5, 1.0], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+division	inverse_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+division	div_right_exact	-	-	-	-	-			no real number
+division	div_left_exact	-	-	-	-	-			no real number
+dual	dual_sin	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_cos	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_tan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_sinh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_cosh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_tanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_atan	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_sqrt	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_powf	yes	native	yes	rounded	yes		&[4.0_f64, 1.0], 2.0	ratio: only the exponent is converted; the fixed array keeps f64
+dual	dual_asin	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_acos	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_asinh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_acosh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_atanh	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_exp_m1	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+dual	dual_ln_1p	yes	native	-	-	-			ratio: fixed arrays are not converted by the generator; uncertain: to do
+exact	fraction	-	-	-	-	-			no real number
+exact	fraction_inverse	-	-	-	-	-			no real number
+exact_scalar	mul_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+exact_scalar	conj_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+exact_scalar	norm_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+exact_scalar	associator_exact	yes	native	-	-	-			ratio: generated conversion uses f64, which does not implement ExactScalar; exact coefficients already accept Fraction and integers; uncertain: to do
+exp_log	exp	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+exp_log	ln	yes	native	yes	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers
+exp_log	powf	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], 2.0, &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+exp_log	sin	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+exp_log	cos	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+exp_log	sinh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+exp_log	cosh	yes	native	-	-	-		&Signature::COMPLEX, &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+expression	check_expression	-	-	-	-	-			no real number
+expression	evaluate	-	-	yes	-	-			no real number
+expression	left_bracketing	-	-	-	-	-			no real number
+expression	right_bracketing	-	-	-	-	-			no real number
+expression	balanced_bracketing	-	-	-	-	-			no real number
+expression	bracketing_count	-	-	-	-	-			no real number
+expression	next_bracketing	-	-	-	-	-			no real number
+expression	write_expression	-	-	-	-	-			no real number
+expression	parse_expression	-	-	-	-	-			no real number
+fast	quaternion_mul	yes	native	-	-	-		&[1.0; 4], &[0.5; 4], &mut [0.0; 4]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+fast	octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+fast	split_octonion_mul	yes	native	-	-	-		&[1.0; 8], &[0.5; 8], &mut [0.0; 8]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+fast	split_octonion_mul_28	-	-	-	-	-			no real number
+fast	split_octonion_mul_28_counted	-	-	-	-	-			no real number
+integral	is_hurwitz	-	-	-	-	-			no real number
+integral	is_integral_octonion	-	-	-	-	-			no real number
+integral	hurwitz_mul	-	-	-	-	-			no real number
+integral	hurwitz_norm	-	-	-	-	-			no real number
+integral	integral_octonion_mul	-	-	-	-	-			no real number
+integral	octonion_norm	-	-	-	-	-			no real number
+integral	hurwitz_count	-	-	-	-	-			no real number
+integral	octonion_count	-	-	-	-	-			no real number
+integral	hurwitz_for_each	yes	-	-	-	-			f32, ratio, uncertain: enumerates integer lattice points through a callback
+integral	octonion_for_each	yes	-	-	-	-			f32, ratio, uncertain: enumerates integer lattice points through a callback
+integral	hurwitz_unit	-	-	-	-	-			no real number
+integral	octonion_unit	-	-	-	-	-			no real number
+integral	hurwitz_nearest	yes	-	-	-	-			f32, ratio: fixed arrays are not converted by the generator; uncertain: nearest lattice point is discrete
+integral	hurwitz_nearest_exact	-	-	-	-	-			no real number
+integral	octonion_nearest	yes	-	-	-	-			f32, ratio: fixed arrays are not converted by the generator; uncertain: nearest lattice point is discrete
+integral	octonion_nearest_exact	-	-	-	-	-			no real number
+integral	hurwitz_div_rem_right	-	-	-	-	-			no real number
+integral	hurwitz_div_rem_left	-	-	-	-	-			no real number
+integral	octonion_div_rem_right	-	-	-	-	-			no real number
+integral	octonion_div_rem_left	-	-	-	-	-			no real number
+interval	mul_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+interval	conj_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+interval	norm_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+interval	inverse_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+interval	associator_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+interval	evaluate_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+interval	product_all_orders_interval	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+interval	is_zero	yes	native	-	-	-			ratio: coefficients are intervals, not scalar real numbers; uncertain: interval bounds already describe uncertainty
+large	large_work_len	-	-	-	-	-			no real number
+large	mul_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+large	mul_large_fast	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2], &mut [0.0; 64]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+large	mul_large_direct	yes	native	-	-	-		&[-1], &[2.0, 0.5], &[1.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+large	conj_large	yes	native	-	-	-		&[-1], &[2.0, 0.5], &mut [0.0; 2]	ratio: generated tests fail -D warnings with unused f32 output buffers; uncertain: to do
+large	norm_large	yes	native	-	rounded	yes		&[-1], &[2.0, 0.5]	uncertain: to do
+large	large_fast_multiplication_count	-	-	-	-	-			no real number
+large	large_multiplication_count	-	-	-	-	-			no real number
+matrix	left_mul_matrix	yes	native	-	-	-		&Signature::COMPLEX, &[1.0, 2.0], &mut [0.0; 4]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+matrix	right_mul_matrix	yes	native	-	-	-		&Signature::DUAL, &[1.0, 2.0], &mut [0.0; 4]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+matrix	cross7	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+matrix	two_term_zero_divisors	-	-	-	-	-			no real number
+matrix	is_zero_divisor_pair	yes	native	-	rounded	yes		&Signature::COMPLEX, &[1.0, 0.0], &[0.0, 1.0]	uncertain: a discrete predicate or classification has no covariance result
+matrix	zero_divisor_quartic	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: to do
+matrix	left_determinant	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: to do
+matrix	is_zero_divisor	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: a discrete predicate or classification has no covariance result
+matrix	is_zero_divisor_float	yes	native	-	rounded	yes		&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: a discrete predicate or classification has no covariance result
+matrix	annihilator	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: kernel dimension and choice of basis are discontinuous
+matrix	annihilator_float	yes	native	-	rounded	yes		&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [[0.0; 16]; 4]	uncertain: kernel dimension and choice of basis are discontinuous
+matrix	zero_divisor_planes	-	-	-	-	-			no real number
+octonion_symmetry	derivation_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+octonion_symmetry	is_derivation	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: a discrete predicate or classification has no covariance result
+octonion_symmetry	derivation_defect	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+octonion_symmetry	is_automorphism	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: a discrete predicate or classification has no covariance result
+octonion_symmetry	automorphism_defect	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+octonion_symmetry	derivation_basis	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+octonion_symmetry	automorphism_from_triple	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+octonion_symmetry	automorphism_from_triple_float	yes	native	-	rounded	yes		&[[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]], 1e-12	uncertain: to do
+octonion_symmetry	exp_derivation	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+octonion_symmetry	triality_matrices	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+octonion_symmetry	triality_identity_holds	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: a discrete predicate or classification has no covariance result
+properties	is_commutative	-	-	-	-	-			no real number
+properties	is_associative	-	-	-	-	-			no real number
+properties	is_alternative	-	-	-	-	-			no real number
+properties	is_flexible	-	-	-	-	-			no real number
+properties	is_composition	-	-	-	-	-			no real number
+rotation	rotate	yes	native	yes	-	-			ratio: generator does not convert fixed arrays or matrix aliases
+rotation	rotation_to_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	rotation_from_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	from_axis_angle	yes	native	yes	rounded	yes		&[0.0_f64, 0.0, 1.0], 0.5	
+rotation	to_axis_angle	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	from_rotation_vector	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	to_rotation_vector	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	from_euler	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	to_euler	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	angle_between	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+rotation	slerp	yes	native	yes	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0], 0.5	
+rotation	mean_rotation	yes	native	-	rounded	yes		&[[1.0_f64, 0.0, 0.0, 0.0]], &[1.0]	uncertain: to do
+rotation	compose_u	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: already takes covariance and returns propagated covariance
+rotation	inverse_rotation_u	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: already takes covariance and returns propagated covariance
+split_complex	split_polar	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_complex	split_from_polar	yes	native	yes	rounded	yes		3.0_f64, 0.0	
+split_complex	to_null_basis	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_complex	from_null_basis	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_complex	split_sqrt	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_complex	split_sin	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_complex	split_cos	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_quaternion	split_quaternion_to_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_quaternion	split_quaternion_from_matrix	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: to do
+split_quaternion	split_quaternion_kind	yes	native	-	-	-			ratio: generator does not convert fixed arrays or matrix aliases; uncertain: a discrete predicate or classification has no covariance result
+uncertainty	std_devs	yes	native	-	-	-		&[4.0, 0.0, 0.0, 9.0], 2, &mut [0.0; 2]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+uncertainty	evaluate_u_work_len	-	-	-	-	-			no real number
+zero_divisors	zero_divisor_work_len	-	-	-	-	-			no real number
+zero_divisors	is_zero_divisor_in	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: a discrete predicate or classification has no covariance result
+zero_divisors	annihilator_in	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: kernel dimension and choice of basis are discontinuous
+zero_divisors	is_zero_divisor_float_in	yes	native	-	-	-		&Signature::COMPLEX, Side::Left, &[1.0, 0.0], &mut [0.0; 4]	uncertain: a discrete predicate or classification has no covariance result; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+zero_divisors	annihilator_float_in	yes	native	-	-	-		&Signature::COMPLEX, Side::Right, &[0.0, 0.0], &mut [0.0; 4], &mut [0.0; 4]	uncertain: kernel dimension and choice of basis are discontinuous; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+zero_divisors	two_term_zero_divisor_count	-	-	-	-	-			no real number
+zero_divisors	two_term_zero_divisor_planes	-	-	-	-	-			no real number
+zero_divisors	annihilator_angles	yes	native	-	-	-		&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [0.0; 4]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+zero_divisors	zero_divisor_from_octonions	yes	native	-	-	-		&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [0.0; 16]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors

@@ -344,3 +344,8 @@ pub fn split_cos<T: Float>(z: &[T; 2]) -> Result<[T; 2], Error> {
         fit(fit(a.sin().checked_mul(b.sin()))?.checked_neg())?,
     ])
 }
+
+#[rustfmt::skip]
+#[path = "generated/split_complex.rs"]
+mod forms;
+pub use forms::*;

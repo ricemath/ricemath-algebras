@@ -108,21 +108,24 @@ class CheckTest(unittest.TestCase):
         assert r.returncode == 0, r.stderr
         assert "2 of 2" in r.stdout
 
-    def test_generated_forms_inherit_plain_citations(self) -> None:
-        """Generated forms need no duplicate entry; handwritten forms still do."""
-        sample(self.root)
-        generated = self.root / "src/generated/m.rs"
-        generated.parent.mkdir()
-        generated.write_text("pub fn one_ratio() {}\npub fn one_f32() {}\n", encoding="utf-8")
-        assert run(self.root, "--check").returncode == 0
-        assert "src/generated/m.rs" not in TOOL.outputs(TOOL.Register(self.root))
-        (self.root / "src/handwritten.rs").write_text("pub fn one_ratio() {}\n", encoding="utf-8")
-        self.fails("one_ratio: no entry")
-
     def test_function_without_entry_fails_and_is_named(self) -> None:
         """Case: function without entry fails and is named."""
         sample(self.root, funcs=FUNCS)
         self.fails("two: no entry")
+
+    def test_generated_forms_inherit_plain_citations(self) -> None:
+        """Generated forms are skipped, while handwritten suffixes still need citations."""
+        sample(self.root)
+        generated = self.root / "src/generated/m.rs"
+        generated.parent.mkdir()
+        text = "pub fn one_ratio() {}\npub fn one_f32() {}\n"
+        generated.write_text(text, encoding="utf-8")
+        assert run(self.root, "--check").returncode == 0
+        assert "src/generated/m.rs" not in TOOL.outputs(TOOL.Register(self.root))
+        assert generated.read_text(encoding="utf-8") == text
+        handwritten = self.root / "src/extra.rs"
+        handwritten.write_text(text, encoding="utf-8")
+        self.fails("one_ratio: no entry", "one_f32: no entry")
 
     def test_gap_name_not_in_first_gaps_fails(self) -> None:
         """Case: gap name not in first gaps fails."""

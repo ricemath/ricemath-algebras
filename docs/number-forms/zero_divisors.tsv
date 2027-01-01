@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+zero_divisor_work_len	-	-	-	-	-			no real number
+is_zero_divisor_in	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: a discrete predicate or classification has no covariance result
+annihilator_in	yes	-	-	-	-			f32: ExactScalar excludes floats; ratio: generated conversion to f64 cannot call ExactScalar; use the native Fraction or integer form; uncertain: kernel dimension and choice of basis are discontinuous
+is_zero_divisor_float_in	yes	native	-	-	-		&Signature::COMPLEX, Side::Left, &[1.0, 0.0], &mut [0.0; 4]	uncertain: a discrete predicate or classification has no covariance result; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+annihilator_float_in	yes	native	-	-	-		&Signature::COMPLEX, Side::Right, &[0.0, 0.0], &mut [0.0; 4], &mut [0.0; 4]	uncertain: kernel dimension and choice of basis are discontinuous; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+two_term_zero_divisor_count	-	-	-	-	-			no real number
+two_term_zero_divisor_planes	-	-	-	-	-			no real number
+annihilator_angles	yes	native	-	-	-		&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [0.0; 4]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors
+zero_divisor_from_octonions	yes	native	-	-	-		&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [0.0; 16]	uncertain: to do; ratio: generated output-buffer tests declare unused f32 buffers and fail warnings-as-errors

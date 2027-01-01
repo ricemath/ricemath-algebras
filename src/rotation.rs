@@ -878,3 +878,8 @@ pub fn inverse_rotation_u<T: Float>(
         propagate(&rotation_to_matrix(&inverse)?, covariance_q)?,
     ))
 }
+
+#[rustfmt::skip]
+#[path = "generated/rotation.rs"]
+mod forms;
+pub use forms::*;
