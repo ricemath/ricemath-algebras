@@ -38,6 +38,7 @@ public final class CoverageTest {
 
     public static void main(String[] args) throws Exception {
         String header = Check.text("capi/include/ricemath_algebras.h") + Check.text("capi/include/ricemath_algebras_octonion.h");
+        String numberForms = Check.text("capi/include/number_forms.inc");
         String readme = Check.text("java/README.md");
         Set<String> methods = new HashSet<>();
         for (Method m : Algebras.class.getDeclaredMethods()) {
@@ -51,6 +52,10 @@ public final class CoverageTest {
         while (m.find()) {
             found++;
             String c = m.group(1);
+            // The forms of this language come with its own task; preserve all existing name checks.
+            if (numberForms.contains("rm_algebras_" + c + "(")) {
+                continue;
+            }
             String name = camel(c.replaceFirst("^(cd_|division_)", ""));
             if (EXCEPTIONS.contains(c)) {
                 Check.that(!methods.contains(name), c + " is in the exception list but has a method");

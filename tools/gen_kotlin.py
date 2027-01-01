@@ -235,8 +235,10 @@ def tsv_text(wrapped: set[str]) -> str:
     """Return the lines of the C functions that no wrapper calls."""
     rows = ["function\treason"]
     for c_name in header_names():
-        if java_name(c_name) not in wrapped:
-            short = c_name.removeprefix("rm_algebras_")
+        short = c_name.removeprefix("rm_algebras_")
+        if c_name + "(" in (ROOT / "capi/include/number_forms.inc").read_text():
+            rows.append(f"{c_name}\tthe forms of this language come with its own task")
+        elif java_name(c_name) not in wrapped:
             rows.append(f"{c_name}\t{REASONS.get(short, DEFAULT_REASON)}")
     return "\n".join(rows) + "\n"
 
@@ -293,6 +295,8 @@ def table_rows(groups: dict[str, list[Method]]) -> list[str]:
     """Return one table line for each function; the float form shares the line."""
     by_java: dict[str, str] = {}
     for c_name in header_names():
+        if c_name + "(" in (ROOT / "capi/include/number_forms.inc").read_text():
+            continue
         by_java.setdefault(java_name(c_name), c_name)
     rows = ["| Function | C function | Inputs | Result | Forms |", "|---|---|---|---|---|"]
     for name, group in groups.items():

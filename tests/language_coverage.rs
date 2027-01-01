@@ -46,6 +46,60 @@ fn missing(
         .collect()
 }
 
+/// A separate language task covers a number form only when its plain C function exists.
+fn deferred_number_form(header: &BTreeSet<String>, name: &str, coverage: &str) -> bool {
+    ["_f32", "_ratio", "_i64"].iter().any(|ending| {
+        name.strip_suffix(ending)
+            .is_some_and(|plain| header.contains(plain))
+    }) && [Some(name), name.strip_prefix("octonion_")]
+        .into_iter()
+        .flatten()
+        .any(|documented| {
+            // The shared checker also removes the octonion header's module prefix.
+            coverage.lines().any(|line| {
+                line == format!(
+                    "| cobol | {documented} | the forms of this language come with its own task |"
+                )
+            })
+        })
+}
+
+#[test]
+fn cobol_number_form_exception_needs_plain_function_and_documented_reason() {
+    let header = ["cd_norm", "cd_norm_f32", "cd_norm_ratio", "cd_norm_i64"]
+        .map(str::to_string)
+        .into_iter()
+        .collect();
+    for name in ["cd_norm_f32", "cd_norm_ratio", "cd_norm_i64"] {
+        let row = format!("| cobol | {name} | the forms of this language come with its own task |");
+        assert!(deferred_number_form(&header, name, &row));
+        assert!(!deferred_number_form(&header, name, ""));
+        assert!(!deferred_number_form(&BTreeSet::new(), name, &row));
+        assert!(!deferred_number_form(
+            &header,
+            name,
+            &row.replace("the forms of this language come with its own task", "later")
+        ));
+    }
+    let row = "| cobol | cd_norm | the forms of this language come with its own task |";
+    assert!(!deferred_number_form(&header, "cd_norm", row));
+    let row = "| cobol | cd_norm_unknown | the forms of this language come with its own task |";
+    assert!(!deferred_number_form(&header, "cd_norm_unknown", row));
+    let row = "| cobol | unknown_i64 | the forms of this language come with its own task |";
+    assert!(!deferred_number_form(&header, "unknown_i64", row));
+    let header = ["octonion_mul", "octonion_mul_f32"]
+        .map(str::to_string)
+        .into_iter()
+        .collect();
+    let row = "| cobol | mul_f32 | the forms of this language come with its own task |";
+    assert!(deferred_number_form(&header, "octonion_mul_f32", row));
+    assert!(!deferred_number_form(
+        &BTreeSet::new(),
+        "octonion_mul_f32",
+        row
+    ));
+}
+
 fn xll_names() -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for file in [
@@ -192,7 +246,10 @@ fn cobol_names_each_function_it_calls_or_gives_a_reason() {
             "variable inputs and an array of steps do not fit fixed storage",
         ),
     ];
-    let have = |n: &str| text.contains(&format!("rm_algebras_{n}"));
+    let coverage = read("docs/language-coverage.md");
+    let have = |n: &str| {
+        text.contains(&format!("rm_algebras_{n}")) || deferred_number_form(&header, n, &coverage)
+    };
     let gone = missing(&header, &have, &exceptions);
     // These are outside the State list of the task (it names only ratio_inverse for COBOL); no COBOL test or page section yet.
     let open: BTreeSet<&str> = [

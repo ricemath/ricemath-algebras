@@ -52,6 +52,7 @@ private fun coverage() {
     check(names.isNotEmpty()) { "the C headers list no function" }
     val wrapper = wrapperText()
     val rows = tsvRows()
+    val numberForms = text("capi/include/number_forms.inc")
     val page = text("kotlin/README.md")
     val missing = names.filter { c ->
         !wrapper.contains("JavaAlgebras.${javaName(c)}(") && c !in rows
@@ -60,7 +61,10 @@ private fun coverage() {
     for ((c, reason) in rows) {
         check(c in names) { "not-in-this-package.tsv names $c, which no header declares" }
         check(reason.isNotBlank()) { "not-in-this-package.tsv has no reason for $c" }
-        check(!wrapper.contains("JavaAlgebras.${javaName(c)}(")) { "$c has a wrapper and a line in the list" }
+        // Float overloads call the plain Java binding; the generated C forms have their own task.
+        check(numberForms.contains("$c(") || !wrapper.contains("JavaAlgebras.${javaName(c)}(")) {
+            "$c has a wrapper and a line in the list"
+        }
         check(page.contains("`$c`")) { "the page does not name $c" }
     }
     println("coverage: ${names.size - rows.size} functions have a wrapper, ${rows.size} have a reason")

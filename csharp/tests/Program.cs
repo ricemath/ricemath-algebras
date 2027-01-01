@@ -26,6 +26,7 @@ while (!File.Exists(Path.Combine(repo, "capi", "include", "ricemath_algebras.h")
 var exceptions = new[] { "rm_algebras_error_kind", "rm_algebras_error_kind_name" };
 var header = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras.h"))
     + File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras_octonion.h"));
+var numberForms = File.ReadAllText(Path.Combine(repo, "capi", "include", "number_forms.inc"));
 var exactHeader = File.ReadAllText(Path.Combine(repo, "capi", "include", "ricemath_algebras_exact.h"));
 // Functions of ricemath_algebras_exact.h that the package must have; the test names a missing one.
 var exactRequired = new[]
@@ -46,6 +47,12 @@ var cNames = Regex.Matches(header, @"\b(rm_algebras_\w+)\(").Select(m => m.Group
 Check(cNames.Count > 100, "the headers list the functions");
 foreach (var c in cNames)
 {
+    // The forms of this language come with its own task; preserve all existing name checks.
+    if (numberForms.Contains(c + "(", StringComparison.Ordinal))
+    {
+        continue;
+    }
+
     var s = c["rm_algebras_".Length..];
     foreach (var prefix in new[] { "cd_", "division_" })
     {

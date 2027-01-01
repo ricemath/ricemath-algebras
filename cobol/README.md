@@ -1541,3 +1541,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## Number types
+
+The C functions ending in `_f32`, `_ratio`, and `_i64` have no COBOL adapters yet.
+The forms of this language come with its own task.
+The per-function reasons are in [the language coverage table](../docs/language-coverage.md).
+The existing COBOL calls keep their current number types.
