@@ -2798,7 +2798,7 @@ true
 
 ## Number types
 
-For each function, `name` takes `f64`. Where listed, `name_f32` takes `f32` and rounds once after its calculation; a function marked `native` accepts `f32` directly through `name`. `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios when those forms are listed. A ratio result is exact when the `ratio` column says `exact`; otherwise each ratio is converted once to `f64`. An integer that `f64` cannot represent exactly, such as `9_007_199_254_740_993_i64`, is an error instead of being rounded. The complete list is in `docs/number-forms.tsv`.
+For each function with real inputs, `name` takes `f64`. Where listed, `name_f32` takes `f32` and rounds once after its calculation; a function marked `native` accepts `f32` directly through `name`. `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios when those forms are listed. A ratio result is exact when the `ratio` column says `exact`; otherwise each ratio is converted once to `f64`. An integer that `f64` cannot represent exactly, such as `9_007_199_254_740_993_i64`, is an error instead of being rounded. The complete list is in `docs/number-forms.tsv`.
 
 For example, `split_from_polar(3.0_f64, 0.0_f64)` gives `[3.0, 0.0]`; `split_from_polar(3.0_f32, 0.0_f32)` gives `[3.0, 0.0]`; `norm_u` on `[3.0]` with standard deviation `[0.0]` gives `9.0`; and `split_from_polar_ratio(3_i32, 0_i32)` gives `[3.0, 0.0]`.
 
