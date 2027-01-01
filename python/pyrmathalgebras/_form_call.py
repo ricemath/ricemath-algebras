@@ -16,7 +16,7 @@ from fractions import Fraction
 from inspect import Signature, signature
 from typing import Any
 
-from ._errors import InvalidInputError, check
+from ._errors import AlgebrasError, InvalidInputError, check
 from ._forms import FORMS
 from ._native import LIB, ErrorDetail
 
@@ -224,8 +224,8 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
                 bound[n] = convert(bound[n], limit, n)
         return plain(**bound) if sig else plain(*bound.values())
 
-    @functools.wraps(plain)
-    def call(*args: object, **kwargs: object) -> object:
+    def invoke(*args: object, **kwargs: object) -> object:
+        """Dispatch a call, retaining the ctypes error details until the backend is known."""
         bound = (
             dict(sig.bind(*args, **kwargs).arguments)
             if sig
@@ -247,6 +247,19 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
 
         outputs, _ = _native_call(cname, form, params, bound, probe)
         return render(outputs, form, bound)
+
+    @functools.wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return invoke(*args, **kwargs)
+        except AlgebrasError as error:
+            backend = sys.modules.get(plain.__module__)
+            error_type = getattr(backend, type(error).__name__, type(error))
+            if error_type is type(error):
+                raise
+            translated = error_type(*error.args)
+            vars(translated).update(vars(error))
+            raise translated from error
 
     call.__annotations__ = {
         key: (

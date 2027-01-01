@@ -147,6 +147,20 @@ def test_slice_inputs_use_the_buffer_protocol(native: ModuleType) -> None:
             same(mine[:2], outcome(getattr(ctypes_layer, name), [pair])[:2], name)
 
 
+@pytest.mark.parametrize("values", [[2**53 + 1, 1.5], [2**53 + 1, 1]])
+def test_form_errors_use_the_native_exception_classes(native: ModuleType, values: list) -> None:
+    """Given native dispatch, when conversion fails, then its public error retains every field."""
+    plain = inspect.unwrap(ctypes_layer.norm)
+    wrapped = _form_call.dispatch("norm", native.norm)
+    with pytest.raises(_errors.AlgebrasError) as expected:
+        _form_call.dispatch("norm", plain)([-1], values)
+    with pytest.raises(native.AlgebrasError) as actual:
+        wrapped([-1], values)
+    same(type(actual.value).__name__, type(expected.value).__name__)
+    same(actual.value.args, expected.value.args)
+    same(vars(actual.value), vars(expected.value))
+
+
 def test_bad_buffers_raise_the_same_errors(native: ModuleType) -> None:
     """Given empty, wrongly typed and non-contiguous buffers, then the outcomes are equal."""
     eight = array("d", [0.5 + k for k in range(8)])
