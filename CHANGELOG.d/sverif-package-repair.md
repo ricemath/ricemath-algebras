@@ -1,0 +1,1 @@
+- Move audit documentation and oracle-generator regressions to the repository-only test target. Packaged verifier tests now compile without followups.md and run without Python or repository tools; both repository checks remain in the gate.

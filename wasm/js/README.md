@@ -2283,31 +2283,90 @@ Prints:
 
 ## Number types
 
-- `Numbers` is declared as `ReadonlyArray<number> | ArrayLike<number>`. At runtime, pass arrays (including `readonly number[]`) or numeric typed arrays. A plain object with only numeric keys and `length` is not accepted.
-- `Element` is `ReadonlyArray<number>`. All element results are frozen copies.
-- Every number is a JavaScript number (a 64-bit float). The package has no single-precision (32-bit) functions and no 64-bit integer functions.
-- A dual number is `[value, slope]` as input and `{ value, derivative }` as result.
-- An element has exactly as many numbers as the algebra has parts: `2 ** sig.length`, at most 64.
-- TypeScript types: `Numbers` (an array or typed array of numbers) for inputs; `Element` (a read-only array of numbers), `Dual`, `BasisProduct` and `ZeroDivisors` for results.
-- NaN and infinity are not valid inputs.
+Plain functions take JavaScript `number` values. The `F32` ending rounds every real input
+with `Math.fround` and rounds each real result to single precision. Arithmetic uses the
+existing WebAssembly function. Signatures, orders and other integer controls keep their types.
+A result or input outside the finite single-precision range is an error.
 
-This complete TypeScript program uses the packaged declarations. All the JavaScript examples above also use the TypeScript API.
+The `Ratio` ending accepts a `bigint` or `{ num, den }` with bigint parts for each real
+input. Lists may mix these two forms. Both parts must fit a signed 64-bit integer;
+a zero denominator is an error. These forms currently have rounded results, returned in
+the same shape as the plain function. An integer such as `2n ** 53n + 1n` that cannot be
+represented exactly by the number wire is an error. An exact ratio result, when present
+in the shared index, requires a ratio output adapter; none are marked exact today.
+Use bigint inputs to the Ratio form for integer arithmetic inputs; no separate I64
+ending is needed. No library allocation is introduced: the wrapper converts JavaScript
+arrays before calling the existing numeric wire.
 
-```ts
-import { load } from '@ricemath/algebras';
-import type { Numbers, Dual } from '@ricemath/algebras';
-
-const m = await load();
-const input: Numbers = new Float64Array([0.5, 1]);
-const result: Dual = m.f64.dualSin(input);
-console.log(result.value, result.derivative);
+```js
+console.log(m.f64.cdNorm([-1], [2, 0.5]));
+console.log(m.f64.cdNormF32([-1], [2, 0.5]));
+console.log(m.f64.cdNormRatio([-1], [2n, { num: 1n, den: 2n }]));
+console.log(m.f64.cdNormRatio([-1], [2n, 0n]));
 ```
 
 Prints:
 
 ```text
-0.479425538604203 0.8775825618903728
+4.25
+4.25
+4.25
+4
 ```
+
+```ts
+import { load } from '@ricemath/algebras';
+import type { RatioInputs } from '@ricemath/algebras';
+const m = await load();
+const input: RatioInputs = [2n, { num: 1n, den: 2n }];
+console.log(m.f64.cdNormRatio([-1], input), m.f64.cdNormF32([-1], [2, 0.5]));
+```
+
+Prints:
+
+```text
+4.25 4.25
+```
+
+`Numbers` accepts arrays (including `readonly number[]`) and numeric typed arrays;
+`RatioInputs` accepts arrays of
+`RatioInput`. Element results are frozen copies. Dual inputs are `[value, slope]`;
+results are `{ value, derivative }`. NaN and infinity are invalid.
+Forms marked `-` in the shared index are absent. The additional exceptions are:
+
+| Function | Form | Reason |
+| --- | --- | --- |
+| `division::inverse_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::mul_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::conj_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::norm_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `exact_scalar::associator_exact` | `f32` | The exact coefficient wire uses numerator and denominator lists, not real inputs. |
+| `fast::quaternion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `fast::octonion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `fast::split_octonion_mul` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `interval::mul_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::conj_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::norm_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::inverse_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::associator_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::evaluate_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::product_all_orders_interval` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `interval::is_zero` | `f32` | Interval endpoints and guaranteed bounds need interval-specific conversion. |
+| `matrix::is_zero_divisor_float` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `matrix::is_zero_divisor_float` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `matrix::annihilator_float` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `matrix::annihilator_float` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `rotation::rotate` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::rotation_to_matrix` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::from_axis_angle` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::from_axis_angle` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `rotation::angle_between` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::slerp` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::slerp` | `ratio` | This function has no member in the present JavaScript wire tables. |
+| `rotation::compose_u` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `rotation::inverse_rotation_u` | `f32` | This function has no member in the present JavaScript wire tables. |
+| `uncertainty::std_devs` | `f32` | This function has no member in the present JavaScript wire tables. |
+
 
 ## Accuracy
 
@@ -2327,22 +2386,6 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
-
-**Large-dimension products.**
-
-The object `m.large` has calls for elements with 2 to 4096 parts: `largeWorkLen`, `mulLarge`, `mulLargeFast`, `mulLargeDirect`, `conjLarge`, `normLarge`, `largeFastMultiplicationCount` and `largeMultiplicationCount`. The first argument of a product is `gammas`, a list of 1 to 12 signs (-1 or 1); an element has 2 to the power of that count in numbers. `mulLarge` multiplies in about N log N steps. All numbers are `number` values; the exact `i64` form of the Rust functions is not offered here, because a wire slot is a double. A bad `gammas`, a wrong length or a value that is not finite throws `AlgebrasError` with the kind `invalid_input`; a result that is too big gives `no_value`.
-
-```js
-console.log(m.large.mulLarge([-1, -1], [3, 9, -7, 4], [-8, -7, 2, -2]));
-console.log(m.large.normLarge([-1], [-2, -8]), m.large.largeFastMultiplicationCount([-1, -1, -1, -1]));
-```
-
-Prints:
-
-```text
-[ 61, -87, 52, -69 ]
-68 178
-```
 - The module ABI and the full function list are in https://github.com/ricemath/ricemath-algebras/blob/main/docs/wasm.md
 - The wrapper computes no numeric result. It reads the packaged module with a dynamic Node import or a browser fetch. It gets function numbers from the module and copies results before the next call.
 - Views of the WebAssembly memory are made again after each export call, because memory can grow.

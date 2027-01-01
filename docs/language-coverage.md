@@ -1108,94 +1108,23 @@ finished functions.
 | r | triality_identity_holds_f32 | the forms of this language come with its own task |
 | r | triality_matrices_f32 | the forms of this language come with its own task |
 | r | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
-| wasm | angle_between_f32 | the forms of this language come with its own task |
-| wasm | annihilator_angles_f32 | the forms of this language come with its own task |
-| wasm | automorphism_defect_f32 | the forms of this language come with its own task |
-| wasm | automorphism_from_triple_f32 | the forms of this language come with its own task |
-| wasm | automorphism_from_triple_float_f32 | the forms of this language come with its own task |
-| wasm | automorphism_from_triple_float_i64 | the forms of this language come with its own task |
-| wasm | automorphism_from_triple_float_ratio | the forms of this language come with its own task |
-| wasm | cd_conj_f32 | the forms of this language come with its own task |
-| wasm | cd_mul_f32 | the forms of this language come with its own task |
-| wasm | cd_norm_f32 | the forms of this language come with its own task |
-| wasm | cd_norm_i64 | the forms of this language come with its own task |
-| wasm | cd_norm_ratio | the forms of this language come with its own task |
-| wasm | compose_u_f32 | the forms of this language come with its own task |
-| wasm | cos_f32 | the forms of this language come with its own task |
-| wasm | cosh_f32 | the forms of this language come with its own task |
-| wasm | cross7_f32 | the forms of this language come with its own task |
-| wasm | derivation_basis_f32 | the forms of this language come with its own task |
-| wasm | derivation_defect_f32 | the forms of this language come with its own task |
-| wasm | derivation_matrix_f32 | the forms of this language come with its own task |
-| wasm | division_associator_f32 | the forms of this language come with its own task |
-| wasm | division_commutator_f32 | the forms of this language come with its own task |
-| wasm | division_div_left_f32 | the forms of this language come with its own task |
-| wasm | division_div_right_f32 | the forms of this language come with its own task |
-| wasm | division_inverse_f32 | the forms of this language come with its own task |
-| wasm | division_moufang_left_f32 | the forms of this language come with its own task |
-| wasm | division_moufang_middle_f32 | the forms of this language come with its own task |
-| wasm | division_moufang_right_f32 | the forms of this language come with its own task |
-| wasm | dual_acos_f32 | the forms of this language come with its own task |
-| wasm | dual_acosh_f32 | the forms of this language come with its own task |
-| wasm | dual_asin_f32 | the forms of this language come with its own task |
-| wasm | dual_asinh_f32 | the forms of this language come with its own task |
-| wasm | dual_atan_f32 | the forms of this language come with its own task |
-| wasm | dual_atanh_f32 | the forms of this language come with its own task |
-| wasm | dual_cos_f32 | the forms of this language come with its own task |
-| wasm | dual_cosh_f32 | the forms of this language come with its own task |
-| wasm | dual_exp_m1_f32 | the forms of this language come with its own task |
-| wasm | dual_ln_1p_f32 | the forms of this language come with its own task |
-| wasm | dual_powf_f32 | the forms of this language come with its own task |
-| wasm | dual_powf_i64 | the forms of this language come with its own task |
-| wasm | dual_powf_ratio | the forms of this language come with its own task |
-| wasm | dual_sin_f32 | the forms of this language come with its own task |
-| wasm | dual_sinh_f32 | the forms of this language come with its own task |
-| wasm | dual_sqrt_f32 | the forms of this language come with its own task |
-| wasm | dual_tan_f32 | the forms of this language come with its own task |
-| wasm | dual_tanh_f32 | the forms of this language come with its own task |
-| wasm | exp_f32 | the forms of this language come with its own task |
-| wasm | from_axis_angle_f32 | the forms of this language come with its own task |
-| wasm | from_axis_angle_i64 | the forms of this language come with its own task |
-| wasm | from_axis_angle_ratio | the forms of this language come with its own task |
-| wasm | from_euler_f32 | the forms of this language come with its own task |
-| wasm | from_null_basis_f32 | the forms of this language come with its own task |
-| wasm | from_rotation_vector_f32 | the forms of this language come with its own task |
-| wasm | inverse_rotation_u_f32 | the forms of this language come with its own task |
-| wasm | is_automorphism_f32 | the forms of this language come with its own task |
-| wasm | is_derivation_f32 | the forms of this language come with its own task |
-| wasm | is_zero_divisor_pair_f32 | the forms of this language come with its own task |
-| wasm | is_zero_divisor_pair_i64 | the forms of this language come with its own task |
-| wasm | is_zero_divisor_pair_ratio | the forms of this language come with its own task |
-| wasm | left_mul_matrix_f32 | the forms of this language come with its own task |
-| wasm | ln_f32 | the forms of this language come with its own task |
-| wasm | mul_f32 | the forms of this language come with its own task |
-| wasm | norm_large_i64 | the forms of this language come with its own task |
-| wasm | norm_large_ratio | the forms of this language come with its own task |
-| wasm | powf_f32 | the forms of this language come with its own task |
-| wasm | quaternion_mul_f32 | the forms of this language come with its own task |
-| wasm | right_mul_matrix_f32 | the forms of this language come with its own task |
-| wasm | rotate_f32 | the forms of this language come with its own task |
-| wasm | rotation_from_matrix_f32 | the forms of this language come with its own task |
-| wasm | rotation_to_matrix_f32 | the forms of this language come with its own task |
-| wasm | sin_f32 | the forms of this language come with its own task |
-| wasm | sinh_f32 | the forms of this language come with its own task |
-| wasm | slerp_f32 | the forms of this language come with its own task |
-| wasm | slerp_i64 | the forms of this language come with its own task |
-| wasm | slerp_ratio | the forms of this language come with its own task |
-| wasm | split_cos_f32 | the forms of this language come with its own task |
-| wasm | split_from_polar_f32 | the forms of this language come with its own task |
-| wasm | split_from_polar_i64 | the forms of this language come with its own task |
-| wasm | split_from_polar_ratio | the forms of this language come with its own task |
-| wasm | split_octonion_mul_f32 | the forms of this language come with its own task |
-| wasm | split_polar_f32 | the forms of this language come with its own task |
-| wasm | split_quaternion_from_matrix_f32 | the forms of this language come with its own task |
-| wasm | split_quaternion_kind_f32 | the forms of this language come with its own task |
-| wasm | split_quaternion_to_matrix_f32 | the forms of this language come with its own task |
-| wasm | split_sin_f32 | the forms of this language come with its own task |
-| wasm | split_sqrt_f32 | the forms of this language come with its own task |
-| wasm | to_euler_f32 | the forms of this language come with its own task |
-| wasm | to_null_basis_f32 | the forms of this language come with its own task |
-| wasm | to_rotation_vector_f32 | the forms of this language come with its own task |
-| wasm | triality_identity_holds_f32 | the forms of this language come with its own task |
-| wasm | triality_matrices_f32 | the forms of this language come with its own task |
-| wasm | zero_divisor_from_octonions_f32 | the forms of this language come with its own task |
+| wasm | angle_between_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | automorphism_from_triple_float_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | cd_norm_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | compose_u_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | dual_powf_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | from_axis_angle_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | from_axis_angle_i64 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | from_axis_angle_ratio | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | inverse_rotation_u_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | is_zero_divisor_pair_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | mul_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | norm_large_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | quaternion_mul_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | rotate_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | rotation_to_matrix_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | slerp_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | slerp_i64 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | slerp_ratio | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
+| wasm | split_from_polar_i64 | Integer real inputs use the Ratio form with bigint values and the same rounded output. |
+| wasm | split_octonion_mul_f32 | The plain function has no member in the JavaScript numeric wire tables; see wasm/js/README.md Number types. |
