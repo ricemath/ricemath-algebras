@@ -69,7 +69,7 @@ fn large_forms_match_plain_bits_and_analytic_derivatives() {
         let a: Vec<_> = (0..n)
             .map(|i| measured(if i % 2 == 0 { 0.5 } else { -1.0 }, 0.01))
             .collect();
-        let values: Vec<_> = a.iter().map(|v| v.value()).collect();
+        let values: Vec<_> = a.iter().map(Measured::value).collect();
         let mut work = vec![42.0; n + 1];
         let r = uncertain::norm_large_u(&gammas, &a, &mut work).unwrap();
         assert_eq!(

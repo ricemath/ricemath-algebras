@@ -12,7 +12,6 @@ signatures: |
   pub fn dual_tanh_u(x: &[Measured<f64>; 2]) -> Result<[Uncertain<f64>; 2], UError>
   pub fn conj_large_u(gammas: &[i8], a: &[Measured<f64>], out: &mut [Uncertain<f64>], work: &mut [f64]) -> Result<(), UError>
   pub fn norm_large_u(gammas: &[i8], a: &[Measured<f64>], work: &mut [f64]) -> Result<Uncertain<f64>, UError>
-fixture: "none: analytic derivatives in tests/uncertain_rest_3.rs"
 citations:
   - source: "first-order propagation and derivatives derived from the plain functions"
     locator: "missing"
