@@ -15,6 +15,7 @@ import re
 import sys
 from functools import cache
 from pathlib import Path
+from shlex import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 GATE = ROOT / "tools/gate.sh"
@@ -64,6 +65,7 @@ LINT_OWNERS = {
     "ruff.toml": "python",
     "ruff-baseline.toml": "python",
     "clippy.toml": "rust",
+    "tsconfig.lint.json": "wasm",
 }
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
@@ -226,10 +228,10 @@ def scope_parts(text: str, langs: set[str]) -> str:
     )
     if not skipped:
         return text
-    patterns = "|".join(f"'{name}'" for name in skipped)
+    patterns = "|".join(quote(name) for name in skipped)
     return re.sub(
         r"^(for \w+ in tools/gate\.d/[^\n]+; do)$",
-        rf'\1\n    case "$part" in {patterns}) continue ;; esac',
+        lambda match: f'{match[1]}\n    case "$part" in {patterns}) continue ;; esac',
         text,
         flags=re.MULTILINE,
     )
@@ -340,6 +342,7 @@ def self_test() -> int:
             (["tools/lint/php.toml"], {"php"}),
             (["tools/lint/ruff.toml"], {"python"}),
             (["tools/lint/clippy.toml"], {"rust"}),
+            (["tools/lint/tsconfig.lint.json"], {"wasm", "excel", "sheets"}),
             (["php/src/a.php", "capi/src/lib.rs"], None),
             (["php/src/a.php", "unknown.file"], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
