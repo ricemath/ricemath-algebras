@@ -34,3 +34,10 @@ for _name in _oct.NAMES:
     globals()[_name] = getattr(_oct if _compiled is None else _compiled, _name)
 for _name in _large.NAMES:
     globals()[_name] = getattr(_large if _compiled is None else _compiled, _name)
+
+from . import _form_call, _forms  # noqa: E402
+
+# The name stays one name: it picks the plain, f32 or ratio form from the argument types.
+for _name in _forms.FORMS:
+    if _name in globals():
+        globals()[_name] = _form_call.dispatch(_name, globals()[_name])

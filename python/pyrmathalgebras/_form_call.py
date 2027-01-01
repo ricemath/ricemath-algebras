@@ -1,0 +1,206 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Choose the form of a function from the types of its real arguments.
+
+All `float`: the plain function. `numpy.float32` in all of them: the `f32` function of the C
+library. `int` or `fractions.Fraction` in all of them: the ratio function. An `int` beside a
+`float` is checked and goes to the plain function: an `int` that a float cannot hold is an error.
+`bool` is refused. numpy is never imported here: it is used only when the caller imported it.
+"""
+
+import ctypes as ct
+import functools
+import math
+import sys
+from collections.abc import Callable, MutableSequence, Sequence
+from fractions import Fraction
+from inspect import Signature, signature
+
+from ._errors import InvalidInputError, check
+from ._forms import FORMS
+from ._native import LIB, ErrorDetail
+
+Real = float | int | Fraction
+F32_MAX = 3.4028234663852886e38
+EXACT_F64 = 2**53
+EXACT_F32 = 2**24
+INT64 = 2**63
+
+
+class _Ratio(ct.Structure):
+    """The C structure rm_ratio: a numerator and a denominator."""
+
+    _fields_ = [("num", ct.c_int64), ("den", ct.c_int64)]
+
+
+def _refuse(field: str, reason: str) -> InvalidInputError:
+    """Build the error of a value that the form cannot carry."""
+    detail = ErrorDetail()
+    detail.field = field.encode()[:31]
+    detail.reason = reason.encode()[:127]
+    return InvalidInputError(1, detail)
+
+
+def _tagged(value: object) -> list[tuple[str, object]]:
+    """Flatten one real argument to (tag, value) pairs; the tag is f32, f64, int or frac."""
+    if hasattr(value, "dtype") and hasattr(value, "ravel"):
+        tag = "f32" if str(value.dtype) == "float32" else "f64"
+        return [(tag, item) for item in value.ravel().tolist()]
+    if isinstance(value, Sequence) and not isinstance(value, str | bytes):
+        return [pair for item in value for pair in _tagged(item)]
+    if isinstance(value, bool) or type(value).__name__ == "bool_":
+        raise TypeError("a bool is not a number here")
+    if isinstance(value, Fraction):
+        return [("frac", value)]
+    if isinstance(value, int) or type(value).__name__.startswith(("int", "uint")):
+        return [("int", int(value))]
+    if type(value).__name__ == "float32":
+        return [("f32", float(value))]
+    if isinstance(value, float) or hasattr(value, "__float__"):
+        return [("f64", float(value))]
+    raise TypeError(f"{type(value).__name__} is not a real number")
+
+
+def _convert(value: object, limit: int, field: str) -> object:
+    """Rebuild a real argument with each int and Fraction checked and turned into a float."""
+
+    def one(item: object) -> float:
+        if isinstance(item, int) and not isinstance(item, bool):
+            if abs(item) > limit:
+                raise _refuse(field, "the integer is not exact in the float form")
+            return float(item)
+        return float(item)
+
+    if isinstance(value, Sequence) and not isinstance(value, str | bytes):
+        return [_convert(item, limit, field) for item in value]
+    if hasattr(value, "dtype") and hasattr(value, "tolist"):
+        return value
+    return one(value)
+
+
+def _flat(value: object) -> list[object]:
+    """The numbers of a real argument in order."""
+    return [item for _, item in _tagged(value)]
+
+
+def _ratio(item: object, field: str) -> _Ratio:
+    """Make the C ratio of an int or Fraction."""
+    number = Fraction(item)  # type: ignore[arg-type]
+    if abs(number.numerator) >= INT64 or number.denominator >= INT64:
+        raise _refuse(field, "the value does not fit the ratio of the C library")
+    return _Ratio(number.numerator, number.denominator)
+
+
+def _real(item: object, form: str, field: str) -> object:
+    """Convert one number for the C form."""
+    if form == "ratio":
+        return _ratio(item, field)
+    number = float(item)  # type: ignore[arg-type]
+    if form == "f32":
+        if math.isfinite(number) and abs(number) > F32_MAX:
+            raise _refuse(field, "the value is above the range of f32")
+        if isinstance(item, int) and abs(item) > EXACT_F32:
+            raise _refuse(field, "the integer is not exact in f32")
+    return number
+
+
+def _native_call(cname: str, form: str, params: list, values: dict) -> tuple[list, object]:
+    """Call the C function of one form; return the output values and the outputs' kind."""
+    scalar = {"f32": ct.c_float, "ratio": _Ratio}[form]
+    function = getattr(LIB, f"rm_algebras_{cname}_{form}")
+    arrays = [
+        _flat(values[name]) for name, kind in params if kind[0] in "AF" and name in values
+    ]
+    cargs: list = []
+    outputs: list = []
+    for name, kind in params:
+        if kind == "S":
+            data = list(values[name])
+            cargs += [(ct.c_int8 * len(data))(*data), len(data)]
+        elif kind == "A" or kind[0] == "F":
+            data = [_real(item, form, name) for item in _flat(values[name])]
+            if kind[0] == "F" and len(data) != int(kind[1:]):
+                raise ValueError(f"{name} must hold exactly {kind[1:]} numbers")
+            cargs.append((scalar * len(data))(*data))
+            if kind == "A":
+                cargs.append(len(data))
+        elif kind == "R":
+            cargs.append(scalar(*_as_ratio(values[name], name)) if form == "ratio"
+                         else _real(_flat(values[name])[0], form, name))
+        elif kind == "B":
+            cell = ct.c_int32()
+            outputs.append((name, kind, cell))
+            cargs.append(ct.byref(cell))
+        else:
+            given = values.get(name)
+            size = len(given) if given is not None else (
+                len(arrays[0]) if kind == "OL" else int(kind[1:])
+            )
+            buffer = ((ct.c_float if form == "f32" else ct.c_double) * size)()
+            outputs.append((name, kind, buffer))
+            cargs.append(buffer)
+            if kind == "OL":
+                cargs.append(size)
+    detail = ErrorDetail()
+    check(function(*cargs, ct.byref(detail)), detail)
+    return outputs, form
+
+
+def _as_ratio(value: object, name: str) -> tuple[int, int]:
+    """Numerator and denominator of one real number."""
+    ratio = _ratio(_flat(value)[0], name)
+    return ratio.num, ratio.den
+
+
+def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
+    """Wrap the plain function `name` so that it picks the form from the argument types."""
+    cname, forms, spec = FORMS[name]
+    have = forms.split()
+    params = [tuple(token.split(":")) for token in spec.split()]
+    real = [n for n, k in params if k in ("A", "R") or k[0] == "F"]
+    try:
+        sig: Signature | None = signature(plain)
+    except (TypeError, ValueError):
+        sig = None
+    names = [n for n, k in params if k[0] != "O" and k != "B"]
+
+    @functools.wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        bound = dict(sig.bind(*args, **kwargs).arguments) if sig else dict(zip(names, args))
+        tags = {tag for n in real if n in bound for tag, _ in _tagged(bound[n])}
+        if "f64" in tags or not tags:
+            form = "plain"
+        elif "f32" in tags and tags <= {"f32", "int"}:
+            form = "f32"
+        elif tags <= {"int", "frac"}:
+            form = "ratio"
+        else:
+            form = "plain"
+        if form == "plain" or form not in have:
+            limit = EXACT_F32 if form == "f32" else EXACT_F64
+            for n in real:
+                if n in bound:
+                    bound[n] = _convert(bound[n], limit, n)
+            return plain(**bound) if sig else plain(*bound.values())
+        outputs, _ = _native_call(cname, form, params, bound)
+        numpy = sys.modules.get("numpy")
+        cast = numpy.float32 if form == "f32" and numpy else float
+        results = []
+        for out_name, kind, buffer in outputs:
+            if kind == "B":
+                results.append(bool(buffer.value))
+            elif kind == "O1":
+                results.append(cast(buffer[0]))
+            else:
+                results.append(tuple(cast(v) for v in buffer))
+        given = bound.get(outputs[0][0]) if outputs else None
+        if isinstance(given, MutableSequence) and outputs[0][1] != "B":
+            given[:] = results[0]
+            return None
+        return results[0] if len(results) == 1 else tuple(results)
+
+    call.__annotations__ = {
+        key: (Sequence[Real] if "Sequence" in str(value) and key != "sig" else
+              Real if value is float else value)
+        for key, value in getattr(plain, "__annotations__", {}).items()
+    }
+    return call
