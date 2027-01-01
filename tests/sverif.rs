@@ -1342,3 +1342,6 @@ assert key(a, float) != key(b, float)
         .unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
 }
+
+#[path = "sverif/families.rs"]
+mod families;

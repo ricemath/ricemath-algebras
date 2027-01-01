@@ -564,7 +564,64 @@ def added_points() -> list[str]:
         for _ in range(14):
             _pair_rows(rnd, rows)
         _edge_rows(rnd, rows)
-    return rows
+    return rows + family_points()
+
+
+def family_points() -> list[str]:
+    """Independent fresh probes: exact Hamilton products and 50-digit derivatives.
+
+    Exact rows have k=0. Transcendental rows use 256 eps max(1, |o|), the
+    rotation contract; scalar Jacobian probes use the same conservative budget
+    for differentiation, squaring and the final multiplication by variance.
+    """
+    rows: list[str] = []
+    rnd = _Seeded(734019)
+    with mp.workdps(50):
+        for order in ("xyz", "xzy", "yxz", "yzx", "zxy", "zyx",
+                      "xyx", "xzx", "yxy", "yzy", "zxz", "zyz"):
+            angles = [rnd.uniform(-1, 1), rnd.uniform(0.2, 1.2), rnd.uniform(-1, 1)]
+            q = [mp.mpf(1), mp.mpf(0), mp.mpf(0), mp.mpf(0)]
+            for letter, angle in zip(order, angles, strict=True):
+                axis = [int(letter == c) for c in "xyz"]
+                q = _qmul(_axis_q(axis, angle), q)
+            _emit(rows, "euler_all", order, {"a": _fmt(angles)}, q)
+        for i in range(4):
+            a = [rnd.randrange(-8, 9) for _ in range(4)]
+            b = [rnd.randrange(1, 7) for _ in range(4)]
+            for name in ("exact_mul", "interval_mul"):
+                _emit(rows, name, str(i), {"a": _fmt(a), "b": _fmt(b)}, _qmul(a, b))
+            da, db = [[2*x for x in v] for v in (a, b)]
+            _emit(rows, "hurwitz_mul", str(i), {"a": _fmt(da), "b": _fmt(db)},
+                  [x // 2 for x in _qmul(da, db)])
+            x, y = rnd.uniform(0.5, 2), rnd.uniform(0.5, 2)
+            variance = mp.mpf("0.015625")
+            functions = {"mul_u": lambda t: t*y, "div_right_u": lambda t: t/y,
+                         "div_left_u": lambda t: t/y, "inverse_u": lambda t: 1/t,
+                         "norm_u": lambda t: t*t, "exp_u": mp.exp, "ln_u": mp.log}
+            for name, f in functions.items():
+                value = f(mp.mpf(x))
+                cov = mp.diff(f, mp.mpf(x)) ** 2 * variance
+                _emit(rows, name, str(i), {"a": repr(x), "b": repr(y)}, [value, cov])
+            q1 = [float(t) for t in _unit([mp.mpf(v) for v in a])]
+            q2 = [float(t) for t in _unit([mp.mpf(v) for v in b])]
+            mat = mp.matrix(4)
+            for r in range(4):
+                for c in range(4):
+                    mat[r, c] = mp.mpf(q1[r])*q1[c] + 2*mp.mpf(q2[r])*q2[c]
+            _, eigenvectors = mp.eigsy(mat)
+            _emit(rows, "mean_rotation", str(i), {"a": _fmt(q1), "b": _fmt(q2)},
+                  [eigenvectors[r, 3] for r in range(4)])
+            from fractions import Fraction
+            f = Fraction(rnd.randrange(20, 90), rnd.randrange(3, 20))
+            g = Fraction(rnd.randrange(20, 90), rnd.randrange(3, 20))
+            h = f/g
+            _emit(rows, "big_quotient", str(i),
+                  {"a": _fmt([f.numerator, f.denominator]),
+                   "b": _fmt([g.numerator, g.denominator])}, [h.numerator, h.denominator])
+        for n in range(1, 9):
+            count = math.comb(2*(n-1), n-1) // n
+            _emit(rows, "expression_count", str(n), {"a": str(n)}, [count])
+    return [line.replace("added\t", "family\t", 1) for line in rows]
 
 
 def _matrix(q: list[Any]) -> list[Any]:
@@ -593,7 +650,7 @@ def main() -> None:
     if args.added_only:
         destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
         old = destination.read_text().splitlines()
-        kept = [line for line in old[1:] if not line.startswith("added\t")]
+        kept = [line for line in old[1:] if not line.startswith(("added\t", "family\t"))]
         head = (
             f"# generator: tools/sverif/fresh_points.py 3.0 {args.date} "
             f"Python {platform.python_version()} mpmath {mp.__version__} "
