@@ -6,8 +6,10 @@ import ctypes as ct
 import inspect
 import math
 import re
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import pyrmathalgebras as ra
 import pytest
@@ -76,7 +78,7 @@ def fixed_out(spec: str, args: list) -> list | None:
     return None
 
 
-def run(function: object, args: list, out: list | None) -> object:
+def run(function: Callable[..., Any], args: list, out: list | None) -> object:
     """Call with an output list when the plain function takes one; return what it gives."""
     try:
         if out is not None and "out" in inspect.signature(function).parameters:
@@ -95,7 +97,7 @@ def flat(value: object) -> list:
     return [value]
 
 
-def close(a: object, b: object) -> bool:
+def close(a: Any, b: Any) -> bool:
     """Compare results: numbers within the f32 rounding, errors by kind."""
     if isinstance(a, type) or isinstance(b, type):
         return isinstance(a, type) and isinstance(b, type)

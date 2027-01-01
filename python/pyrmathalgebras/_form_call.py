@@ -14,6 +14,7 @@ import sys
 from collections.abc import Callable, MutableSequence, Sequence
 from fractions import Fraction
 from inspect import Signature, signature
+from typing import Any
 
 from ._errors import InvalidInputError, check
 from ._forms import FORMS
@@ -40,7 +41,7 @@ def _refuse(field: str, reason: str) -> InvalidInputError:
     return InvalidInputError(1, detail)
 
 
-def _tagged(value: object) -> list[tuple[str, object]]:
+def _tagged(value: Any) -> list[tuple[str, object]]:
     """Flatten one real argument to (tag, value) pairs; the tag is f32, f64, int or frac."""
     if hasattr(value, "dtype") and hasattr(value, "ravel"):
         tag = "f32" if str(value.dtype) == "float32" else "f64"
@@ -62,10 +63,10 @@ def _tagged(value: object) -> list[tuple[str, object]]:
     raise TypeError(message)
 
 
-def convert(value: object, limit: int, field: str) -> object:
+def convert(value: Any, limit: int, field: str) -> object:
     """Rebuild a real argument with each int and Fraction checked and turned into a float."""
 
-    def one(item: object) -> float:
+    def one(item: Any) -> float:
         if isinstance(item, int) and not isinstance(item, bool):
             if abs(item) > limit:
                 raise _refuse(field, "the integer is not exact in the float form")
@@ -84,19 +85,19 @@ def _flat(value: object) -> list[object]:
     return [item for _, item in _tagged(value)]
 
 
-def _ratio(item: object, field: str) -> Ratio:
+def _ratio(item: Any, field: str) -> Ratio:
     """Make the C ratio of an int or Fraction."""
-    number = Fraction(item)  # type: ignore[arg-type]
+    number = Fraction(item)
     if abs(number.numerator) >= INT64 or number.denominator >= INT64:
         raise _refuse(field, "the value does not fit the ratio of the C library")
     return Ratio(number.numerator, number.denominator)
 
 
-def real_for(item: object, form: str, field: str) -> object:
+def real_for(item: Any, form: str, field: str) -> object:
     """Convert one number for the C form."""
     if form == "ratio":
         return _ratio(item, field)
-    number = float(item)  # type: ignore[arg-type]
+    number = float(item)
     if form == "f32":
         if math.isfinite(number) and abs(number) > F32_MAX:
             raise _refuse(field, "the value is above the range of f32")
@@ -105,52 +106,59 @@ def real_for(item: object, form: str, field: str) -> object:
     return number
 
 
+def _input_args(name: str, kind: str, form: str, value: Any) -> list:
+    """C arguments of one input parameter."""
+    scalar = {"f32": ct.c_float, "ratio": Ratio}[form]
+    if kind == "S":
+        data = list(value)
+        return [(ct.c_int8 * len(data))(*data), ct.c_size_t(len(data))]
+    if kind == "R":
+        one = _flat(value)[0]
+        return [_ratio(one, name) if form == "ratio" else scalar(real_for(one, form, name))]
+    data = [real_for(item, form, name) for item in _flat(value)]
+    if kind[0] == "F" and len(data) != int(kind[1:]):
+        message = f"{name} must hold exactly {kind[1:]} numbers"
+        raise ValueError(message)
+    args: list = [(scalar * len(data))(*data)]
+    if kind == "A":
+        args.append(ct.c_size_t(len(data)))
+    return args
+
+
+def _output_args(kind: str, form: str, size: int, cell: Any) -> list:
+    """C arguments of one output parameter; `cell` is the buffer."""
+    if kind == "B":
+        return [ct.byref(cell)]
+    return [cell, ct.c_size_t(size)] if kind == "OL" else [cell]
+
+
 def _native_call(
     cname: str, form: str, params: list, values: dict, probe: Callable[[], int]
 ) -> tuple[list, object]:
     """Call the C function of one form; return the output values and the outputs' kind."""
-    scalar = {"f32": ct.c_float, "ratio": Ratio}[form]
     function = getattr(LIB, f"rm_algebras_{cname}_{form}")
     cargs: list = []
     outputs: list = []
     for name, kind in params:
-        if kind == "S":
-            data = list(values[name])
-            cargs += [(ct.c_int8 * len(data))(*data), ct.c_size_t(len(data))]
-        elif kind == "A" or kind[0] == "F":
-            data = [real_for(item, form, name) for item in _flat(values[name])]
-            if kind[0] == "F" and len(data) != int(kind[1:]):
-                message = f"{name} must hold exactly {kind[1:]} numbers"
-                raise ValueError(message)
-            cargs.append((scalar * len(data))(*data))
-            if kind == "A":
-                cargs.append(ct.c_size_t(len(data)))
-        elif kind == "R":
-            one = _flat(values[name])[0]
-            cargs.append(
-                _ratio(one, name) if form == "ratio" else scalar(real_for(one, form, name))
-            )
-        elif kind == "B":
-            cell = ct.c_int32()
+        if kind == "B" or kind[0] == "O":
+            if kind == "B":
+                cell: Any = ct.c_int32()
+                size = 0
+            else:
+                given = values.get(name)
+                size = (
+                    len(given)
+                    if given is not None
+                    else (probe() if kind == "OL" else int(kind[1:]))
+                )
+                cell = ((ct.c_float if form == "f32" else ct.c_double) * size)()
             outputs.append((name, kind, cell))
-            cargs.append(ct.byref(cell))
+            cargs += _output_args(kind, form, size, cell)
         else:
-            given = values.get(name)
-            size = len(given) if given is not None else (probe() if kind == "OL" else int(kind[1:]))
-            buffer = ((ct.c_float if form == "f32" else ct.c_double) * size)()
-            outputs.append((name, kind, buffer))
-            cargs.append(buffer)
-            if kind == "OL":
-                cargs.append(ct.c_size_t(size))
+            cargs += _input_args(name, kind, form, values[name])
     detail = ErrorDetail()
     check(function(*cargs, ct.byref(detail)), detail)
     return outputs, form
-
-
-def _as_ratio(value: object, name: str) -> tuple[int, int]:
-    """Numerator and denominator of one real number."""
-    ratio = _ratio(_flat(value)[0], name)
-    return ratio.num, ratio.den
 
 
 def choose(bound: dict, real: list[str]) -> str:
@@ -219,8 +227,8 @@ def dispatch(name: str, plain: Callable[..., object]) -> Callable[..., object]:
                 got = plain(**spare)
             except Exception:  # noqa: BLE001 - the form reports its own error
                 got = None
-            first = next((n for n in real if n in bound), None)
-            return len(_flat(got)) if got is not None else len(_flat(bound[first]))
+            first = next(n for n in real if n in bound)
+            return len(_flat(got if got is not None else bound[first]))
 
         outputs, _ = _native_call(cname, form, params, bound, probe)
         return render(outputs, form, bound)
