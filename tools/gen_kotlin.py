@@ -254,9 +254,7 @@ def java_sections() -> dict[str, str]:
 
 def signature(m: Method) -> str:
     """Return the Kotlin signature of a wrapper as one line."""
-    args = ", ".join(
-        f"{'side' if p == 'side0' else p}: {kotlin_type(k)}" for k, p in m.params
-    )
+    args = ", ".join(f"{'side' if p == 'side0' else p}: {kotlin_type(k)}" for k, p in m.params)
     return f"{m.name}({args}): {result_type(m)}"
 
 
