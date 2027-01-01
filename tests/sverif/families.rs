@@ -122,9 +122,9 @@ fn family_errors_and_edges() {
     assert!(matches!(interval::Interval::new(1.0,0.0),Err(Error::InvalidInput{..})));
     assert!(matches!(interval::Interval::new(0.0,f64::INFINITY),Err(Error::InvalidInput{..})));
     let z = interval::Interval::point(0.0_f64);
-    assert_eq!(z.width().unwrap().to_bits(),0.0_f64.to_bits());
+    assert_eq!(z.width().to_bits(),0.0_f64.to_bits());
     assert!(matches!(interval::inverse_interval(&Signature::REAL,&[interval::Interval::new(-1.0,1.0).unwrap()],&mut [z]),Err(Error::NoValue{..})));
-    assert!(matches!(ricemath_algebras::fraction(1,0),Err(Error::InvalidInput{..})|Err(Error::NoValue{..})));
+    assert!(matches!(ricemath_algebras::exact::fraction(1,0),Err(Error::InvalidInput{..})|Err(Error::NoValue{..})));
     let mut steps = [ricemath_algebras::expression::Step::Mul;16];
     for text in ["(x0", "unknown"] {assert!(ricemath_algebras::expression::parse_expression(text,&mut steps).is_err());}
     let mut out = [0.0_f64;2]; let mut cov = [0.0;4];
