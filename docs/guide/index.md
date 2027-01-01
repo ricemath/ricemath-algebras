@@ -51,7 +51,7 @@ The added modules have these API and method guides:
 - `uncertainty`: [first-order covariance propagation](../methods/uncertainty.md).
 - `interval`: [guaranteed interval bounds](../methods/interval.md).
 - `expression`: [expression parsing and bracketings](../methods/expression.md).
-- `big`: [fractions](../methods/big.md) and [algebraic numbers](../methods/algebraic.md), with the `exact` feature.
+- `big`: [fractions](../methods/ratio.md) and [algebraic numbers](../expansion/algebraic-number-coefficients.md), with the `exact` feature.
 - `large`: [products beyond dimension 64](../methods/large.md).
 - `fast`: [specialized multiplication](../methods/fast.md).
 - `octonion_symmetry`: [automorphisms, derivations and triality](../methods/octonion_symmetry.md).

@@ -135,7 +135,7 @@ fn independent_family_values() {
                             &integer(v[0]).to_string(),
                             &integer(v[1]).to_string(),
                         )
-                        .unwrap()
+                        .unwrap();
                     };
                     let got = f(&a).quotient(&f(&b)).unwrap();
                     assert_eq!(got.numerator_decimal(), integer(expected[0]).to_string());
@@ -152,12 +152,12 @@ fn independent_family_values() {
             }
             _ => {
                 let (mut out, mut cov) = ([0.0], [0.0]);
-                let u = uncertainty::Uncertainty::Covariance(&[0.015625]);
+                let u = uncertainty::Uncertainty::Covariance(&[0.015_625]);
                 let zero = uncertainty::Uncertainty::Covariance(&[0.0]);
                 match name {
                     "mul_u" => {
                         uncertainty::mul_u(&Signature::REAL, &a, &u, &b, &zero, &mut out, &mut cov)
-                            .unwrap()
+                            .unwrap();
                     }
                     "div_right_u" => uncertainty::div_right_u(
                         &Signature::REAL,
@@ -181,13 +181,13 @@ fn independent_family_values() {
                     .unwrap(),
                     "inverse_u" => {
                         uncertainty::inverse_u(&Signature::REAL, &a, &u, &mut out, &mut cov)
-                            .unwrap()
+                            .unwrap();
                     }
                     "exp_u" => {
-                        uncertainty::exp_u(&Signature::REAL, &a, &u, &mut out, &mut cov).unwrap()
+                        uncertainty::exp_u(&Signature::REAL, &a, &u, &mut out, &mut cov).unwrap();
                     }
                     "ln_u" => {
-                        uncertainty::ln_u(&Signature::REAL, &a, &u, &mut out, &mut cov).unwrap()
+                        uncertainty::ln_u(&Signature::REAL, &a, &u, &mut out, &mut cov).unwrap();
                     }
                     "norm_u" => {
                         out[0] = uncertainty::norm_u(&Signature::REAL, &a, &u, &mut cov).unwrap();
@@ -250,12 +250,18 @@ fn family_errors_and_edges() {
     ));
     assert!(matches!(
         ricemath_algebras::exact::fraction(1, 0),
-        Err(Error::InvalidInput { .. }) | Err(Error::NoValue { .. })
+        Err(Error::InvalidInput { .. } | Error::NoValue { .. })
     ));
     let mut steps = [ricemath_algebras::expression::Step::Mul; 16];
     for text in ["(x0", "unknown"] {
         assert!(ricemath_algebras::expression::parse_expression(text, &mut steps).is_err());
     }
+}
+
+// Given bad covariance matrices, when propagation runs, then it rejects shape,
+// nonfinite, asymmetric and negative variance inputs with the named variant.
+#[test]
+fn invalid_covariance_variants() {
     let mut out = [0.0_f64; 2];
     let mut cov = [0.0; 4];
     for bad in [

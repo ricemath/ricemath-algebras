@@ -1323,20 +1323,31 @@ mod added {
 // fields survive and the caller's rounding still determines numeric equality (F6).
 #[test]
 fn generator_keys_accept_tagged_arguments() {
-    let code = r#"
-import runpy
-m = runpy.run_path('tools/sverif/fresh_points.py')
-key = m['key']
+    let code = r"
+import ast, pathlib, struct
+source = pathlib.Path('tools/sverif/fresh_points.py').read_text()
+node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == 'key')
+namespace = {}
+exec(compile(ast.Module(body=[node], type_ignores=[]), '<novelty-key>', 'exec'), namespace)
+key = namespace['key']
 a = ['evaluate', 'case', '-', 'angles|1;2', '-']
 b = ['evaluate', 'case', '-', 'angles|1.0;2.0', '-']
 assert key(a, float) == key(b, float)
 b[3] = 'matrix|1;2'
 assert key(a, float) != key(b, float)
 a[3], b[3] = 'angles|1.00000001', 'angles|1.0'
-import numpy as np
-assert key(a, np.float32) == key(b, np.float32)
+def f32(v):
+    return struct.unpack('f', struct.pack('f', float(v)))[0]
+assert key(a, f32) == key(b, f32)
 assert key(a, float) != key(b, float)
-"#;
+count = 0
+for path in pathlib.Path('tests/fixtures').glob('*.tsv'):
+    for line in path.read_text().splitlines():
+        if line and not line.startswith(('#', 'function')):
+            key(line.split('\t'), float)
+            count += 1
+assert count > 1000
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", code])
         .output()

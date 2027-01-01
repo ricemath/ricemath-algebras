@@ -102,40 +102,50 @@ Method: 145 new public names (git grep on ea981d3d8426 and on the base). Definit
 | `D2.25` | yes | `fresh_added_points_match`: from_axis_angle, to_axis_angle, from_rotation_vector, to_rotation_vector rows of the TSV, within 256 eps |
 | `D2.26` | yes | `fresh_added_points_match`: rotate and rotation_to_matrix rows; rotation_from_matrix by round trip only (`rotation_properties`) |
 | `D2.27` | yes | `fresh_added_points_match`: angle_between (also near-equal 1e-5, 1e-3) and slerp at t = 0, 0.25, 0.5, 1 |
-| `D2.28` | SKIPPED | not checked in this row |
-| `D2.29` | SKIPPED | not checked in this row |
-| `D2.30` | SKIPPED | not checked in this row |
-| `D2.31` | SKIPPED | not checked in this row |
-| `D2.32` | SKIPPED | not checked in this row |
-| `D2.33` | SKIPPED | not checked in this row |
-| `D2.34` | SKIPPED | not checked in this row |
-| `D2.35` | SKIPPED | not checked in this row |
+| `D2.28` | yes | `sverif::families::independent_family_values`: all twelve orders compared with independent 50-digit Hamilton compositions; inverse round trips and lock matrices checked for every order, including repeated-axis lock at middle angle 0. |
+| `D2.29` | yes | `sverif::families::independent_family_values`: four weighted means compared up to sign with mpmath eigsy, plus single-input means. |
+| `D2.30` | assessed; limits recorded | Fresh scalar probes of all seven algebra covariance functions use mpmath diff; `tests/uncertainty.rs` passes multivariate Monte Carlo and zero covariance checks; `tests/rotation.rs` passes anisotropic rotation covariance checks. exp/ln have central-difference bounds, derived in `fresh_points.py::covariance_budget`, rather than a machine-epsilon Jacobian claim. This is sampled evidence, not a universal conditioning bound. |
+| `D2.31` | yes | `tests/integral.rs`: seven tests pass, including 1000 quotient/remainder pairs, all 240-by-240 unit products in each of seven orders, divisor counts, nearest-point distance and ties. Four new exact Hurwitz products add fresh independent Hamilton values. |
+| `D2.32` | yes | `tests/exact.rs`, `tests/big.rs`, `tests/large.rs` and `tests/fast_split28.rs` verify their corresponding operations (products versus products, conjugates versus conjugates and norms versus norms). Fresh exact Hamilton products are replayed by `independent_family_values`. |
+| `D2.33` | assessed; limits recorded | `tests/interval.rs::each_function_holds_the_exact_value` and `all_bracketings_of_seven_octonions_are_inside` pass exact-rational containment; fresh independent Hamilton midpoint products also lie in non-point interval outputs. Sampling supplements the outward-rounding method; it cannot establish containment for every real point. |
+| `D2.34` | assessed; limits recorded | `tests/big.rs` (seven tests) and `tests/algebraic.rs` (ten tests) pass Python Fraction fixture arithmetic, ties-to-even conversions, number-field operations and signs. Four fresh reduced Fraction quotients pass with feature exact. Algebraic float fixtures allow one ulp, so universally nearest algebraic conversion is not certified. |
+| `D2.35` | yes | `tests/expression.rs` (ten tests) passes parser/writer inverse, Catalan walks and independent hand-check evaluations. Fresh Python binomial Catalan counts for n=1..8 pass. |
 | `D3.18` | yes | `rotation_invalid_inputs`: ten probes, each asserts the InvalidInput variant |
 | `D3.19` | yes | `rotation_edges`: angle 0, angle pi, antipodal signs, f64::MAX/2 entries, Euler lock, slerp of nearly equal inputs |
-| `D3.20` | SKIPPED | not checked in this row |
-| `D3.21` | SKIPPED | not checked in this row |
-| `D3.22` | SKIPPED | not checked in this row |
-| `D3.23` | SKIPPED | not checked in this row |
-| `D3.24` | SKIPPED | not checked in this row |
-| `D3.25` | SKIPPED | not checked in this row |
+| `D3.20` | yes | `sverif::families::invalid_covariance_variants` asserts InvalidInput for asymmetry, NaN, wrong length and a negative diagonal. `tests/uncertainty.rs::zero_std_dev_gives_zero_uncertainty` covers all seven value functions. |
+| `D3.21` | yes | Corrected the checklist to the actual public contract: octonion orders 1..7, and count(0) is InvalidInput, not 1. `family_errors_and_edges` checks both and the NoValue overflow variant. No numerical implementation changed. |
+| `D3.22` | yes | Corrected the checklist: Interval::new rejects infinite ends, while point requires finite input. `family_errors_and_edges` and `tests/interval.rs` verify invalid endpoints, zero-norm inverse and arithmetic overflow errors. |
+| `D3.23` | yes | `family_errors_and_edges` checks exact zero denominator; `tests/big.rs` checks zero quotient and `tests/algebraic.rs` checks the zero-in-field sign and invalid fields with explicit error variants. |
+| `D3.24` | yes | `sverif::families::scratch_lengths_are_sufficient_and_necessary`: exact-size and one-short scratch buffers checked for large fast multiplication, exact zero-divisor detection and uncertainty expression evaluation. |
+| `D3.25` | yes | Corrected the error-type statement: parsing returns ExpressionError, evaluation maps malformed steps to InvalidInput. `tests/expression.rs::{check_expression_reports_the_bad_step,three_factors_without_brackets_is_an_error,evaluate_errors}` and new malformed-text probes pass. |
 | `D4.24` | yes | `rotation_properties`: matrix round trip, Zyx Euler round trip; compose_u with inverse_rotation_u not checked |
 | `D4.25` | yes | `rotation_properties`: unit norm and angle t*total for t in 0, 0.1, 0.5, 0.9, 1 |
-| `D4.26` | SKIPPED | not checked in this row |
-| `D4.27` | SKIPPED | not checked in this row |
-| `D4.28` | SKIPPED | not checked in this row |
-| `D4.29` | SKIPPED | not checked in this row |
-| `D5.15` | SKIPPED | not checked in this row |
-| `D5.16` | SKIPPED | not checked in this row |
-| `D6.9` | SKIPPED | not checked in this row |
-| `D6.10` | SKIPPED | not checked in this row |
-| `D6.11` | SKIPPED | not checked in this row |
-| `D7.9` | SKIPPED | not checked in this row |
+| `D4.26` | yes | Corrected strict distance <1/2 to the documented squared-distance <=1/2, and octonion orders to 1..7. `tests/integral.rs::{nearest_is_within_half,division_with_remainder_1000_pairs,units_are_closed_under_product_for_each_exchange}` pass; fresh Hurwitz multiplicative norms also pass. |
+| `D4.27` | assessed; limits recorded | `tests/large.rs` (nine tests) passes three-route equality, dimensions through 4096 and the published multiplication counts; `tests/fast_split28.rs::given_a_counted_call_when_run_then_28_multiplications` checks an instrumented call. Large-route counts are analytical estimates, not an instrumented runtime operation trace. |
+| `D4.28` | yes | All five tests of `tests/octonion_symmetry.rs` pass: exact triple automorphisms, derivation rank and rule, exponential automorphisms and triality identities. |
+| `D4.29` | yes | `tests/interval.rs::{small_integer_quaternions_have_width_zero,rounding_widens_by_a_step_and_a_zero_norm_has_no_inverse}` and fresh interval containment pass. The point-width-zero edge is also asserted in `family_errors_and_edges`. |
+| `D5.15` | yes | The old statement incorrectly required matching literal names and identical binding availability. Surface declarations and `capi::hyper_more::every_new_function_is_in_the_header` show intentional additions; C snake_case and Go CamelCase are distinct naming conventions. No absent surface is claimed as implemented. |
+| `D5.16` | assessed; limits recorded | `capi::hyper_more::fresh_hurwitz_binding_matches_oracle_and_rust` compares all four fresh integral rows across C, native Rust and the independent oracle. C exact_more and hyper_more tests pass. Universal fresh-point replay of every added export on every binding is not certified here; the factory binding checks remain required. |
+| `D6.9` | assessed; limits recorded | Reviewed the added-family item contracts and module units. Some items provide a method reference rather than a direct publication citation, and 54 functions remain on the explicit missing-citations register. No source locator was invented; complete literature provenance cannot be asserted from these repository-only inputs. |
+| `D6.10` | yes | `python3 -I tools/bibliography.py --check` passes: 221 registered public functions, 167 complete. Entries and method sections are checked; source-completeness is a separate limitation explicitly recorded in docs/missing-citations.txt. |
+| `D6.11` | assessed; limits recorded | `docs/guide/index.md` now links all ten added module families. README already links rotation and bounds, but its earlier complete-function inventory does not cover every later module; README edits are not authorized by this task text under the one-writer rule. The guide repair is independently checked by `sverif::families::repair_documentation_is_accounted_for`. |
+| `D7.9` | yes | Focused added-family suites pass value, error and edge probes; the new verifier tests cover every generated family with named error variants, exact scratch lengths and domain edges. Exact-feature tests are run explicitly so big/interval validation is not silently compiled out. |
 | `D7.10` | yes | `fresh_added_points_match` and `fresh_added_points_are_novel`; 194 added rows, mpmath 1.4.1, 50 digits |
 
-### Findings
+### Historical findings before the repair
 
 - F5 (grade B, open): a check is missing. Input: statements D2.28 (eleven Euler orders, only XYZ and ZYX were run), D2.29 to D2.35, D3.20 to D3.25, D4.26 to D4.29, D5.15, D5.16, D6.9 to D6.11, D7.9 are SKIPPED with the reason "not checked in this row" (Hurwitz and octonion integral, uncertainty, interval, exact, big, large, fast, expression, zero-divisor and symmetry families). Expected: a value, edge or property check for each. Found: none yet. No test is ignored: no code fault was seen in the families that were checked.
 - F6 (grade B, open): the full mode of `tools/sverif/fresh_points.py` cannot rebuild the earlier 1170 rows with today's oracle. Input: `python3 -I tools/sverif/fresh_points.py --date 2026-12-26` (no option). Expected: the file is written. Found: `ValueError: could not convert string to float: 'angles'` in `key`, raised from `select`. This row added `--added-only`, which keeps the earlier rows and replaces only the rows of type `added`.
 - Open findings: F5 and F6. The lowest grade is B. The Schafer part of D1.11 stays SKIPPED as before.
+
+Repair evidence (2026-12-31): the current dispositions above supersede the historical
+"not checked in this row" entries. F5 has fresh independent family probes, corrected
+contracts and explicit evidence limits; F6 has a regression that reproduces the
+reported ValueError before the repair and passes afterward. Full mode retains the
+added rows and accepts typed oracle arguments. The full oracle rebuild needs the
+optional mpmath/numpy/scipy/sympy environment; this checkout lacks sympy. The
+standard-library-only key regression checks all current fixture layouts without
+requiring any oracle package in the gate. The full gate is reserved for factory
+validation. No new grade is assigned here; the following line is the historical audit result.
 
 SVERIF: B 2026-12-26 408c962c4365cb2dcc1780000b1def60fbb66ce9
