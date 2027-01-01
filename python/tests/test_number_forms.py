@@ -6,6 +6,7 @@ import ctypes as ct
 import inspect
 import math
 import re
+from array import array
 from collections.abc import Callable
 from fractions import Fraction
 from itertools import starmap
@@ -203,3 +204,26 @@ def test_bool_is_refused() -> None:
     """Given a bool, when a function gets it, then the call fails."""
     with pytest.raises(TypeError):
         ra.norm([-1], [True, 1.0])
+
+
+@pytest.mark.parametrize(
+    "buffer",
+    [
+        b"\x01\x00\x02\x03",
+        bytearray([1, 0, 2, 3]),
+        array("d", [1, 0, 2, 3]),
+        memoryview(array("d", [1, 0, 2, 3])),
+    ],
+)
+def test_raw_buffers_reach_the_plain_function_unchanged(buffer: object) -> None:
+    """Given a raw buffer, when dispatch runs, then the plain backend gets the same object."""
+    seen = []
+
+    def plain(sig: object, a: object) -> object:
+        """Record the buffer received by the backend."""
+        seen.append((sig, a))
+        return a
+
+    wrapped = _form_call.dispatch("norm", plain)
+    assert wrapped([-1, -1], buffer) is buffer
+    assert seen == [([-1, -1], buffer)]

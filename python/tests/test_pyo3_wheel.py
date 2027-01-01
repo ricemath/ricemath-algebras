@@ -7,6 +7,7 @@ virtual environment. The other tests run in both places.
 """
 
 import importlib.metadata
+import inspect
 import json
 import os
 import re
@@ -91,7 +92,7 @@ def test_the_installed_wheel_uses_the_pyo3_module() -> None:
     verify(Path(native.__file__).parent == Path(pyrmathalgebras.__file__).parent, native.__file__)
     verify("site-packages" in Path(native.__file__).parts, native.__file__)
     for name in NAMES:
-        verify(getattr(pyrmathalgebras, name) is getattr(native, name), name)
+        verify(inspect.unwrap(getattr(pyrmathalgebras, name)) is getattr(native, name), name)
     verify(pyrmathalgebras.AlgebrasError is native.AlgebrasError)
     verify(test_replay.algebra is pyrmathalgebras)
 
