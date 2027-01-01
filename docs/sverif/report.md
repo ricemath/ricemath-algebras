@@ -1,5 +1,5 @@
 # Release 0.1 verification
-Audit status: core signature sweeps, core special-value probes, composite conditioning and release-function documentation reconciliation completed below; external-source, exhaustive comment/citation comparison and fresh binding audits remain separate limitations.
+Historical audit status: core signature sweeps, core special-value probes, composite conditioning and release-function documentation reconciliation completed below; external-source, exhaustive comment/citation comparison and fresh binding audits remain separate limitations.
 Date: 2026-12-06. Base: 80394508ab8cbfdc1639eaf5031809017d97a546. Provisional grade B: no numerical defect demonstrated by this audit; universal claims marked SKIPPED are not certified.
 Inputs were the repository definitions, specs, source and tests. No upstream implementation source was read. The protected paths remain unchanged. Each id below has its own result; grouped ids share the stated evidence and limitations.
 Fresh evidence: 1170 generated rows across all 55 functions at both precisions, including 76 exact error rows and 202 independent X comparisons. Reproduce offline with the permitted oracle packages: `PYTHONPATH=target/sverif-oracles python3 tools/sverif/fresh_points.py --date 2026-12-06`. The generated header records the Python and package versions actually used (mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1, sympy 1.14.0). Named columns preserve each individual API input; `route_x` is distinct from input `x`. Generator and Rust novelty checks compare inputs after rounding against all original fixture files and reject repeated fresh tuples. Protected fixtures/helpers and production sources are unchanged.
@@ -37,7 +37,7 @@ Fresh evidence: 1170 generated rows across all 55 functions at both precisions, 
 | `D7.1`, `D7.2`, `D7.4`, `D7.5` | yes | MANIFEST: 6 files match. Oracle values never call Rust; tests/common reads external references; route-P identities compare independent relations. All 55 have replay at both precisions; no unexplained ignored test added. |
 | `D7.3`, `D7.6` | yes | `tests/exp_log.rs` replaces the blanket 256 factor by path-specific budgets: direct PLAN scales, the exp series Jacobian, the positive-sector log Jacobian, and product perturbation bounds. The second-order reserve is checked to remain small. `tests/split_complex.rs` propagates rho/phi uncertainty through sinh/cosh Jacobians; the null-basis round trip uses gamma_2 and the sum of input magnitudes. Every fresh error row and new invalid probe asserts NoValue or the exact InvalidInput name. No protected fixture bound changed. |
 | `D7.7` | yes | docs/mutants reports: targeted non-equivalent mutants killed; third property/exp-log report lists 13 equivalent cases; C replay report kills its mutant and separately records copy_text timeout. This audits recorded reports, not a new mutation run. |
-| `D7.8` | yes | Full gate run on 2026-12-07 at commit `cdb8bfaccf7bbb9cd776cb86505b7833c724cb62` (code identical to `50ebcd3`; only a worker-notes file differs): `tools/gate.sh` exited 0 and its last line was `GATE GREEN`. Wine started with a writable server directory and created its prefix under `target/xll/wine`; the XLL harness replayed 3952 rows with 0 differences and 44 registrations with 0 failures. No test is ignored or skipped: every cargo `test result` line reports `0 ignored`, the Node suites report `# skipped 0` and `# todo 0`, Perl reports `Result: PASS` for 18,069 tests, Python reports 3313 passed with none skipped, and no gate step printed `SKIPPED`. No gate step, lint table, fixture or test was changed. |
+| `D7.8` | pending factory gate for this head | Full gate run on 2026-12-07 at commit `cdb8bfaccf7bbb9cd776cb86505b7833c724cb62` (code identical to `50ebcd3`; only a worker-notes file differs): `tools/gate.sh` exited 0 and its last line was `GATE GREEN`. Wine started with a writable server directory and created its prefix under `target/xll/wine`; the XLL harness replayed 3952 rows with 0 differences and 44 registrations with 0 failures. No test is ignored or skipped: every cargo `test result` line reports `0 ignored`, the Node suites report `# skipped 0` and `# todo 0`, Perl reports `Result: PASS` for 18,069 tests, Python reports 3313 passed with none skipped, and no gate step printed `SKIPPED`. No gate step, lint table, fixture or test was changed. |
 
 Gate evidence before the runtime blocker: Rust workspace/no_std/doc tests passed; Go race/cross builds passed; Perl 17,990 tests passed; wasm 3,952 rows matched native bits; Python 3,311 tests passed; MATLAB 3,952 rows/55 functions had zero differences; Excel 25 Node tests passed. XLL cross-build/static analysis passed, but its Wine execution could not start.
 F1 — closed (Recheck 5; was B) — Core numerical coverage gaps and release-function documentation/inventory gaps are closed by the tests listed above. Remaining SKIPPED entries concern external source access, exhaustive comment/citation comparison and binding-specific audits. Missing tools/sources: cargo-public-api absent (root exports used); cargo-llvm-cov installed but llvm-tools missing (no coverage percentage claimed); Schafer/Baez text and authorized upstream source absent. The runner also needs a writable Wine server directory; environment redirection and an unprivileged private namespace did not resolve it. No gate check was disabled or weakened. Existing binding replay covers both core error variants; C NULL_POINTER/UNKNOWN/PANIC code names are tested, but deliberate panic generation is not correctness evidence. No missing implemented binding function was established. No source text was downloaded or implementation ported.
@@ -121,16 +121,16 @@ Method: 145 new public names (git grep on ea981d3d8426 and on the base). Definit
 | `D4.24` | yes | `rotation_properties`: matrix round trip and Zyx Euler round trip; `families::scratch_lengths_are_sufficient_and_necessary` now also checks compose_u with inverse_rotation_u gives identity and zero covariance |
 | `D4.25` | yes | `rotation_properties`: unit norm and angle t*total for t in 0, 0.1, 0.5, 0.9, 1 |
 | `D4.26` | yes | Corrected strict distance <1/2 to the documented squared-distance <=1/2, and octonion orders to 1..7. `tests/integral.rs::{nearest_is_within_half,division_with_remainder_1000_pairs,units_are_closed_under_product_for_each_exchange}` pass; fresh Hurwitz multiplicative norms also pass. |
-| `D4.27` | assessed; limits recorded | `tests/large.rs` (nine tests) passes three-route equality, dimensions through 4096 and the published multiplication counts; `tests/fast_split28.rs::given_a_counted_call_when_run_then_28_multiplications` checks an instrumented call. Large-route counts are analytical estimates, not an instrumented runtime operation trace. |
+| `D4.27` | yes; sampled operation counts | `cargo test --offline --locked -j 2 --lib measured_count_equals_formula_and_fast_equals_direct` passed: measured fast-route counts match the formula and direct products for levels 1..8, four signature variants per level. `tests/large.rs` and the instrumented split28 test also passed. This supersedes the repair record's claim that only analytical estimates exist. |
 | `D4.28` | yes | All five tests of `tests/octonion_symmetry.rs` pass: exact triple automorphisms, derivation rank and rule, exponential automorphisms and triality identities. |
 | `D4.29` | yes | `tests/interval.rs::{small_integer_quaternions_have_width_zero,rounding_widens_by_a_step_and_a_zero_norm_has_no_inverse}` and fresh interval containment pass. The point-width-zero edge is also asserted in `family_errors_and_edges`. |
 | `D5.15` | yes | The old statement incorrectly required matching literal names and identical binding availability. Surface declarations and `capi::hyper_more::every_new_function_is_in_the_header` show intentional additions; C snake_case and Go CamelCase are distinct naming conventions. No absent surface is claimed as implemented. |
 | `D5.16` | assessed; limits recorded | `capi::hyper_more::fresh_hurwitz_binding_matches_oracle_and_rust` compares all four fresh integral rows across C, native Rust and the independent oracle. C exact_more and hyper_more tests pass. Universal fresh-point replay of every added export on every binding is not certified here; the factory binding checks remain required. |
 | `D6.9` | assessed; limits recorded | Reviewed the added-family item contracts and module units. Some items provide a method reference rather than a direct publication citation, and 54 functions remain on the explicit missing-citations register. No source locator was invented; complete literature provenance cannot be asserted from these repository-only inputs. |
 | `D6.10` | yes | `python3 -I tools/bibliography.py --check` passes: 221 registered public functions, 167 complete. Entries and method sections are checked; source-completeness is a separate limitation explicitly recorded in docs/missing-citations.txt. |
-| `D6.11` | assessed; limits recorded | `docs/guide/index.md` now links all ten added module families. README already links rotation and bounds, but its earlier complete-function inventory does not cover every later module; README edits are not authorized by this task text under the one-writer rule. The guide repair is independently checked by `sverif::families::repair_documentation_is_accounted_for`. |
+| `D6.11` | no; README inventory incomplete | Guide links pass `repository_links::sverif_repository::repair_documentation_is_accounted_for`. Literal module-name review of README confirms that integral, uncertainty, expression, large, fast and octonion_symmetry are absent from its module inventory. The guide is complete; the combined README-and-guide statement is not. F5 remains open; no edit to README is authorized in this check. |
 | `D7.9` | yes | Focused added-family suites pass value, error and edge probes; the new verifier tests cover every generated family with named error variants, exact scratch lengths and domain edges. Exact-feature tests are run explicitly so big/interval validation is not silently compiled out. |
-| `D7.10` | yes | `fresh_added_points_match` and `fresh_added_points_are_novel`; 194 added rows, mpmath 1.4.1, 50 digits |
+| `D7.10` | yes | Full `tools/sverif/fresh_points.py --date 2027-01-01` regeneration succeeded with the complete oracle interpreter: 196 rotation rows and 68 family rows (264 <= 400). All 1,434 data rows equal the inherited data; only the generator header changes. `added::fresh_added_points_match`, `added::fresh_added_points_are_novel`, `families::independent_family_values` and the typed-key regression passed. |
 
 ### Historical findings before the repair
 
@@ -162,3 +162,88 @@ validation. Focused validation on the repair:
 No new grade is assigned here; the following line is the historical audit result.
 
 SVERIF: B 2026-12-26 408c962c4365cb2dcc1780000b1def60fbb66ce9
+
+## Independent recheck 7 — 2027-01-01
+
+Evaluated task base `a3fdc3bb7643d953c1c702ffd048e1c3b851121d` in the assigned
+checkout (initial HEAD `acd7d9fc1ac5dffdb41d5cf8bdf9d3199008fc56`).
+The task base identifies this audit; old grades and old gate results above remain
+historical evidence only. Product code, fixtures, checklist and tolerances were
+not changed. The generated audit table was rebuilt by its generator.
+
+### Current findings and grade
+
+The current table below supersedes all earlier finding statuses. A closed finding
+means its stated defect was checked; it does not certify a broader universal claim.
+Open and limit rows retain grade B. The resulting grade is B.
+
+| Finding | Grade | State | Recheck evidence | Disposition |
+|---|---|---|---|---|
+| F1 | A | closed | `cargo test --offline --locked -j 2 --test sverif --features exact` passed (37 tests); C `replay` passed (10 tests). | Core numerical, documentation and pointer checks retained; source limits are listed separately below. |
+| F2 | A | closed | `cargo test --offline --locked -j 2 --test split_quaternion` passed; verifier fixed-array and error checks passed. | Corrected classification and API statements still match their regression tests. |
+| F3 | A | closed | `sverif::release_inventory_matches_public_functions`, `doc_comments_agree_with_specs` and `citation_locators_match_read_field` passed. | Earlier release-function inventory checks remain valid for their release subset; this does not close the added-family README gap. |
+| F4 | A | closed | `cargo test --offline --locked -j 2 --test exp_log --test split_complex` passed. | Conditioning budgets and direct per-row replay retained. |
+| F5 | B | open | `sverif::families` probes passed; added-family suites and C probes passed; `python3 -I tools/bibliography.py --check` passed with 167 of 221 functions complete. | Many checks now run, but D2.34, D5.16, D6.9 and D6.11 remain unproved or incomplete as detailed below. |
+| F6 | A | closed | Full `tools/sverif/fresh_points.py --date 2027-01-01` regeneration passed (exit 0); regenerated `sverif` passed (37 tests); `generator_keys_accept_tagged_arguments` passed. | No tagged-argument ValueError; 1,170 core rows and 264 added/family rows retained exactly. |
+| L1 | B | limit | `PROVENANCE.md` and `docs/sources/baez-octonions-listing.md` compared with D1.11; no Schafer source text is present or claimed read. | Schafer comparison and upstream implementation-source comparison cannot close under the available-source and provenance rules. No prohibited source was read. |
+
+F5 — partial closure of checks, grade B remains open. D2.28, D2.29, D2.31,
+D2.32, D2.35, D3.20–D3.25, D4.26–D4.29, D5.15, D6.10, D7.9 and D7.10
+have executable evidence in the statement table and focused runs below.
+D2.30 and D2.33 have independent sampled numerical and exact-rational probes;
+those are evidence for the sampled contracts, not proofs for every real input.
+D2.34 still allows one ulp for algebraic conversion in
+`tests/algebraic.rs::given_fixture_rows_when_field_operations_run_then_they_match_python_fractions`;
+it therefore does not prove the checklist's universally nearest-double claim.
+D5.16 has fresh Hurwitz C parity and core C replay, but not a fresh replay for
+every added export on every binding surface. D6.9 cannot be certified from a
+register with 54 incomplete functions; registration and numerical checks do not
+supply missing citations or derivations. D6.11 is **no** for the complete statement:
+the guide lists all ten families, but README does not list them all. These are
+verification and documentation gaps; these runs demonstrated no numerical defect.
+
+F6 — closed by independent full-mode execution. System Python imports mpmath
+1.3.0 but lacks sympy. The verification interpreter provides mpmath 1.4.1,
+numpy 2.5.5, scipy 1.18.1 and sympy 1.14.0. It ran the unmodified generator
+with `--date 2027-01-01` successfully. The cast-overflow warning did not abort
+it. The regenerated table contains 586 f64 rows, 584 f32 rows, 196 rotation
+rows and 68 family rows. Comparing all lines after the version header with the
+inherited table gives equality. This verifies the original full-mode failure,
+not only the extracted key regression. No missing oracle values were invented.
+
+L1 — source limit, grade B. The permitted Baez listing was reread: Sections 1.1,
+2.1 and 2.2 list the construction and properties used in the earlier scope check.
+It explicitly records Schafer as unavailable. This confirms a limit rather than
+a comparison with Schafer. `fresh_points.py --upstream-src` rejects implementation
+source access; the provenance register permits package values/documentation for
+this route. Missing source comparisons remain uncertified and keep grade B;
+the earlier historical grade A does not waive this task's rule for source limits.
+
+### Focused validation of this recheck
+
+The commands below use `nice -n 10` and `-j 2` for Rust. No test is ignored and
+no lint exception or tolerance was added. The grade regression first failed on
+the inherited report because it had no current finding table, before this update.
+
+- Full independent generator, complete oracle interpreter, `--date 2027-01-01`:
+  exit 0; regenerated data match all inherited data rows.
+- `cargo test --offline --locked -j 2 --test sverif --features exact`:
+  37 passed, including every numerical family and novelty check, on regenerated data.
+- `cargo test --offline --locked -j 2 --test integral --test interval --test expression --test big --test algebraic --test large --test fast_split28 --test octonion_symmetry --test uncertainty --test rotation --test exact --features exact`:
+  results recorded after execution below.
+- `cargo test --offline --locked -j 2 -p ricemath-algebras-capi --test hyper_more --test exact_more --test replay`:
+  19 passed, including fresh independent Hurwitz parity and the per-pointer matrix.
+- `cargo test --offline --locked -j 2 --lib measured_count_equals_formula_and_fast_equals_direct`:
+  1 passed; the existing instrumented large-route test disproves the repair
+  record's assertion that only estimated counts are available (D4.27).
+- `python3 -I tools/check_fixtures.py`: 30 files match MANIFEST.
+- `python3 -I tools/bibliography.py --check`: passes, 167 of 221 complete.
+- `python3 -I tools/lint/check_lints.py`: passes, 1 inherited baseline exception.
+
+D7.8 and acceptance criterion 3 await the factory's full gate on this head.
+The session instructions prohibit running the full gate here; no historical
+`GATE GREEN` is presented as current-head evidence. Factory acceptance requires
+exit 0 and the last line `GATE GREEN`. This pending merge check does not change
+the grade of the independently assessed findings.
+
+SVERIF: B 2027-01-01 a3fdc3bb7643d953c1c702ffd048e1c3b851121d
