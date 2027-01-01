@@ -76,9 +76,9 @@ for (const [table] of Object.entries(groups)) {
   const body = wrapper.match(new RegExp(`const ${table} = \\[([\\s\\S]*?)\n\\];`))[1];
   for (const [, member, name] of body.matchAll(/\['(\w+)', '(\w+)'/g)) apiBindings.set(`${table}:${member}`, name);
 }
-for (const [module, fn, , f32, , ratio] of index) {
+for (const [module, fn, , f32, , ratio, integer] of index) {
   const keys = [...apiBindings].filter(([, name]) => name === `${module}_${fn}` || name === fn).map(([key]) => key);
-  for (const [form, availability] of [['F32', f32], ['Ratio', ratio]]) {
+  for (const [form, availability] of [['F32', f32], ['Ratio', ratio], ['Ratio', integer === '-' ? ratio : integer]]) {
     const present = keys.some((key) => NUMBER_FORMS[key]?.[1].includes(form));
     if (availability === '-') assert.equal(present, false, `${module}::${fn} has no ${form}`);
     else assert.ok(present || exceptions.includes(`| \`${module}::${fn}\` | \`${form === 'F32' ? 'f32' : 'ratio'}\` |`), `missing form and reason: ${module}::${fn} ${form}`);
