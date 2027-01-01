@@ -36,7 +36,7 @@ test('package.json: no private key, Cargo version, files list', () => {
   assert.equal(pkg.private, undefined);
   assert.equal(pkg.name, '@ricemath/algebras');
   assert.equal(pkg.version, cargoVersion);
-  for (const f of ['algebras.js', 'algebras.d.ts', 'algebras.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+  for (const f of ['algebras.js', 'algebras.d.ts', 'number-forms.js', 'number-forms.d.ts', 'number-adapter.js', 'algebras.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(pkg.files.includes(f), `files lists ${f}`);
   }
 });

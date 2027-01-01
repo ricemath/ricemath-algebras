@@ -72,3 +72,50 @@ fn rotate_u_identity_has_zero_covariance() {
     };
     assert_eq!((code, y, c), (0, v, [0.0; 9]));
 }
+
+// Given fresh independent integral rows, when the C binding runs, then its
+// output agrees exactly with the oracle and with the native Rust call (D5.16).
+#[test]
+fn fresh_hurwitz_binding_matches_oracle_and_rust() {
+    let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+    let mut count = 0;
+    for line in text
+        .lines()
+        .filter(|l| l.starts_with("family\thurwitz_mul\t"))
+    {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let values = |field: &str| {
+            field
+                .split(';')
+                .map(|x| {
+                    x.parse::<f64>()
+                        .unwrap()
+                        .to_string()
+                        .parse::<i64>()
+                        .unwrap()
+                })
+                .collect::<Vec<_>>()
+        };
+        let a: [i64; 4] = values(fields[4]).try_into().unwrap();
+        let b: [i64; 4] = values(fields[5]).try_into().unwrap();
+        let want = values(fields[20]);
+        let mut out = [0; 4];
+        // SAFETY: each pointer refers to four initialized, live entries.
+        let code = unsafe {
+            rm_algebras_hurwitz_mul(
+                a.as_ptr(),
+                b.as_ptr(),
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(code, 0);
+        assert_eq!(out.to_vec(), want);
+        assert_eq!(
+            out,
+            ricemath_algebras::integral::hurwitz_mul(&a, &b).unwrap()
+        );
+        count += 1;
+    }
+    assert_eq!(count, 4);
+}

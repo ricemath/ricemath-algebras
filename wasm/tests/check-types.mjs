@@ -21,8 +21,11 @@ if (sorted(jsNames) !== real.join(',')) {
 for (const n of real) if (!dtsNames.includes(n)) problems.push(`no declaration of ${n} in algebras.d.ts`);
 for (const n of dtsNames) if (!real.includes(n)) problems.push(`declaration ${n} has no export in algebras.js`);
 
-const block = dts.match(/export interface Functions \{([\s\S]*?)^\}/m);
+const block = dts.match(/export interface Functions extends NumberFunctions \{([\s\S]*?)^\}/m);
+const generated = readFileSync(new URL('number-forms.d.ts', dir), 'utf8');
+const forms = generated.match(/export interface NumberFunctions \{([\s\S]*?)^\}/m);
 const declared = block ? [...block[1].matchAll(/^\s+(\w+)\(/gm)].map((x) => x[1]) : [];
+if (forms) declared.push(...[...forms[1].matchAll(/^\s+(\w+)\(/gm)].map((x) => x[1]));
 const wasmPath = process.argv[2];
 if (!wasmPath) {
   problems.push('usage: check-types.mjs <module.wasm>');

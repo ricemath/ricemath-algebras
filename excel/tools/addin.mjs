@@ -162,6 +162,8 @@ function build(out) {
   };
   for (const path of [
     "wasm/js/algebras.js",
+    "wasm/js/number-forms.js",
+    "wasm/js/number-adapter.js",
     "excel/src/functions.html",
     "excel/generated/functions.json",
     "excel/manifest.xml",
