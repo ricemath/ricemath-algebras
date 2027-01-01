@@ -20,6 +20,24 @@ Caller-owned buffers need no allocation. Conversion buffers hold at most 4096
 components per argument;
 a larger buffer is refused. A result outside the finite float range is an error
 and leaves outputs unchanged.
+<!-- example -->
+```c
+int8_t signature[] = {-1};
+float single_input[] = {2.0f, 0.5f};
+rm_ratio ratio_input[] = {{2, 1}, {1, 2}};
+int64_t integer_input[] = {2, 0};
+float single_norm = 0.0f;
+double ratio_norm = 0.0, integer_norm = 0.0;
+if (rm_algebras_cd_norm_f32(signature, 1, single_input, 2, &single_norm, NULL) ||
+    rm_algebras_cd_norm_ratio(signature, 1, ratio_input, 2, &ratio_norm, NULL) ||
+    rm_algebras_cd_norm_i64(signature, 1, integer_input, 2, &integer_norm, NULL)) abort();
+printf("f32=%.2f ratio=%.2f i64=%.2f\n", (double)single_norm, ratio_norm, integer_norm);
+```
+
+```text
+f32=4.25 ratio=4.25 i64=4.00
+```
+
 Forms marked `-` in the shared index are absent here too. The remaining layout exceptions are below.
 
 | Function | Form | Reason |

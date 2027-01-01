@@ -145,3 +145,26 @@ fn indexed_forms_have_declarations_or_documented_layout_reason() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn padded_output_tail_is_preserved() {
+    let sig = [-1_i8];
+    let input = [2.0_f32, 0.5];
+    let mut out = [17.0_f32; 3];
+    assert_eq!(
+        call!(rm_algebras_cd_conj_f32(
+            sig.as_ptr(),
+            1,
+            input.as_ptr(),
+            2,
+            out.as_mut_ptr(),
+            3,
+            null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        out.map(f32::to_bits),
+        [2.0_f32.to_bits(), (-0.5_f32).to_bits(), 17.0_f32.to_bits()]
+    );
+}

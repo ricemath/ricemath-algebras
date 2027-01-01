@@ -3,7 +3,7 @@ use super::{Fault, RmAlgebrasErrorDetail};
 use ricemath_algebras::Float;
 const CAPACITY: usize = 4096;
 fn workspace() -> [f64; CAPACITY] {
-    core::array::from_fn(|_| 0.0)
+    core::array::from_fn(|_| f64::NAN)
 }
 /// A signed fraction. A zero denominator is invalid.
 #[repr(C)]
@@ -108,7 +108,11 @@ impl Output for f32 {
     }
 }
 fn validate<T: Output>(values: &[f64], count: usize, field: &'static str) -> Result<(), Fault> {
-    if values.iter().take(count).any(|x| !T::valid(*x)) {
+    if values
+        .iter()
+        .take(count)
+        .any(|x| !x.is_nan() && !T::valid(*x))
+    {
         return Err(failure(field, "result exceeds f32 range"));
     }
     Ok(())
@@ -116,8 +120,11 @@ fn validate<T: Output>(values: &[f64], count: usize, field: &'static str) -> Res
 unsafe fn store<T: Output>(ptr: *mut T, values: &[f64], count: usize) {
     // SAFETY: the boundary checked null and count; the caller guarantees pointer validity.
     let target = unsafe { core::slice::from_raw_parts_mut(ptr, count) };
+    // The checked core writes finite results. A NaN sentinel marks an unwritten output slot.
     for (dst, value) in target.iter_mut().zip(values) {
-        *dst = T::narrow(*value);
+        if !value.is_nan() {
+            *dst = T::narrow(*value);
+        }
     }
 }
 unsafe fn complete(
@@ -2034,6 +2041,7 @@ pub unsafe extern "C" fn rm_algebras_cosh_f32(
     // SAFETY: detail is null or valid for one write by the caller's contract.
     unsafe { complete(result, detail) }
 }
+#[cfg(feature = "exact")]
 /// `rm_algebras_quaternion_mul` with `f32` inputs; rounded ratio results stay double.
 ///
 /// # Safety
@@ -2088,6 +2096,7 @@ pub unsafe extern "C" fn rm_algebras_quaternion_mul_f32(
     // SAFETY: detail is null or valid for one write by the caller's contract.
     unsafe { complete(result, detail) }
 }
+#[cfg(feature = "exact")]
 /// `rm_algebras_octonion_mul` with `f32` inputs; rounded ratio results stay double.
 ///
 /// # Safety
@@ -2142,6 +2151,7 @@ pub unsafe extern "C" fn rm_algebras_octonion_mul_f32(
     // SAFETY: detail is null or valid for one write by the caller's contract.
     unsafe { complete(result, detail) }
 }
+#[cfg(feature = "exact")]
 /// `rm_algebras_split_octonion_mul` with `f32` inputs; rounded ratio results stay double.
 ///
 /// # Safety
@@ -4373,7 +4383,7 @@ pub unsafe extern "C" fn rm_algebras_zero_divisor_from_octonions_f32(
     // SAFETY: detail is null or valid for one write by the caller's contract.
     unsafe { complete(result, detail) }
 }
-#[cfg(test)]
+#[cfg(all(test, feature = "exact"))]
 mod examples {
     use super::*;
     const RM_ALGEBRAS_CD_MUL_F32_A: [f64; 2] = [2.0, 0.5];
