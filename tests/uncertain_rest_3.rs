@@ -89,7 +89,9 @@ fn large_forms_match_plain_bits_and_analytic_derivatives() {
             warning: None,
         };
         let mut out = vec![sentinel; n + 1];
-        uncertain::conj_large_u(&gammas, &a, &mut out, &mut work).unwrap();
+        let mut conj_work = vec![42.0; 2 * n + 1];
+        uncertain::conj_large_u(&gammas, &a, &mut out, &mut conj_work).unwrap();
+        assert_eq!(conj_work[2 * n].to_bits(), 42.0_f64.to_bits());
         let mut plain = vec![0.0; n];
         large::conj_large(&gammas, &values, &mut plain).unwrap();
         for ((r, v), m) in out.iter().zip(plain).zip(&a) {

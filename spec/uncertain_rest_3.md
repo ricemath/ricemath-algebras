@@ -1,3 +1,6 @@
+# Analytic measured forms
+
+```yaml
 # Analytic forms for independent measured inputs.
 name: uncertain_rest_3
 module: uncertain
@@ -28,3 +31,4 @@ validation:
     what: "plain values match bit for bit; zero deviations, large dimensions, split signatures and invalid buffers"
     test: tests/uncertain_rest_3.rs
 types: [f64]
+```

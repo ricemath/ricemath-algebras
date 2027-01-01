@@ -960,7 +960,7 @@ fn large_values<'a>(a: &[Measured<f64>], work: &'a mut [f64]) -> Result<&'a mut 
 /// # Usage
 ///
 /// Pass independent measured coefficients, an output slice, and `work` holding at least
-/// `a.len()` real values. Extra output and workspace entries are left unchanged.
+/// `2 * a.len()` real values. Extra output and workspace entries are left unchanged.
 ///
 /// # Precision
 ///
@@ -986,7 +986,7 @@ fn large_values<'a>(a: &[Measured<f64>], work: &'a mut [f64]) -> Result<&'a mut 
 /// use num_core::measured::{Measured, Uncertain};
 /// let a = [Measured::new(2.0, 0.1)?, Measured::new(0.5, 0.2)?];
 /// let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }; 2];
-/// conj_large_u(&[-1], &a, &mut out, &mut [0.0; 2])?;
+/// conj_large_u(&[-1], &a, &mut out, &mut [0.0; 4])?;
 /// assert_eq!(out[1].std_dev.to_bits(), 0.2_f64.to_bits());
 /// # Ok::<(), ricemath_algebras::uncertain::UError>(())
 /// ```
@@ -996,17 +996,22 @@ pub fn conj_large_u(
     out: &mut [Uncertain<f64>],
     work: &mut [f64],
 ) -> Result<(), UError> {
-    let values = large_values(a, work)?;
-    let mut plain = [0.0; 4096];
-    large::conj_large(gammas, values, &mut plain)?;
+    let (input, plain) = work
+        .split_at_mut_checked(a.len())
+        .ok_or_else(|| crate::error::invalid("work", "must hold twice the input coefficients"))?;
+    let values = large_values(a, input)?;
+    let plain = plain
+        .get_mut(..a.len())
+        .ok_or_else(|| crate::error::invalid("work", "must hold twice the input coefficients"))?;
+    large::conj_large(gammas, values, plain)?;
     if out.len() < a.len() {
         return Err(
             crate::error::invalid("out", "must hold at least the input coefficients").into(),
         );
     }
-    for ((o, m), v) in out.iter_mut().zip(a).zip(plain) {
+    for ((o, m), v) in out.iter_mut().zip(a).zip(plain.iter()) {
         *o = Uncertain {
-            value: v,
+            value: *v,
             std_dev: m.std_dev(),
             warning: None,
         };
