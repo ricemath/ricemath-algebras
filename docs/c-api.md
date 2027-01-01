@@ -3112,11 +3112,13 @@ These notes are for people who maintain the C library.
 The header is generated from the wrapper declarations and is never edited by hand:
 
 ```sh
+python3 -I tools/gen_c_number_forms.py
 python3 -I tools/gen_capi.py
+python3 -I tools/gen_c_number_forms.py --check
 python3 -I tools/gen_capi.py --check
 ```
 
-The second command verifies that [the checked-in header](https://github.com/ricemath/ricemath-algebras/blob/main/capi/include/ricemath_algebras.h) is current. The `.so` name and the system-library flags are Linux-specific.
+The checks verify that [the checked-in header](https://github.com/ricemath/ricemath-algebras/blob/main/capi/include/ricemath_algebras.h) is current. The `.so` name and the system-library flags are Linux-specific.
 
 ### Names, arguments and memory
 
