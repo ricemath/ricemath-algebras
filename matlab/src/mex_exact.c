@@ -1418,7 +1418,270 @@ static int32_t h_mul_large_direct(const mxArray *const a[], mxArray *r[], RmAlge
     return h_mul_large_op(a, r, d, 2);
 }
 
+/* A count from a real scalar: a whole number from 0 to the limit of exact doubles. */
+static size_t count_scalar(const mxArray *arr)
+{
+    const double value = real_scalar(arr);
+    if (!(value >= 0.0 && value <= RM_WHOLE_LIMIT && value == floor(value))) {
+        fail("invalid_input", "a count must be a whole number");
+        return 0U;
+    }
+    return (size_t)value;
+}
+
+/* Step codes from a real vector: each one a whole number that fits int32_t. */
+static int32_t *steps_in(const mxArray *arr, size_t *len)
+{
+    const double *data = real_data(arr, len);
+    int32_t *steps = mxCalloc(*len == 0U ? 1U : *len, sizeof(int32_t));
+    for (size_t k = 0; k < *len; ++k) {
+        if (!(data[k] >= -2147483648.0 && data[k] <= 2147483647.0 && data[k] == floor(data[k]))) {
+            fail("invalid_input", "a step must be a whole number");
+            return steps;
+        }
+        steps[k] = (int32_t)data[k];
+    }
+    return steps;
+}
+
+static mxArray *steps_out(const int32_t *steps, size_t n)
+{
+    mxArray *res = mxCreateDoubleMatrix((mwSize)n, 1, mxREAL);
+    double *out = mxGetPr(res);
+    for (size_t k = 0; k < n; ++k) {
+        out[k] = (double)steps[k];
+    }
+    return res;
+}
+
+static int32_t h_bracketing_length(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    size_t out = 0U;
+    const int32_t code = rm_algebras_bracketing_length(count_scalar(args[0]), &out, detail);
+    const double value = (double)out;
+    res[0] = column_out(&value, code == 0 ? 1U : 0U);
+    return code;
+}
+
+static int32_t h_check_expression(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    size_t len = 0U;
+    const int32_t *steps = steps_in(args[0], &len);
+    size_t stack = 0U;
+    const int32_t code = rm_algebras_check_expression(steps, len, count_scalar(args[1]), &stack, detail);
+    const double value = (double)stack;
+    res[0] = column_out(&value, code == 0 ? 1U : 0U);
+    return code;
+}
+
+typedef int32_t (*RmBracketFn)(size_t n, int32_t *out, size_t out_len, size_t *written,
+                               RmAlgebrasErrorDetail *detail);
+
+static int32_t bracketing_of(RmBracketFn fn, const mxArray *arg, mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    const size_t n = count_scalar(arg);
+    size_t cap = 0U;
+    int32_t code = rm_algebras_bracketing_length(n, &cap, detail);
+    if (code != 0) {
+        res[0] = steps_out(NULL, 0U);
+        return code;
+    }
+    int32_t *out = mxCalloc(cap, sizeof(int32_t));
+    size_t written = 0U;
+    code = fn(n, out, cap, &written, detail);
+    res[0] = steps_out(out, code == 0 ? written : 0U);
+    return code;
+}
+
+static int32_t h_left_bracketing(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    return bracketing_of(rm_algebras_left_bracketing, args[0], res, detail);
+}
+
+static int32_t h_right_bracketing(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    return bracketing_of(rm_algebras_right_bracketing, args[0], res, detail);
+}
+
+static int32_t h_balanced_bracketing(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    return bracketing_of(rm_algebras_balanced_bracketing, args[0], res, detail);
+}
+
+static int32_t h_bracketing_count(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    uint64_t out = 0U;
+    const int32_t code = rm_algebras_bracketing_count(count_scalar(args[0]), &out, detail);
+    const double value = (double)out;
+    res[0] = column_out(&value, code == 0 ? 1U : 0U);
+    return code;
+}
+
+static int32_t h_next_bracketing(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    size_t len = 0U;
+    int32_t *word = steps_in(args[0], &len);
+    int32_t more = 0;
+    const int32_t code = rm_algebras_next_bracketing(word, len, &more, detail);
+    res[0] = steps_out(word, code == 0 ? len : 0U);
+    const double flag = (double)more;
+    res[1] = column_out(&flag, 1U);
+    return code;
+}
+
+/* Many intervals are one 2 by (count * 2^n) array: a column for each interval. */
+static int32_t h_conj_interval(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const RmAlgebrasInterval *a = intervals_in(args[1], dim);
+    RmAlgebrasInterval *out = mxCalloc(dim, sizeof(RmAlgebrasInterval));
+    const int32_t code = rm_algebras_conj_interval(sig, sig_len, a, dim, out, dim, detail);
+    res[0] = intervals_out(out, code == 0 ? dim : 0U);
+    return code;
+}
+
+static int32_t h_associator_interval(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const RmAlgebrasInterval *a = intervals_in(args[1], dim);
+    const RmAlgebrasInterval *b = intervals_in(args[2], dim);
+    const RmAlgebrasInterval *c = intervals_in(args[3], dim);
+    RmAlgebrasInterval *out = mxCalloc(dim, sizeof(RmAlgebrasInterval));
+    const int32_t code = rm_algebras_associator_interval(sig, sig_len, a, dim, b, dim, c, dim, out, dim, detail);
+    res[0] = intervals_out(out, code == 0 ? dim : 0U);
+    return code;
+}
+
+static int32_t h_evaluate_interval(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    size_t steps_len = 0U;
+    const int32_t *steps = steps_in(args[1], &steps_len);
+    const size_t count = count_scalar(args[3]);
+    const RmAlgebrasInterval *inputs = intervals_in(args[2], count * dim);
+    RmAlgebrasInterval *out = mxCalloc(dim, sizeof(RmAlgebrasInterval));
+    const int32_t code = rm_algebras_evaluate_interval(sig, sig_len, steps, steps_len, inputs, count * dim,
+                                                       count, out, dim, detail);
+    res[0] = intervals_out(out, code == 0 ? dim : 0U);
+    return code;
+}
+
+static int32_t h_product_all_orders_interval(const mxArray *const args[], mxArray *res[],
+                                             RmAlgebrasErrorDetail *detail)
+{
+    int8_t sig[RM_MAX_SIG] = {0};
+    const size_t sig_len = read_sig(args[0], sig);
+    const size_t dim = (size_t)1U << sig_len;
+    const size_t count = count_scalar(args[2]);
+    const RmAlgebrasInterval *factors = intervals_in(args[1], count * dim);
+    RmAlgebrasInterval *out = mxCalloc(dim, sizeof(RmAlgebrasInterval));
+    const int32_t code = rm_algebras_product_all_orders_interval(sig, sig_len, factors, count * dim, count,
+                                                                 out, dim, detail);
+    res[0] = intervals_out(out, code == 0 ? dim : 0U);
+    return code;
+}
+
+static int32_t h_rotation_from_matrix(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    double out[4] = {0.0};
+    const int32_t code = rm_algebras_rotation_from_matrix(matrix_rows(args[0], 3U), out, detail);
+    res[0] = column_out(out, code == 0 ? 4U : 0U);
+    return code;
+}
+
+static int32_t h_to_axis_angle(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    double axis[3] = {0.0};
+    double angle = 0.0;
+    const int32_t code = rm_algebras_to_axis_angle(vector_of(args[0], 4U), axis, &angle, detail);
+    res[0] = column_out(axis, code == 0 ? 3U : 0U);
+    res[1] = column_out(&angle, code == 0 ? 1U : 0U);
+    return code;
+}
+
+static int32_t h_from_rotation_vector(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    double out[4] = {0.0};
+    const int32_t code = rm_algebras_from_rotation_vector(vector_of(args[0], 3U), out, detail);
+    res[0] = column_out(out, code == 0 ? 4U : 0U);
+    return code;
+}
+
+static int32_t h_to_rotation_vector(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    double out[3] = {0.0};
+    const int32_t code = rm_algebras_to_rotation_vector(vector_of(args[0], 4U), out, detail);
+    res[0] = column_out(out, code == 0 ? 3U : 0U);
+    return code;
+}
+
+/* An Euler order: a whole number; the C library refuses a value out of range. */
+static int32_t order_scalar(const mxArray *arr)
+{
+    const double value = real_scalar(arr);
+    if (!(value >= -1.0 && value <= 1000.0 && value == floor(value))) {
+        fail("invalid_input", "an Euler order must be a whole number");
+        return -1;
+    }
+    return (int32_t)value;
+}
+
+static int32_t h_from_euler(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    double out[4] = {0.0};
+    const int32_t code = rm_algebras_from_euler(vector_of(args[0], 3U), order_scalar(args[1]), out, detail);
+    res[0] = column_out(out, code == 0 ? 4U : 0U);
+    return code;
+}
+
+static int32_t h_to_euler(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    double angles[3] = {0.0};
+    int32_t gimbal = 0;
+    const int32_t code =
+        rm_algebras_to_euler(vector_of(args[0], 4U), order_scalar(args[1]), angles, &gimbal, detail);
+    res[0] = column_out(angles, code == 0 ? 3U : 0U);
+    const double flag = (double)gimbal;
+    res[1] = column_out(&flag, code == 0 ? 1U : 0U);
+    return code;
+}
+
+static int32_t h_mean_rotation(const mxArray *const args[], mxArray *res[], RmAlgebrasErrorDetail *detail)
+{
+    size_t weights_len = 0U;
+    const double *weights = real_data(args[1], &weights_len);
+    const double *quaternions = vector_of(args[0], 4U * weights_len);
+    double out[4] = {0.0};
+    const int32_t code = rm_algebras_mean_rotation(quaternions, weights, weights_len, out, detail);
+    res[0] = column_out(out, code == 0 ? 4U : 0U);
+    return code;
+}
+
 static const RmExactEntry exact_table[] = {
+    {"bracketing_length", 1U, 1, h_bracketing_length},
+    {"check_expression", 2U, 1, h_check_expression},
+    {"left_bracketing", 1U, 1, h_left_bracketing},
+    {"right_bracketing", 1U, 1, h_right_bracketing},
+    {"balanced_bracketing", 1U, 1, h_balanced_bracketing},
+    {"bracketing_count", 1U, 1, h_bracketing_count},
+    {"next_bracketing", 1U, 2, h_next_bracketing},
+    {"conj_interval", 2U, 1, h_conj_interval},
+    {"associator_interval", 4U, 1, h_associator_interval},
+    {"evaluate_interval", 4U, 1, h_evaluate_interval},
+    {"product_all_orders_interval", 3U, 1, h_product_all_orders_interval},
+    {"rotation_from_matrix", 1U, 1, h_rotation_from_matrix},
+    {"to_axis_angle", 1U, 2, h_to_axis_angle},
+    {"from_rotation_vector", 1U, 1, h_from_rotation_vector},
+    {"to_rotation_vector", 1U, 1, h_to_rotation_vector},
+    {"from_euler", 2U, 1, h_from_euler},
+    {"to_euler", 2U, 2, h_to_euler},
+    {"mean_rotation", 2U, 1, h_mean_rotation},
     {"ratio_new", 2U, 1, h_ratio_new},
     {"ratio_inverse", 2U, 1, h_ratio_inverse},
     {"exact_mul", 3U, 1, h_exact_mul},

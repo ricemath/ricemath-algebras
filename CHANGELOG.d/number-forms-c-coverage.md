@@ -1,0 +1,1 @@
+- Keep C number-form deferrals and existing language-name exceptions together in the language coverage report; make COBOL coverage require a documented reason and an existing plain C function for each deferred form.

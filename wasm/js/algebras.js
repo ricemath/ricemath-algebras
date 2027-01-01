@@ -1,5 +1,7 @@
 // JavaScript wrapper of the algebras WebAssembly module. ES module for Node 22 and browsers.
-// The wrapper computes nothing: every number comes from the module. See docs/wasm.md.
+// Numeric forms check and convert inputs; arithmetic runs in the module. See docs/wasm.md.
+import { NUMBER_FORMS } from './number-forms.js';
+import { installNumberForms } from './number-adapter.js';
 
 /** Status codes: the C kinds and the call status of the module. */
 export const STATUS = Object.freeze({
@@ -268,7 +270,7 @@ const BRACKET_TABLE = [
 ];
 
 // Products of elements with 2 to 4096 parts (module `large`). Lists have a length slot; gammas
-// are -1 or +1, level 1 first. Only f64 numbers are offered.
+// are -1 or +1, level 1 first. Generated forms convert the real coefficient buffers.
 const LARGE_TABLE = [
   ['largeWorkLen', 'large_work_len', 'n:N', 's'],
   ['mulLarge', 'mul_large', 'gammas:L,a:L,b:L', 'e'],
@@ -387,6 +389,11 @@ class Precision {
         },
       });
     }
+    const group = table === TABLE ? 'TABLE' : table === OCTONION_TABLE ? 'OCTONION_TABLE'
+      : table === DIVISION_TABLE ? 'DIVISION_TABLE' : table === BRACKET_TABLE ? 'BRACKET_TABLE' : 'LARGE_TABLE';
+    installNumberForms(this, group, NUMBER_FORMS, (field, reason) => {
+      throw new AlgebrasError(STATUS.NO_VALUE, 'no_value', field, reason);
+    });
   }
 
   /**

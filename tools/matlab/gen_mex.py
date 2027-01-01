@@ -134,6 +134,9 @@ def parse(text: str) -> tuple[list[Func], list[SliceFunc], list[tuple[str, str]]
     bound, sliced, skipped = [], [], []
     for doc, cname, params in DECL.findall(text):
         name = cname[len(PREFIX) :]
+        if cname + "(" in (ROOT / "capi/include/number_forms.inc").read_text():
+            skipped.append((name, "the forms of this language come with its own task"))
+            continue
         if name in FIXED:
             continue
         func = Func(name, cname, doc)

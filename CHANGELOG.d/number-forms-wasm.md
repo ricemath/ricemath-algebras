@@ -1,0 +1,1 @@
+- JavaScript: generate single-precision and checked bigint/ratio input forms from the shared index, with TypeScript declarations, executable examples and coverage tests.

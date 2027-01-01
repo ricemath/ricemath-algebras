@@ -52,6 +52,7 @@ private fun coverage() {
     check(names.isNotEmpty()) { "the C headers list no function" }
     val wrapper = wrapperText()
     val rows = tsvRows()
+    val numberForms = text("capi/include/number_forms.inc")
     val page = text("kotlin/README.md")
     val missing = names.filter { c ->
         !wrapper.contains("JavaAlgebras.${javaName(c)}(") && c !in rows
@@ -60,7 +61,10 @@ private fun coverage() {
     for ((c, reason) in rows) {
         check(c in names) { "not-in-this-package.tsv names $c, which no header declares" }
         check(reason.isNotBlank()) { "not-in-this-package.tsv has no reason for $c" }
-        check(!wrapper.contains("JavaAlgebras.${javaName(c)}(")) { "$c has a wrapper and a line in the list" }
+        // Float overloads call the plain Java binding; the generated C forms have their own task.
+        check(numberForms.contains("$c(") || !wrapper.contains("JavaAlgebras.${javaName(c)}(")) {
+            "$c has a wrapper and a line in the list"
+        }
         check(page.contains("`$c`")) { "the page does not name $c" }
     }
     println("coverage: ${names.size - rows.size} functions have a wrapper, ${rows.size} have a reason")
@@ -200,6 +204,7 @@ private fun replay() {
     val done = mutableSetOf<String>()
     replayValues(done)
     replayLarge(done)
+    replayEuler(done)
     val all = Algebras::class.java.declaredMethods
         .filter { Modifier.isPublic(it.modifiers) && !it.isSynthetic }.map { it.name }.toSortedSet()
     for (name in all) {
@@ -207,6 +212,35 @@ private fun replay() {
             println("no replay data: $name (no row in tests/fixtures/values.tsv or large.tsv)")
         }
     }
+}
+
+/** Given the Euler fixtures, conversion preserves the angles and the gimbal flag. */
+private fun replayEuler(done: MutableSet<String>) {
+    val orders = listOf("xyz", "xzy", "yxz", "yzx", "zxy", "zyx", "xyx", "xzx", "yxy", "yzy", "zxz", "zyz")
+    var rows = 0
+    for (line in text("tests/fixtures/rotation.tsv").lines()) {
+        val f = line.split("\t")
+        if (!f[0].startsWith("from_euler_")) continue
+        val order = orders.indexOf(f[0].removePrefix("from_euler_"))
+        val q = Algebras.fromEuler(nums(f[1]), order)
+        val expected = nums(f[2])
+        val scale = nums(f[4])
+        check(q.size == expected.size) { "${f[0]}: quaternion length" }
+        for (i in q.indices) {
+            check(Math.abs(q[i] - expected[i]) <= f[5].toDouble() * EPS * scale[i]) { "${f[0]}[$i]" }
+        }
+        val result = Algebras.toEuler(q, order)
+        check(result.angles.size == 3 && !result.gimbal) { "${f[0]}: Euler result fields" }
+        near(Algebras.rotationToMatrix(Algebras.fromEuler(result.angles, order)),
+            Algebras.rotationToMatrix(q), 1e-12, "${f[0]} round trip")
+        rows++
+    }
+    check(rows == orders.size) { "all twelve Euler orders replayed" }
+    val locked = Algebras.toEuler(Algebras.fromEuler(doubleArrayOf(0.0, Math.PI / 2, 0.0), 0), 0)
+    check(locked.gimbal && locked.angles.size == 3) { "gimbal lock survives the Java result conversion" }
+    expectError(ErrorKind.INVALID_INPUT, "invalid Euler order") { Algebras.toEuler(doubleArrayOf(1.0, 0.0, 0.0, 0.0), -1) }
+    done.addAll(listOf("fromEuler", "toEuler"))
+    println("replayed $rows Euler rows and the gimbal lock case")
 }
 
 private fun expectError(kind: ErrorKind, what: String, call: () -> Unit): AlgebrasException {

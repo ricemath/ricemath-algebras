@@ -1,0 +1,1 @@
+- Kotlin generation now supports the Java EulerAngles result and the 22 added Java methods; regenerated wrappers, coverage reasons and guide match the Java API. Kotlin replays all twelve Euler orders and checks the gimbal-lock flag and invalid-order error.

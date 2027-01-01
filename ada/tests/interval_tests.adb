@@ -282,6 +282,31 @@ package body Interval_Tests is
          Bracketing_Count (100, Total, Ok);
          Assert (not Ok, "count overflow");
       end;
+      --  Given N factors, when the length is asked, then it is 2N-1; N = 0
+      --  is Invalid_Input.
+      declare
+         Len : Natural;
+         E   : Error;
+      begin
+         Bracketing_Length (5, Len, E);
+         Assert (E.Kind = No_Error and then Len = 9, "length of 5");
+         Bracketing_Length (0, Len, E);
+         Assert (E.Kind = Invalid_Input, "length of 0");
+      end;
+      --  Given a point interval, when inverted, then it holds the inverse; an
+      --  interval with 0 in the norm is No_Value.
+      declare
+         Ok_In  : constant Bounds_Array (0 .. 1) := [(2.0, 2.0), (0.0, 0.0)];
+         Bad_In : constant Bounds_Array (0 .. 1) := [(-1.0, 1.0), (0.0, 0.0)];
+         Got    : Bounds_Array (0 .. 1);
+         E      : Error;
+      begin
+         I64.Interval_Inverse (Complex, Ok_In, Got, E);
+         Assert
+           (E.Kind = No_Error and then Holds (Got (0), 0.5), "inverse of 2");
+         I64.Interval_Inverse (Complex, Bad_In, Got, E);
+         Assert (E.Kind = No_Value, "inverse of a norm that holds 0");
+      end;
    end Check_Bracketings;
 
    procedure Check_Octonion_Ops (T : in out AUnit.Test_Cases.Test_Case'Class);

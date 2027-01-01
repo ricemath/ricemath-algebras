@@ -44,7 +44,7 @@ Trusted publishing, owner steps after the first publish by hand:
    `ricemath/ricemath-algebras-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: repository Settings, Environments: create `crates-io` with required reviewers.
 3. Later versions: push the tag `v<version>`. `.github/workflows/release.yml` runs the gate,
-   compares the tag with `Cargo.toml`, and publishes only a version not yet on crates.io.
+   compares the tag with `Cargo.toml`, and publishes only a version that crates.io does not list.
 
 Proof (run once, not a gate step):
 

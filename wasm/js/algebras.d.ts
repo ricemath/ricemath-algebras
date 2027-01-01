@@ -1,3 +1,5 @@
+import type { NumberFunctions, NumberOctonionFunctions, NumberDivisionFunctions, NumberBracketFunctions, NumberLargeFunctions } from './number-forms.js';
+export type { RatioInput, RatioInputs } from './number-forms.js';
 // Hand-written declarations of wasm/js/algebras.js.
 
 export const STATUS: Readonly<{
@@ -25,7 +27,7 @@ export type BasisProduct = Readonly<{ sign: number; index: number }>;
 export type ZeroDivisorPair = Readonly<{ i: number; j: number; s: number; k: number; l: number; t: number }>;
 export type ZeroDivisors = Readonly<{ total: number; pairs: ReadonlyArray<ZeroDivisorPair> }>;
 
-export interface Functions {
+export interface Functions extends NumberFunctions {
   basisProduct(sig: Numbers, i: number, j: number): BasisProduct;
   cdMul(sig: Numbers, a: Numbers, b: Numbers): Element;
   cdConj(sig: Numbers, a: Numbers): Element;
@@ -149,7 +151,7 @@ export type DerivationExp = Readonly<{ matrix: Element; defect: number }>;
  * Integral quaternions and octonions (integers in doubled coordinates, exact up to 2^53), zero
  * divisors to dimension 64 and octonion symmetries. A matrix of 8 by 8 is 64 numbers, row by row.
  */
-export interface OctonionFunctions {
+export interface OctonionFunctions extends NumberOctonionFunctions {
   isHurwitz(x: Numbers): boolean;
   isIntegralOctonion(order: number, x: Numbers): boolean;
   hurwitzMul(a: Numbers, b: Numbers): Element;
@@ -207,7 +209,7 @@ export type Uncertain = Readonly<{ value: Element; cov: Element }>;
  * denominator list (integers, exact up to 2^53). A covariance is dim by dim numbers, row by row.
  * Steps of `evaluateU`: input number k from 0, then -1 mul, -2 add, -3 sub, -4 neg, -5 conj, -6 inv.
  */
-export interface DivisionFunctions {
+export interface DivisionFunctions extends NumberDivisionFunctions {
   associatorExact(sig: Numbers, aNum: Numbers, aDen: Numbers, bNum: Numbers, bDen: Numbers, cNum: Numbers, cDen: Numbers): Fractions;
   inverseExact(sig: Numbers, aNum: Numbers, aDen: Numbers): Fractions;
   divRightExact(sig: Numbers, aNum: Numbers, aDen: Numbers, bNum: Numbers, bDen: Numbers): Fractions;
@@ -230,7 +232,7 @@ export type NextBracketing = Readonly<{ changed: boolean; word: Element }>;
  * -1 Mul, -2 Add, -3 Sub, -4 Neg, -5 Conj, -6 Inv. An interval element is lo and hi of each
  * coefficient (2 * dim numbers); a list of elements is one flat list.
  */
-export interface BracketFunctions {
+export interface BracketFunctions extends NumberBracketFunctions {
   checkExpression(inputCount: number, steps: Numbers): number;
   leftBracketing(n: number): Element;
   rightBracketing(n: number): Element;
@@ -255,7 +257,7 @@ export interface OctonionCalls extends OctonionFunctions {
  * Products of elements with N = 2^k parts, k from 1 to 12 (`gammas` has k values, each -1 or +1,
  * level 1 first). All numbers are f64. Counts are exact up to 2^53.
  */
-export interface LargeFunctions {
+export interface LargeFunctions extends NumberLargeFunctions {
   largeWorkLen(n: number): number;
   mulLarge(gammas: Numbers, a: Numbers, b: Numbers): Element;
   mulLargeFast(gammas: Numbers, a: Numbers, b: Numbers): Element;

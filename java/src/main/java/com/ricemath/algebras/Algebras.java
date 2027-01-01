@@ -2073,20 +2073,13 @@ public final class Algebras {
             args[k++] = gammas(arena, sig);
             args[k++] = (long) sig.length;
             for (double[][] x : xs) {
-                MemorySegment s = arena.allocate(Math.max(1L, x.length) * 16L, 8);
-                for (int i = 0; i < x.length; i++) {
-                    if (x[i].length != 2) {
-                        throw invalid("interval", i, "an interval has 2 numbers", 2, x[i].length);
-                    }
-                    s.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i, x[i][0]);
-                    s.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i + 1, x[i][1]);
-                }
+                MemorySegment s = intervals(arena, x);
                 args[k++] = s;
                 args[k++] = (long) x.length;
             }
             MemorySegment out = arena.allocate(Math.max(1L, outLen) * 16L, 8);
             args[k++] = out;
-            if (fn.equals("interval_mul")) {
+            if (!fn.equals("interval_norm")) {
                 args[k] = (long) outLen;
             } else {
                 args = Arrays.copyOf(args, k);
@@ -2602,6 +2595,368 @@ public final class Algebras {
             MemorySegment out = arena.allocate(8, 8);
             call("large_multiplication_count", arena, gammas(arena, gammas), (long) gammas.length, out);
             return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    // ---- expression, interval and rotation parity ----
+
+    private static MemorySegment ints(Arena arena, int[] values) {
+        MemorySegment out = arena.allocate(Math.max(1L, values.length) * 4L, 4);
+        MemorySegment.copy(values, 0, out, ValueLayout.JAVA_INT, 0, values.length);
+        return out;
+    }
+
+    private static MemorySegment intervals(Arena arena, double[][] values) {
+        MemorySegment out = arena.allocate(Math.max(1L, values.length) * 16L, 8);
+        for (int i = 0; i < values.length; i++) {
+            sized("interval", i, values[i], 2);
+            out.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i, values[i][0]);
+            out.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i + 1, values[i][1]);
+        }
+        return out;
+    }
+
+    /**
+     * Normalizes a fraction with signed 128-bit parts.
+     * @param num the numerator
+     * @param den the denominator
+     * @return numerator and positive denominator in lowest terms
+     * @throws AlgebrasException when the denominator is zero or a part does not fit
+     */
+    public static java.math.BigInteger[] ratioNew(java.math.BigInteger num, java.math.BigInteger den) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocate(32, 16);
+            MemorySegment out = arena.allocate(32, 16);
+            putI128(in, 0, num);
+            putI128(in, 16, den);
+            call("ratio_new", arena, in, out);
+            return new java.math.BigInteger[] {getI128(out, 0), getI128(out, 16)};
+        }
+    }
+
+    /**
+     * Normalizes an arbitrarily large fraction given as decimal text.
+     * @param x text p/q or p
+     * @return the fraction in lowest terms, as p/q
+     * @throws AlgebrasException when the text or denominator is invalid
+     */
+    public static String bigRatioNormalize(String x) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocateFrom(x);
+            MemorySegment needed = arena.allocate(8, 8);
+            call("big_ratio_normalize", arena, in, MemorySegment.NULL, 0L, needed);
+            long n = needed.get(ValueLayout.JAVA_LONG, 0);
+            MemorySegment out = arena.allocate(n, 1);
+            call("big_ratio_normalize", arena, in, out, n, needed);
+            return out.getString(0);
+        }
+    }
+
+    private static long bracketingSize(String fn, long n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call(fn, arena, n, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Gives the number of postfix steps for n factors.
+     * @param n the positive factor count
+     * @return 2n - 1
+     * @throws AlgebrasException when n is zero or the length overflows
+     */
+    public static long bracketingLength(long n) {
+        return bracketingSize("bracketing_length", n);
+    }
+
+    /**
+     * Counts all bracketings of n factors.
+     * @param n the positive factor count
+     * @return the unsigned 64-bit Catalan number, represented exactly
+     * @throws AlgebrasException when n is zero or the count overflows
+     */
+    public static java.math.BigInteger bracketingCount(long n) {
+        return new java.math.BigInteger(Long.toUnsignedString(bracketingSize("bracketing_count", n)));
+    }
+
+    /**
+     * Checks postfix steps and gives their maximum stack size.
+     * A nonnegative code selects an input; -1 multiply, -2 add, -3 subtract,
+     * -4 negate, -5 conjugate, -6 inverse.
+     * @param steps the postfix codes
+     * @param inputCount the number of available inputs
+     * @return the stack size in elements
+     * @throws AlgebrasException when the expression is invalid
+     */
+    public static long checkExpression(int[] steps, long inputCount) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            call("check_expression", arena, ints(arena, steps), (long) steps.length, inputCount, out);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    private static int[] bracketing(String fn, long n) {
+        long size = bracketingLength(n);
+        if (size > Integer.MAX_VALUE) {
+            throw invalid("n", 0, "the result exceeds the Java array limit", Integer.MAX_VALUE, size);
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(size * 4L, 4);
+            MemorySegment written = arena.allocate(8, 8);
+            call(fn, arena, n, out, size, written);
+            return out.asSlice(0, written.get(ValueLayout.JAVA_LONG, 0) * 4L).toArray(ValueLayout.JAVA_INT);
+        }
+    }
+
+    /**
+     * Makes the left-associated product of n factors.
+     * @param n the positive factor count
+     * @return the postfix codes, with -1 for multiplication
+     * @throws AlgebrasException when n is invalid
+     */
+    public static int[] leftBracketing(long n) {
+        return bracketing("left_bracketing", n);
+    }
+
+    /**
+     * Makes the right-associated product of n factors.
+     * @param n the positive factor count
+     * @return the postfix codes, with -1 for multiplication
+     * @throws AlgebrasException when n is invalid
+     */
+    public static int[] rightBracketing(long n) {
+        return bracketing("right_bracketing", n);
+    }
+
+    /**
+     * Makes a balanced product of n factors.
+     * @param n the positive factor count
+     * @return the postfix codes, with -1 for multiplication
+     * @throws AlgebrasException when n is invalid
+     */
+    public static int[] balancedBracketing(long n) {
+        return bracketing("balanced_bracketing", n);
+    }
+
+    /**
+     * Replaces a bracketing by its successor, leaving the last one unchanged.
+     * @param word the postfix codes, updated only after a successful call
+     * @return true if a successor was written
+     * @throws AlgebrasException when word is not a bracketing
+     */
+    public static boolean nextBracketing(int[] word) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = ints(arena, word);
+            MemorySegment more = arena.allocate(4, 4);
+            call("next_bracketing", arena, in, (long) word.length, more);
+            MemorySegment.copy(in, ValueLayout.JAVA_INT, 0, word, 0, word.length);
+            return more.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
+
+    /**
+     * Gives an interval enclosure of the inverse.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param a the coefficient intervals, each a pair (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     * @throws AlgebrasException when an input is invalid or the norm contains zero
+     */
+    public static double[] intervalInverse(byte[] sig, double[][] a) {
+        return intervalCall("interval_inverse", sig, dim(sig), a);
+    }
+
+    /**
+     * Conjugates an interval element.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param a the coefficient intervals, each a pair (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     * @throws AlgebrasException when an input is invalid
+     */
+    public static double[] conjInterval(byte[] sig, double[][] a) {
+        return intervalCall("conj_interval", sig, dim(sig), a);
+    }
+
+    /**
+     * Encloses the associator (ab)c - a(bc).
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param a the first element as coefficient pairs (lo, hi)
+     * @param b the second element as coefficient pairs (lo, hi)
+     * @param c the third element as coefficient pairs (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     * @throws AlgebrasException when an input is invalid
+     */
+    public static double[] associatorInterval(byte[] sig, double[][] a, double[][] b, double[][] c) {
+        return intervalCall("associator_interval", sig, dim(sig), a, b, c);
+    }
+
+    private static double[] expressionInterval(String fn, byte[] sig, int[] steps, double[][][] inputs) {
+        int n = dim(sig);
+        double[][] flat = new double[Math.multiplyExact(inputs.length, n)][];
+        for (int i = 0; i < inputs.length; i++) {
+            if (inputs[i].length != n) {
+                throw invalid("inputs", i, "one interval per coefficient", n, inputs[i].length);
+            }
+            System.arraycopy(inputs[i], 0, flat, i * n, n);
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(n * 16L, 8);
+            if (steps == null) {
+                call(fn, arena, gammas(arena, sig), (long) sig.length, intervals(arena, flat),
+                        (long) flat.length, (long) inputs.length, out, (long) n);
+            } else {
+                call(fn, arena, gammas(arena, sig), (long) sig.length, ints(arena, steps), (long) steps.length,
+                        intervals(arena, flat), (long) flat.length, (long) inputs.length, out, (long) n);
+            }
+            return read(out, n * 2);
+        }
+    }
+
+    /**
+     * Evaluates postfix steps over interval elements.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param steps the postfix codes described by {@link #checkExpression}
+     * @param inputs the elements, each a list of coefficient pairs (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     * @throws AlgebrasException when an input is invalid or an inverse does not exist
+     */
+    public static double[] evaluateInterval(byte[] sig, int[] steps, double[][][] inputs) {
+        return expressionInterval("evaluate_interval", sig, java.util.Objects.requireNonNull(steps, "steps"), inputs);
+    }
+
+    /**
+     * Encloses the product under every bracketing.
+     * @param sig the gamma values, at most six values from -1, 0, 1
+     * @param factors the elements, each a list of coefficient pairs (lo, hi)
+     * @return interleaved bounds (lo, hi) of every output coefficient
+     * @throws AlgebrasException when an input is invalid
+     */
+    public static double[] productAllOrdersInterval(byte[] sig, double[][][] factors) {
+        return expressionInterval("product_all_orders_interval", sig, null, factors);
+    }
+
+    /**
+     * Multiplies two quaternions with the fast native product.
+     * @param a the first quaternion (w, x, y, z)
+     * @param b the second quaternion (w, x, y, z)
+     * @return the four product coefficients
+     * @throws AlgebrasException when an input is invalid
+     */
+    public static double[] quaternionMul(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, 4);
+            call("quaternion_mul", arena, vec(arena, a), (long) a.length, vec(arena, b), (long) b.length, out, 4L);
+            return read(out, 4);
+        }
+    }
+
+    /**
+     * Converts a rotation matrix to a quaternion.
+     * @param matrix the nine entries, row by row
+     * @return the quaternion (w, x, y, z)
+     * @throws AlgebrasException when the matrix is invalid
+     */
+    public static double[] rotationFromMatrix(double[] matrix) {
+        return fixed("rotation_from_matrix", 4, new String[] {"matrix"}, new int[] {9}, matrix);
+    }
+
+    /**
+     * Converts a quaternion to an axis and angle.
+     * @param q the quaternion (w, x, y, z)
+     * @return axis x, y, z followed by angle in radians
+     * @throws AlgebrasException when q is invalid
+     */
+    public static double[] toAxisAngle(double[] q) {
+        sized("q", 0, q, 4);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment axis = outBuf(arena, 4);
+            call("to_axis_angle", arena, vec(arena, q), axis, axis.asSlice(24, 8));
+            return read(axis, 4);
+        }
+    }
+
+    /**
+     * Converts a rotation vector to a quaternion.
+     * @param vector the three components, with length equal to angle in radians
+     * @return the quaternion (w, x, y, z)
+     * @throws AlgebrasException when vector is invalid
+     */
+    public static double[] fromRotationVector(double[] vector) {
+        return fixed("from_rotation_vector", 4, new String[] {"vector"}, new int[] {3}, vector);
+    }
+
+    /**
+     * Converts a quaternion to a rotation vector.
+     * @param q the quaternion (w, x, y, z)
+     * @return three components with length equal to angle in radians
+     * @throws AlgebrasException when q is invalid
+     */
+    public static double[] toRotationVector(double[] q) {
+        return fixed("to_rotation_vector", 3, Q, new int[] {4}, q);
+    }
+
+    /**
+     * Converts three Euler angles to a quaternion.
+     * @param angles the three angles in radians
+     * @param order 0 xyz, 1 xzy, 2 yxz, 3 yzx, 4 zxy, 5 zyx,
+     *              6 xyx, 7 xzx, 8 yxy, 9 yzy, 10 zxz, 11 zyz
+     * @return the quaternion (w, x, y, z)
+     * @throws AlgebrasException when an input is invalid
+     */
+    public static double[] fromEuler(double[] angles, int order) {
+        sized("angles", 0, angles, 3);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, 4);
+            call("from_euler", arena, vec(arena, angles), order, out);
+            return read(out, 4);
+        }
+    }
+
+    /**
+     * The Euler angles and the gimbal-lock flag of a rotation.
+     * @param angles the three angles in radians
+     * @param gimbal true at gimbal lock
+     */
+    public record EulerAngles(double[] angles, boolean gimbal) {}
+
+    /**
+     * Converts a quaternion to Euler angles, retaining the gimbal-lock flag.
+     * @param q the quaternion (w, x, y, z)
+     * @param order the order code described by {@link #fromEuler}
+     * @return the angles and the gimbal-lock flag
+     * @throws AlgebrasException when an input is invalid
+     */
+    public static EulerAngles toEuler(double[] q, int order) {
+        sized("q", 0, q, 4);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, 3);
+            MemorySegment gimbal = arena.allocate(4, 4);
+            call("to_euler", arena, vec(arena, q), order, out, gimbal);
+            return new EulerAngles(read(out, 3), gimbal.get(ValueLayout.JAVA_INT, 0) != 0);
+        }
+    }
+
+    /**
+     * Gives the weighted mean of rotations.
+     * @param quaternions the rotations, each (w, x, y, z), at most 64
+     * @param weights one weight per rotation
+     * @return the mean quaternion (w, x, y, z)
+     * @throws AlgebrasException when an input is invalid
+     */
+    public static double[] meanRotation(double[][] quaternions, double[] weights) {
+        if (weights.length != quaternions.length) {
+            throw invalid("weights", 1, "one weight per rotation", quaternions.length, weights.length);
+        }
+        double[] flat = new double[Math.multiplyExact(quaternions.length, 4)];
+        for (int i = 0; i < quaternions.length; i++) {
+            sized("quaternions", 0, quaternions[i], 4);
+            System.arraycopy(quaternions[i], 0, flat, 4 * i, 4);
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = outBuf(arena, 4);
+            call("mean_rotation", arena, vec(arena, flat), vec(arena, weights), (long) weights.length, out);
+            return read(out, 4);
         }
     }
 }

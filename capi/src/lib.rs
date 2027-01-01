@@ -40,6 +40,8 @@ mod rotation_conv;
 pub use rotation_conv::*;
 mod oct_more;
 pub use oct_more::*;
+mod number_forms;
+pub use number_forms::*;
 mod large;
 pub use large::*;
 
