@@ -36,8 +36,150 @@ fn check(got: &[f64], expected: &[f64]) {
     }
 }
 
-// Given fresh independent rows, when all added families run, then their values
-// agree with exact Hamilton arithmetic, fractions and 50-digit differentiation.
+fn rotation_row(name: &str, case: &str, a: &[f64], b: &[f64], expected: &[f64]) {
+    match name {
+        "euler_all" => {
+            let order = orders(case);
+            let q = rotation::from_euler(&common::arr(a), order).unwrap();
+            check(&q, expected);
+            let (angles, lock) = rotation::to_euler(&q, order).unwrap();
+            assert!(!lock);
+            check(&rotation::from_euler(&angles, order).unwrap(), &q);
+            let middle = if case.as_bytes()[0] == case.as_bytes()[2] {
+                0.0
+            } else {
+                core::f64::consts::FRAC_PI_2
+            };
+            let q = rotation::from_euler(&[0.2, middle, -0.4], order).unwrap();
+            let (angles, lock) = rotation::to_euler(&q, order).unwrap();
+            assert!(lock);
+            assert_eq!(angles[2].abs().to_bits(), 0.0_f64.to_bits());
+            check(
+                &rotation::rotation_to_matrix(&rotation::from_euler(&angles, order).unwrap())
+                    .unwrap(),
+                &rotation::rotation_to_matrix(&q).unwrap(),
+            );
+        }
+        "mean_rotation" => {
+            let mut q =
+                rotation::mean_rotation(&[common::arr(a), common::arr(b)], &[1.0, 2.0]).unwrap();
+            if q.iter().zip(expected).map(|(x, y)| x * y).sum::<f64>() < 0.0 {
+                q = q.map(|x| -x);
+            }
+            check(&q, expected);
+            let q = rotation::mean_rotation(&[common::arr(a)], &[1.0]).unwrap();
+            check(
+                &rotation::rotation_to_matrix(&q).unwrap(),
+                &rotation::rotation_to_matrix(&common::arr(a)).unwrap(),
+            );
+        }
+        _ => panic!("unknown rotation probe"),
+    }
+}
+
+fn exact_row(name: &str, a: &[f64], b: &[f64], expected: &[f64]) {
+    match name {
+        "hurwitz_mul" => {
+            let ai: [i64; 4] = common::arr(&a.iter().map(|x| integer(*x)).collect::<Vec<_>>());
+            let bi: [i64; 4] = common::arr(&b.iter().map(|x| integer(*x)).collect::<Vec<_>>());
+            let got = integral::hurwitz_mul(&ai, &bi).unwrap();
+            assert_eq!(
+                got.to_vec(),
+                expected.iter().map(|x| integer(*x)).collect::<Vec<_>>()
+            );
+            assert_eq!(
+                integral::hurwitz_norm(&got).unwrap(),
+                integral::hurwitz_norm(&ai).unwrap() * integral::hurwitz_norm(&bi).unwrap()
+            );
+        }
+        "exact_mul" => {
+            let f = |v: &[f64]| {
+                v.iter()
+                    .map(|x| Fraction::new(i128::from(integer(*x)), 1).unwrap())
+                    .collect::<Vec<_>>()
+            };
+            let mut out = [Fraction::default(); 4];
+            ricemath_algebras::exact_scalar::mul_exact(
+                &Signature::QUATERNION,
+                &f(a),
+                &f(b),
+                &mut out,
+            )
+            .unwrap();
+            assert_eq!(out.to_vec(), f(expected));
+        }
+        "interval_mul" => {
+            let f = |v: &[f64]| {
+                v.iter()
+                    .map(|x| interval::Interval::new(*x - 0.125, *x + 0.125).unwrap())
+                    .collect::<Vec<_>>()
+            };
+            let mut out = [interval::Interval::point(0.0); 4];
+            interval::mul_interval(&Signature::QUATERNION, &f(a), &f(b), &mut out).unwrap();
+            for (iv, e) in out.iter().zip(expected) {
+                assert!(iv.contains(*e));
+            }
+        }
+        "big_quotient" => {
+            #[cfg(feature = "exact")]
+            {
+                use ricemath_algebras::BigRatio;
+                let f = |v: &[f64]| {
+                    BigRatio::from_decimal(&integer(v[0]).to_string(), &integer(v[1]).to_string())
+                        .unwrap()
+                };
+                let got = f(a).quotient(&f(b)).unwrap();
+                assert_eq!(got.numerator_decimal(), integer(expected[0]).to_string());
+                assert_eq!(got.denominator_decimal(), integer(expected[1]).to_string());
+            }
+        }
+        "expression_count" => {
+            assert_eq!(
+                ricemath_algebras::expression::bracketing_count(a[0].to_string().parse().unwrap()),
+                Some(expected[0].to_string().parse().unwrap())
+            );
+        }
+        _ => panic!("unknown exact probe"),
+    }
+}
+
+fn covariance_row(name: &str, a: &[f64], b: &[f64], expected: &[f64], scales: &[f64]) {
+    let (mut out, mut cov) = ([0.0], [0.0]);
+    let u = uncertainty::Uncertainty::Covariance(&[0.015_625]);
+    let zero = uncertainty::Uncertainty::Covariance(&[0.0]);
+    match name {
+        "mul_u" => {
+            uncertainty::mul_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov).unwrap();
+        }
+        "div_right_u" => {
+            uncertainty::div_right_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov).unwrap()
+        }
+        "div_left_u" => {
+            uncertainty::div_left_u(&Signature::REAL, a, &u, b, &zero, &mut out, &mut cov).unwrap()
+        }
+        "inverse_u" => {
+            uncertainty::inverse_u(&Signature::REAL, a, &u, &mut out, &mut cov).unwrap();
+        }
+        "exp_u" => {
+            uncertainty::exp_u(&Signature::REAL, a, &u, &mut out, &mut cov).unwrap();
+        }
+        "ln_u" => {
+            uncertainty::ln_u(&Signature::REAL, a, &u, &mut out, &mut cov).unwrap();
+        }
+        "norm_u" => {
+            out[0] = uncertainty::norm_u(&Signature::REAL, a, &u, &mut cov).unwrap();
+        }
+        _ => panic!("unknown family {name}"),
+    }
+    check(&out, &expected[..1]);
+    assert!(
+        (cov[0] - expected[1]).abs() <= 256.0 * f64::EPSILON * scales[1],
+        "{name}: {cov:?} {expected:?}"
+    );
+}
+
+// Given fresh independent rows, when each family runs, then exact arithmetic
+// and 50-digit independent values agree with their recorded error budgets.
 #[test]
 fn independent_family_values() {
     let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
@@ -49,158 +191,11 @@ fn independent_family_values() {
         let name = r[1].as_str();
         seen.insert(name);
         match name {
-            "euler_all" => {
-                let order = orders(&r[2]);
-                let q = rotation::from_euler(&common::arr(&a), order).unwrap();
-                check(&q, &expected);
-                let (angles, lock) = rotation::to_euler(&q, order).unwrap();
-                assert!(!lock);
-                check(&rotation::from_euler(&angles, order).unwrap(), &q);
-                let middle = if r[2].as_bytes()[0] == r[2].as_bytes()[2] {
-                    0.0
-                } else {
-                    core::f64::consts::FRAC_PI_2
-                };
-                let q = rotation::from_euler(&[0.2, middle, -0.4], order).unwrap();
-                let (angles, lock) = rotation::to_euler(&q, order).unwrap();
-                assert!(lock);
-                assert_eq!(angles[2].abs().to_bits(), 0.0_f64.to_bits());
-                check(
-                    &rotation::rotation_to_matrix(&rotation::from_euler(&angles, order).unwrap())
-                        .unwrap(),
-                    &rotation::rotation_to_matrix(&q).unwrap(),
-                );
+            "euler_all" | "mean_rotation" => rotation_row(name, &r[2], &a, &b, &expected),
+            "hurwitz_mul" | "exact_mul" | "interval_mul" | "big_quotient" | "expression_count" => {
+                exact_row(name, &a, &b, &expected)
             }
-            "mean_rotation" => {
-                let mut q =
-                    rotation::mean_rotation(&[common::arr(&a), common::arr(&b)], &[1.0, 2.0])
-                        .unwrap();
-                if q.iter().zip(&expected).map(|(x, y)| x * y).sum::<f64>() < 0.0 {
-                    q = q.map(|x| -x);
-                }
-                check(&q, &expected);
-                let q = rotation::mean_rotation(&[common::arr(&a)], &[1.0]).unwrap();
-                check(
-                    &rotation::rotation_to_matrix(&q).unwrap(),
-                    &rotation::rotation_to_matrix(&common::arr(&a)).unwrap(),
-                );
-            }
-            "hurwitz_mul" => {
-                let ai: [i64; 4] = common::arr(&a.iter().map(|x| integer(*x)).collect::<Vec<_>>());
-                let bi: [i64; 4] = common::arr(&b.iter().map(|x| integer(*x)).collect::<Vec<_>>());
-                let got = integral::hurwitz_mul(&ai, &bi).unwrap();
-                assert_eq!(
-                    got.to_vec(),
-                    expected.iter().map(|x| integer(*x)).collect::<Vec<_>>()
-                );
-                assert_eq!(
-                    integral::hurwitz_norm(&got).unwrap(),
-                    integral::hurwitz_norm(&ai).unwrap() * integral::hurwitz_norm(&bi).unwrap()
-                );
-            }
-            "exact_mul" => {
-                let f = |v: &[f64]| {
-                    v.iter()
-                        .map(|x| Fraction::new(i128::from(integer(*x)), 1).unwrap())
-                        .collect::<Vec<_>>()
-                };
-                let mut out = [Fraction::default(); 4];
-                ricemath_algebras::exact_scalar::mul_exact(
-                    &Signature::QUATERNION,
-                    &f(&a),
-                    &f(&b),
-                    &mut out,
-                )
-                .unwrap();
-                assert_eq!(out.to_vec(), f(&expected));
-            }
-            "interval_mul" => {
-                let f = |v: &[f64]| {
-                    v.iter()
-                        .map(|x| interval::Interval::new(*x - 0.125, *x + 0.125).unwrap())
-                        .collect::<Vec<_>>()
-                };
-                let mut out = [interval::Interval::point(0.0); 4];
-                interval::mul_interval(&Signature::QUATERNION, &f(&a), &f(&b), &mut out).unwrap();
-                for (iv, e) in out.iter().zip(&expected) {
-                    assert!(iv.contains(*e));
-                }
-            }
-            "big_quotient" => {
-                #[cfg(feature = "exact")]
-                {
-                    use ricemath_algebras::BigRatio;
-                    let f = |v: &[f64]| {
-                        BigRatio::from_decimal(
-                            &integer(v[0]).to_string(),
-                            &integer(v[1]).to_string(),
-                        )
-                        .unwrap()
-                    };
-                    let got = f(&a).quotient(&f(&b)).unwrap();
-                    assert_eq!(got.numerator_decimal(), integer(expected[0]).to_string());
-                    assert_eq!(got.denominator_decimal(), integer(expected[1]).to_string());
-                }
-            }
-            "expression_count" => {
-                assert_eq!(
-                    ricemath_algebras::expression::bracketing_count(
-                        a[0].to_string().parse().unwrap()
-                    ),
-                    Some(expected[0].to_string().parse().unwrap())
-                );
-            }
-            _ => {
-                let (mut out, mut cov) = ([0.0], [0.0]);
-                let u = uncertainty::Uncertainty::Covariance(&[0.015_625]);
-                let zero = uncertainty::Uncertainty::Covariance(&[0.0]);
-                match name {
-                    "mul_u" => {
-                        uncertainty::mul_u(&Signature::REAL, &a, &u, &b, &zero, &mut out, &mut cov)
-                            .unwrap();
-                    }
-                    "div_right_u" => uncertainty::div_right_u(
-                        &Signature::REAL,
-                        &a,
-                        &u,
-                        &b,
-                        &zero,
-                        &mut out,
-                        &mut cov,
-                    )
-                    .unwrap(),
-                    "div_left_u" => uncertainty::div_left_u(
-                        &Signature::REAL,
-                        &a,
-                        &u,
-                        &b,
-                        &zero,
-                        &mut out,
-                        &mut cov,
-                    )
-                    .unwrap(),
-                    "inverse_u" => {
-                        uncertainty::inverse_u(&Signature::REAL, &a, &u, &mut out, &mut cov)
-                            .unwrap();
-                    }
-                    "exp_u" => {
-                        uncertainty::exp_u(&Signature::REAL, &a, &u, &mut out, &mut cov).unwrap();
-                    }
-                    "ln_u" => {
-                        uncertainty::ln_u(&Signature::REAL, &a, &u, &mut out, &mut cov).unwrap();
-                    }
-                    "norm_u" => {
-                        out[0] = uncertainty::norm_u(&Signature::REAL, &a, &u, &mut cov).unwrap();
-                    }
-                    _ => panic!("unknown family {name}"),
-                }
-                let scales = input(&t, r, "scale");
-                check(&out, &expected[..1]);
-                assert!(
-                    (cov[0] - expected[1]).abs() <= 256.0 * f64::EPSILON * scales[1],
-                    "{name}: {cov:?} {expected:?}"
-                );
-            }
+            _ => covariance_row(name, &a, &b, &expected, &input(&t, r, "scale")),
         }
     }
     assert_eq!(seen.len(), 14);
@@ -238,6 +233,12 @@ fn family_errors_and_edges() {
         interval::Interval::new(0.0, f64::INFINITY),
         Err(Error::InvalidInput { .. })
     ));
+}
+
+// Given interval and expression boundary inputs, when evaluated, then point
+// widths, inverse errors and parser errors follow their public contracts.
+#[test]
+fn interval_and_expression_edges() {
     let z = interval::Interval::point(0.0_f64);
     assert_eq!(z.width().to_bits(), 0.0_f64.to_bits());
     assert!(matches!(

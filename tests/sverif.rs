@@ -1356,7 +1356,7 @@ for path in pathlib.Path('tests/fixtures').glob('*.tsv'):
         continue
     for row in lines[1:]:
         name, packed = row[header.index(fn)], row[header.index('args')]
-        if name == 'hurwitz_mul':
+        if name == 'hurwitz_mul' and len(packed.split('|')) == 3:
             packed = packed.split('|', 1)[1]
         seen.add((name, key([name, '-', '-', packed], float)[2]))
 added = 0

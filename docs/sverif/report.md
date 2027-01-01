@@ -146,6 +146,15 @@ added rows and accepts typed oracle arguments. The full oracle rebuild needs the
 optional mpmath/numpy/scipy/sympy environment; this checkout lacks sympy. The
 standard-library-only key regression checks all current fixture layouts without
 requiring any oracle package in the gate. The full gate is reserved for factory
-validation. No new grade is assigned here; the following line is the historical audit result.
+validation. Focused validation on the repair:
+
+- `cargo test --offline --locked -j 2 --test integral --test interval --test expression --test big --test algebraic --test large --test fast_split28 --test octonion_symmetry --test uncertainty --test rotation --features exact`: 76 tests passed.
+- `cargo test --offline --locked -j 2 --test exact --features exact`: 10 tests passed.
+- `cargo test --offline --locked -j 2 -p ricemath-algebras-capi --test hyper_more --test exact_more`: 9 tests passed.
+- `python3 -I tools/check_fixtures.py`: all 30 files match MANIFEST.
+- `python3 -I tools/bibliography.py --check`: 167 of 221 complete; registration check passes.
+- `python3 -I tools/lint/check_lints.py`: lint standard v1 passes with the inherited single exception and no new exception.
+
+No new grade is assigned here; the following line is the historical audit result.
 
 SVERIF: B 2026-12-26 408c962c4365cb2dcc1780000b1def60fbb66ce9
