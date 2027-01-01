@@ -1347,6 +1347,33 @@ for path in pathlib.Path('tests/fixtures').glob('*.tsv'):
             key(line.split('\t'), float)
             count += 1
 assert count > 1000
+seen = set()
+for path in pathlib.Path('tests/fixtures').glob('*.tsv'):
+    lines = [line.split('\t') for line in path.read_text().splitlines() if line and not line.startswith('#')]
+    header = lines[0]
+    fn = 'function' if 'function' in header else 'fn'
+    if fn not in header or 'args' not in header:
+        continue
+    for row in lines[1:]:
+        name, packed = row[header.index(fn)], row[header.index('args')]
+        if name == 'hurwitz_mul':
+            packed = packed.split('|', 1)[1]
+        seen.add((name, key([name, '-', '-', packed], float)[2]))
+added = 0
+for line in pathlib.Path('tests/sverif/generated/fresh_points.tsv').read_text().splitlines():
+    row = line.split('\t')
+    if row[0] not in ('family', 'added'):
+        continue
+    added += 1
+    name = {'exact_mul': 'mul_exact', 'interval_mul': 'mul_interval',
+            'expression_count': 'bracketing_count', 'big_quotient': 'quotient'}.get(row[1], row[1])
+    if name == 'euler_all':
+        name = 'from_euler_' + row[2]
+    packed = '|'.join(v for v in row[4:19] if v != '-')
+    identity = (name, key([name, '-', '-', packed], float)[2])
+    assert identity not in seen, identity
+    seen.add(identity)
+assert added <= 400
 ";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", code])

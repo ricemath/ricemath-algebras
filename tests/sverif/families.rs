@@ -135,7 +135,7 @@ fn independent_family_values() {
                             &integer(v[0]).to_string(),
                             &integer(v[1]).to_string(),
                         )
-                        .unwrap();
+                        .unwrap()
                     };
                     let got = f(&a).quotient(&f(&b)).unwrap();
                     assert_eq!(got.numerator_decimal(), integer(expected[0]).to_string());
